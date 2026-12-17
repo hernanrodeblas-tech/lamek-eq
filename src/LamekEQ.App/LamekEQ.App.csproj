@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (NotifyIcon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>LamekEQ</AssemblyName>
+    <RootNamespace>LamekEQ.App</RootNamespace>
+    <Product>Lamek EQ</Product>
+    <Version>1.0.0</Version>
+    <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
+    <!-- Explorer, taskbar and Alt+Tab icon; regenerate with tools/make-icon.ps1. -->
+    <ApplicationIcon>Assets\LamekEQ.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms and System.Drawing clash with WPF type names. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LamekEQ.Core\LamekEQ.Core.csproj" />
+    <Resource Include="Assets\LamekEQ.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DSP plugin for Equalizer APO (volume boost, night mode); see native/build.ps1. -->
+    <None Include="..\..\native\prebuilt\LamekEQDsp.dll" Link="LamekEQDsp.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <!-- Built-in measured head for the 3D (SADIE II D1, Apache 2.0) and its licence. -->
+    <!-- The user guide, shown in the in-app help (HelpWindow). WithCulture="false": a ".fr.md" name would otherwise
+         make MSBuild move it into a satellite assembly. -->
+    <EmbeddedResource Include="..\..\docs\guia.md" LogicalName="LamekEQ.Help.es.md" Visible="false" />
+    <EmbeddedResource Include="..\..\docs\guide.md" LogicalName="LamekEQ.Help.en.md" Visible="false" />
+    <EmbeddedResource Include="..\..\docs\guide.fr.md" LogicalName="LamekEQ.Help.fr.md" WithCulture="false" Visible="false" />
+    <EmbeddedResource Include="..\..\docs\guide.de.md" LogicalName="LamekEQ.Help.de.md" WithCulture="false" Visible="false" />
+    <EmbeddedResource Include="..\..\docs\guide.it.md" LogicalName="LamekEQ.Help.it.md" WithCulture="false" Visible="false" />
+    <EmbeddedResource Include="..\..\docs\guide.pt.md" LogicalName="LamekEQ.Help.pt.md" WithCulture="false" Visible="false" />
+    <None Include="..\..\assets\hrtf\sadie-ii-d1.oahrtf" Link="Hrtf\sadie-ii-d1.oahrtf" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\assets\hrtf\LICENSE-SADIE-II.txt" Link="Hrtf\LICENSE-SADIE-II.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

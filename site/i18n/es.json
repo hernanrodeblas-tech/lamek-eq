@@ -1,0 +1,271 @@
+{
+  "langName": "Español",
+  "title": "Lamek EQ: ecualizador, graves y sonido 3D gratis para Windows",
+  "description": "Lamek EQ es un ecualizador libre y gratuito para todo Windows: corrección de auriculares por modelo, modos de sonido, graves, sonido 3D y 7.1 real, sin suscripciones.",
+  "tagline": "Desde el primer lamento",
+  "lead": "Ecualización, graves y sonido 3D para todo lo que suena en Windows. Libre, de código abierto y sin suscripciones ni funciones bloqueadas.",
+  "download": "Descargar para Windows",
+  "downloadNote": "Windows 10 y 11 de 64 bits · gratis · licencia MIT",
+  "viewSource": "Ver en GitHub",
+  "heroAlt": "Ventana principal de Lamek EQ con la lista de salidas y las tarjetas de ajustes",
+  "nav": {
+    "features": "Funciones",
+    "install": "Instalación",
+    "guide": "Guía",
+    "deps": "Dependencias",
+    "language": "Idioma"
+  },
+  "legend": {
+    "title": "El nombre",
+    "text": "Cuenta la leyenda que Lamek, desconsolado por la muerte de su hijo, colgó su cuerpo de un árbol. Al ver la forma de los huesos secos construyó el primer laúd, y lo primero que tocó en él fue un lamento. El icono es ese laúd, con su oído y las duelas de su caja."
+  },
+  "features": {
+    "title": "Qué hace",
+    "items": [
+      {
+        "title": "Tus auriculares, corregidos",
+        "media": "cards/Headphones-search",
+        "text": "Escribe marca y modelo y aplica la corrección medida en laboratorio de AutoEQ (unos 8.800 modelos) o de las más de 40.000 mediciones de squig.link.",
+        "star": true
+      },
+      {
+        "title": "Modos de sonido",
+        "media": "gif/modes.gif",
+        "text": "Fidelidad, Música, Cine, Juego y Voz: cada uno ajusta ecualización, graves y 3D de una vez, y puedes cambiarlos desde la bandeja o con un atajo.",
+        "star": true
+      },
+      {
+        "title": "Graves con cabeza",
+        "media": "gif/bass.gif",
+        "text": "Graves dinámicos que dan pegada a las canciones flojas sin saturar las cargadas, y graves psicoacústicos que se oyen hasta en cascos pequeños."
+      },
+      {
+        "title": "Sonido 3D",
+        "media": "cards/Surround",
+        "text": "Altavoces virtuales con una cabeza medida (KU 100) o un archivo HeSuVi, salas de estudio, salón o cine, y 5.1 o 7.1 virtual.",
+        "star": true
+      },
+      {
+        "title": "7.1 real para juegos y películas",
+        "text": "Con el cable virtual gratuito VB-CABLE, Lamek EQ recibe los ocho canales reales y coloca cada uno en 3D en tus auriculares.",
+        "span": "wide",
+        "media": "cards/Bridge"
+      },
+      {
+        "title": "Cascos que vibran",
+        "media": "cards/Haptic",
+        "text": "Refuerza la banda a la que reaccionan tus cascos hápticos, con un test para encontrar dónde vibran más.",
+        "span": "tall"
+      },
+      {
+        "title": "Volumen y oídos",
+        "media": "cards/Hearing",
+        "text": "Volumen+ sin saturar, sonoridad a volumen bajo, modo noche y protección auditiva que lleva la cuenta de tu exposición diaria."
+      },
+      {
+        "title": "Mezclador y bandeja",
+        "media": "cards/Mixer",
+        "text": "Volumen por aplicación y un menú en la bandeja, configurable, para cambiar de salida, perfil o modo sin abrir la ventana."
+      },
+      {
+        "title": "Perfiles y automatización",
+        "media": "cards/AutoSwitch",
+        "text": "Perfiles por dispositivo, cambio automático según la app que suena, atajos de teclado y perfiles exportables para compartir."
+      },
+      {
+        "title": "A tu gusto",
+        "media": "gif/customize.gif",
+        "text": "Temas claro, oscuro y OLED, el color de acento que quieras, panel de tarjetas reordenable y seis idiomas.",
+        "span": "wide"
+      }
+    ],
+    "moreTitle": "Y además"
+  },
+  "install": {
+    "title": "Instalación paso a paso",
+    "intro": "Lamek EQ prepara el sonido y <a href=\"https://sourceforge.net/projects/equalizerapo/\">Equalizer APO</a>, un motor gratuito, lo aplica a todo Windows. Se instalan los dos; son unos minutos.",
+    "steps": [
+      {
+        "title": "Comprueba tu Windows",
+        "text": "Necesitas Windows 10 u 11 de 64 bits. No hace falta instalar nada más: la descarga lleva todo lo que el programa necesita."
+      },
+      {
+        "title": "Descarga el instalador",
+        "text": "Descarga <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">el instalador</a> y ábrelo. Si Windows avisa con SmartScreen es porque aún no está firmado: pulsa <b>Más información</b> → <b>Ejecutar de todas formas</b>. Deja marcada <b>Equalizer APO</b> (y, si quieres el 7.1 real, marca <b>VB-CABLE</b>): el instalador los descarga de sus webs oficiales."
+      },
+      {
+        "title": "Elige tus salidas y reinicia",
+        "text": "Al instalarse Equalizer APO se abre su <b>Configurator</b>: marca las salidas donde quieras Lamek EQ (auriculares, altavoces…), acepta y <b>reinicia el PC</b> cuando te lo pida."
+      },
+      {
+        "title": "Conecta con Equalizer APO",
+        "text": "En la tarjeta <b>Motor de audio</b> (abajo a la izquierda) pulsa <b>Conectar con Equalizer APO</b> y acepta el aviso de administrador. Solo se hace una vez."
+      },
+      {
+        "title": "Elige tus auriculares",
+        "text": "Selecciona tu salida en la lista de la izquierda, escribe la marca y el modelo en <b>Auriculares</b> y aplica la corrección. Después elige un modo de sonido. Todo se aplica al momento."
+      }
+    ],
+    "optionalTitle": "Opcional",
+    "optional": [
+      "<b>Versión portátil</b>: si prefieres no instalar nada, descarga el <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-win-x64.zip\">ZIP</a>, descomprímelo donde quieras e instala <a href=\"https://sourceforge.net/projects/equalizerapo/\">Equalizer APO</a> por tu cuenta.",
+      "<b>Iniciar con Windows</b>, en Ajustes, para que esté siempre a mano en la bandeja.",
+      "<b>7.1 real</b> para juegos y películas: instala el cable virtual gratuito <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> y actívalo en la tarjeta Espacio.",
+      "<b>Cabezas HeSuVi</b>: si tienes archivos HRIR de HeSuVi, impórtalos en Espacio → Cabeza.",
+      "Si conectas otra salida más adelante, añádela con <b>Selector de dispositivos</b> en la tarjeta del motor."
+    ],
+    "uninstallTitle": "Desinstalar",
+    "uninstall": "Desde <b>Configuración de Windows → Aplicaciones</b>: el desinstalador también desengancha Lamek EQ de Equalizer APO. Con la versión portátil, sal desde la bandeja, borra la carpeta y, en la de Equalizer APO, borra <code>config\\LamekEQ</code> y la línea <code>Include:</code> de <code>config\\config.txt</code>. Tus ajustes quedan en <code>%APPDATA%\\LamekEQ</code>."
+  },
+  "deps": {
+    "title": "Dependencias",
+    "intro": "Todo es gratuito. Solo Equalizer APO se instala aparte; lo demás va dentro de la descarga o se consulta en línea cuando lo usas.",
+    "columns": [
+      "Componente",
+      "Para qué",
+      "Cómo llega",
+      "Licencia"
+    ],
+    "kinds": {
+      "required": "Se instala aparte",
+      "bundled": "Incluido",
+      "online": "En línea",
+      "optional": "Opcional"
+    },
+    "items": [
+      {
+        "name": "Equalizer APO",
+        "url": "https://sourceforge.net/projects/equalizerapo/",
+        "role": "El motor que aplica el sonido a todo Windows, también con la app cerrada.",
+        "kind": "required",
+        "license": "GPL-2.0"
+      },
+      {
+        "name": ".NET 8",
+        "url": "https://dotnet.microsoft.com/",
+        "role": "La plataforma sobre la que corre la app.",
+        "kind": "bundled",
+        "license": "MIT"
+      },
+      {
+        "name": "NAudio",
+        "url": "https://github.com/naudio/NAudio",
+        "role": "Dispositivos de audio, analizador, mezclador y 7.1 real.",
+        "kind": "bundled",
+        "license": "MIT"
+      },
+      {
+        "name": "CommunityToolkit.Mvvm",
+        "url": "https://github.com/CommunityToolkit/dotnet",
+        "role": "Estructura de la interfaz.",
+        "kind": "bundled",
+        "license": "MIT"
+      },
+      {
+        "name": "PureHDF",
+        "url": "https://github.com/Apollo3zehn/PureHDF",
+        "role": "Lectura de cabezas medidas en formato SOFA.",
+        "kind": "bundled",
+        "license": "MIT"
+      },
+      {
+        "name": "SADIE II (KU 100)",
+        "url": "https://www.york.ac.uk/sadie-project/database.html",
+        "role": "La cabeza medida incluida para el sonido 3D, de la Universidad de York.",
+        "kind": "bundled",
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "Lamek EQ DSP",
+        "url": "https://github.com/hernanrodeblas-tech/lamek-eq/tree/main/native",
+        "role": "Plugin propio: graves dinámicos y psicoacústicos, vibración, Volumen+, modo noche, limitador.",
+        "kind": "bundled",
+        "license": "MIT"
+      },
+      {
+        "name": "AutoEQ",
+        "url": "https://github.com/jaakkopasanen/AutoEq",
+        "role": "Correcciones medidas de miles de auriculares; se descargan al buscar tu modelo.",
+        "kind": "online",
+        "license": "MIT"
+      },
+      {
+        "name": "squig.link",
+        "url": "https://squig.link",
+        "role": "Mediciones de la comunidad de reseñadores, para modelos que AutoEQ no tiene.",
+        "kind": "online",
+        "license": "De cada autor"
+      },
+      {
+        "name": "VB-CABLE",
+        "url": "https://vb-audio.com/Cable/",
+        "role": "Altavoz virtual para el 7.1 real.",
+        "kind": "optional",
+        "license": "Donationware"
+      },
+      {
+        "name": "HeSuVi",
+        "url": "https://sourceforge.net/projects/hesuvi/",
+        "role": "Archivos HRIR que puedes importar como cabeza (no se incluye ninguno).",
+        "kind": "optional",
+        "license": "De cada archivo"
+      }
+    ]
+  },
+  "guide": {
+    "title": "Guía de uso",
+    "description": "Guía completa de Lamek EQ: corrección de auriculares, modos, graves, sonido 3D, 7.1 real, volumen y más.",
+    "text": "Cada función explicada con calma: qué hace, cuándo usarla y cómo suena. Es la misma guía que abre el botón <b>?</b> dentro de la app.",
+    "open": "Abrir la guía",
+    "toc": "Contenido"
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "items": [
+      {
+        "q": "¿Es gratis de verdad?",
+        "a": "Sí. Es software libre con licencia MIT: sin suscripciones, sin cuentas y sin funciones de pago."
+      },
+      {
+        "q": "¿Funciona con mis auriculares o altavoces?",
+        "a": "Con cualquier salida en la que instales Equalizer APO: USB, Bluetooth, jack o HDMI. La corrección por modelo depende de que alguien lo haya medido; si no, puedes ecualizar a mano."
+      },
+      {
+        "q": "¿Añade retraso al sonido?",
+        "a": "No: Equalizer APO procesa dentro de Windows, sin dispositivo virtual. La única excepción es el 7.1 real, que añade unos 80 ms."
+      },
+      {
+        "q": "¿Qué pasa si cierro la app?",
+        "a": "Tu sonido sigue configurado: Equalizer APO aplica tus perfiles sin la app. Hace falta tenerla abierta para el 7.1 real, la protección auditiva, los atajos y los cambios automáticos."
+      },
+      {
+        "q": "¿Por qué avisa Windows al abrirla?",
+        "a": "Porque el programa todavía no está firmado digitalmente (los certificados son de pago). El código es público y cada versión se compila automáticamente en GitHub."
+      }
+    ]
+  },
+  "footer": "Lamek EQ es software libre (<a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/blob/main/LICENSE\">MIT</a>). Usa <a href=\"https://sourceforge.net/projects/equalizerapo/\">Equalizer APO</a> como motor; no está afiliado a sus autores ni a ningún fabricante mencionado.",
+  "stats": [
+    {
+      "value": "8.800",
+      "label": "auriculares con corrección AutoEQ"
+    },
+    {
+      "value": "40.000+",
+      "label": "mediciones de squig.link"
+    },
+    {
+      "value": "6",
+      "label": "idiomas"
+    },
+    {
+      "value": "Gratis",
+      "label": "sin suscripciones ni pagos"
+    }
+  ],
+  "video": {
+    "title": "Míralo en marcha",
+    "caption": "Un recorrido de un minuto por Lamek EQ."
+  },
+  "downloadZip": "Versión portátil (ZIP)"
+}

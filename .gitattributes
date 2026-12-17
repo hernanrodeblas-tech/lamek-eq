@@ -1,0 +1,10 @@
+# Text files are stored with LF and checked out as the platform likes; binaries are never touched.
+* text=auto
+*.png binary
+*.gif binary
+*.jpg binary
+*.mp4 binary
+*.ico binary
+*.dll binary
+*.oahrtf binary
+*.wav binary

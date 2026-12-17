@@ -1,0 +1,36 @@
+# A version tag (v0.1.0, v0.2.0…): test, build a self-contained Windows package (no .NET to install), its installer
+# (installer\LamekEQ.iss), and publish both as a GitHub release. The site's download buttons point at them.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Tests
+        run: dotnet test tests/LamekEQ.Core.Tests -c Release
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          dotnet publish src/LamekEQ.App -c Release -r win-x64 --self-contained true -p:Version=$version -p:DebugType=none -o publish/LamekEQ
+          Copy-Item LICENSE, assets/hrtf/LICENSE-SADIE-II.txt publish/LamekEQ/
+          Compress-Archive -Path publish/LamekEQ -DestinationPath LamekEQ-win-x64.zip
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc /Q "/DAppVersion=$version" "/DSourceDir=$PWD\publish\LamekEQ" "/O$PWD" /FLamekEQ-Setup installer\LamekEQ.iss
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ${{ github.ref_name }} LamekEQ-Setup.exe LamekEQ-win-x64.zip --title "Lamek EQ ${{ github.ref_name }}" --generate-notes

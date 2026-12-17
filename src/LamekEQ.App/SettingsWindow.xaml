@@ -1,0 +1,142 @@
+<Window x:Class="LamekEQ.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:l="clr-namespace:LamekEQ.App.Localization"
+        xmlns:vm="clr-namespace:LamekEQ.App.ViewModels"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:MainViewModel}"
+        Title="{l:T SettingsTitle}" Icon="/Assets/LamekEQ.ico" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
+        Background="{DynamicResource Bg}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="24,20,24,20">
+        <TextBlock Text="{l:T SettingsTitle}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+        <Border Style="{StaticResource CardBorder}">
+            <DockPanel>
+                <ComboBox DockPanel.Dock="Right" Width="160" Height="30" ItemsSource="{Binding Languages}"
+                          SelectedValuePath="Code" DisplayMemberPath="Name" SelectedValue="{Binding Language}"
+                          AutomationProperties.Name="{l:T Language}"/>
+                <TextBlock Text="{l:T Language}" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+                <DockPanel>
+                    <ComboBox DockPanel.Dock="Right" Width="160" Height="30" ItemsSource="{Binding Themes}"
+                              SelectedValuePath="Value" DisplayMemberPath="Name" SelectedValue="{Binding Theme}"
+                              AutomationProperties.Name="{l:T ThemeLabel}"/>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{l:T ThemeLabel}" Style="{StaticResource H2}"/>
+                        <TextBlock Text="{l:T ThemeDesc}" Style="{StaticResource Sub}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock Text="{l:T AccentLabel}" Margin="0,14,0,6"/>
+                <ListBox ItemsSource="{Binding Accents}" SelectedValuePath="Value" SelectedValue="{Binding Accent}"
+                         Background="Transparent" BorderThickness="0" AutomationProperties.Name="{l:T AccentLabel}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="ToolTip" Value="{Binding Name}"/>
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Grid Width="34" Height="34" Margin="0,0,6,0" Background="Transparent">
+                                            <Ellipse x:Name="ring" Width="32" Height="32" StrokeThickness="2" Stroke="Transparent"/>
+                                            <Ellipse Width="22" Height="22" Fill="{Binding Swatch}"/>
+                                            <!-- Windows accent: marked with a small screen icon -->
+                                            <TextBlock x:Name="win" Text="&#xE770;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ring" Property="Stroke" Value="{DynamicResource SubText}"/></Trigger>
+                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="ring" Property="Stroke" Value="{DynamicResource Text}"/></Trigger>
+                                            <DataTrigger Binding="{Binding Value}" Value="Windows"><Setter TargetName="win" Property="Visibility" Value="Visible"/></DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}">
+            <DockPanel>
+                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}"
+                          VerticalAlignment="Center" AutomationProperties.Name="{l:T StartWithWindows}"/>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{l:T StartWithWindows}" Style="{StaticResource H2}"/>
+                    <TextBlock Text="{l:T StartWithWindowsDesc}" Style="{StaticResource Sub}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}">
+            <DockPanel>
+                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding CloseToTray}"
+                          VerticalAlignment="Center" AutomationProperties.Name="{l:T CloseToTray}"/>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{l:T CloseToTray}" Style="{StaticResource H2}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{l:T CloseToTrayDesc}" Style="{StaticResource Sub}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Tray menu: which sections it shows (Open, Settings and Exit always do) -->
+        <Border Style="{StaticResource CardBorder}" DataContext="{Binding TrayMenu}">
+            <StackPanel>
+                <TextBlock Text="{l:T TrayMenuTitle}" Style="{StaticResource H2}"/>
+                <TextBlock Text="{l:T TrayMenuDesc}" Style="{StaticResource Sub}" Margin="0,3,0,8"/>
+                <StackPanel>
+                    <StackPanel.Resources>
+                        <Style x:Key="TrayRow" TargetType="DockPanel"><Setter Property="Margin" Value="0,5,0,0"/></Style>
+                    </StackPanel.Resources>
+                    <DockPanel Style="{StaticResource TrayRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Outputs}" AutomationProperties.Name="{l:T TrayMenuOutputs}"/>
+                        <TextBlock Text="{l:T TrayMenuOutputs}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource TrayRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Profiles}" AutomationProperties.Name="{l:T TrayMenuProfiles}"/>
+                        <TextBlock Text="{l:T TrayMenuProfiles}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource TrayRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Modes}" AutomationProperties.Name="{l:T TrayMenuModes}"/>
+                        <TextBlock Text="{l:T TrayMenuModes}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource TrayRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding EffectsToggle}" AutomationProperties.Name="{l:T TrayToggle}"/>
+                        <TextBlock Text="{l:T TrayToggle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource TrayRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding MuteApps}" AutomationProperties.Name="{l:T TrayMuteApps}"/>
+                        <TextBlock Text="{l:T TrayMuteApps}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Border Height="1" Background="{DynamicResource Stroke}" Margin="0,10,0,4"/>
+                    <DockPanel Style="{StaticResource TrayRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Compact}" AutomationProperties.Name="{l:T TrayMenuCompact}"/>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="{l:T TrayMenuCompact}"/>
+                            <TextBlock Text="{l:T TrayMenuCompactDesc}" Style="{StaticResource Sub}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <DockPanel Margin="0,4,0,0">
+            <Button DockPanel.Dock="Right" Content="{l:T Close}" Style="{StaticResource Primary}" IsDefault="True" IsCancel="True"
+                    Click="OnClose" MinWidth="90"/>
+            <TextBlock x:Name="AboutText" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+        </DockPanel>
+    </StackPanel>
+    </ScrollViewer>
+</Window>

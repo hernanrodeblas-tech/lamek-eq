@@ -1,0 +1,443 @@
+# Lamek-EQ-Benutzerhandbuch
+
+*Seit der ersten Klage*
+
+[← Zurück zur README](../README.en.md) · [Guía en español](guia.md) · [English guide](guide.md)
+
+Ein Rundgang durch die App, Karte für Karte. Die Screenshots erzeugt die App selbst (`tools\capture-media.ps1`), daher
+entsprechen sie immer der aktuellen Version.
+
+**Inhalt**
+
+1. [Bevor Sie beginnen: Equalizer APO](#1-bevor-sie-beginnen-equalizer-apo)
+2. [Das Fenster](#2-das-fenster)
+3. [Ihre Kopfhörer korrigieren](#3-ihre-kopfhörer-korrigieren)
+4. [Die Diagramme lesen](#4-die-diagramme-lesen)
+5. [Klangmodi](#5-klangmodi)
+6. [Parametrischer Equalizer](#6-parametrischer-equalizer)
+7. [Bass](#7-bass)
+8. [Raumklang: 3D und Crossfeed](#8-raumklang-3d-und-crossfeed)
+9. [Lautstärke: Loudness, Lautstärke+ und Nachtmodus](#9-lautstärke-loudness-lautstärke-und-nachtmodus)
+10. [Balance](#10-balance)
+11. [Stimme: Dialoge und Mikrofon](#11-stimme-dialoge-und-mikrofon)
+12. [Analysator und Gehörschutz](#12-analysator-und-gehörschutz)
+13. [Automatisierung: Profile, Modus pro App, Tastenkürzel und Infobereich](#13-automatisierung)
+14. [Die Oberfläche anpassen](#14-die-oberfläche-anpassen)
+15. [Designs und Einstellungen](#15-designs-und-einstellungen)
+16. [Fehlerbehebung](#16-fehlerbehebung)
+
+---
+
+## 1. Bevor Sie beginnen: Equalizer APO
+
+Lamek EQ verarbeitet den Ton nicht selbst: Es erstellt die Konfiguration für **Equalizer APO**, eine kostenlose Engine,
+die im Soundsystem von Windows arbeitet. Deshalb gibt es keine Latenz und kein virtuelles Gerät, und Ihr Klang bleibt
+eingestellt, auch wenn die App geschlossen ist.
+
+1. Laden Sie [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) herunter und installieren Sie es.
+2. Am Ende öffnet sich sein **Configurator**. Haken Sie die Ausgänge an, auf denen Lamek EQ wirken soll (Kopfhörer,
+   Lautsprecher…), und starten Sie neu.
+   - Bei **Bluetooth**-Kopfhörern haken Sie beide Einträge an, falls es zwei gibt (Stereo und Freisprechen).
+   - Wenn Sie später einen weiteren Ausgang hinzufügen, öffnen Sie ihn erneut aus Lamek EQ über **Geräteauswahl**.
+3. Öffnen Sie Lamek EQ. Klicken Sie im Feld **Audio-Engine** (unten links) auf **Mit Equalizer APO verbinden** und
+   bestätigen Sie die Administratorabfrage. Sie erscheint nur einmal.
+
+Wenn alles bereit ist, zeigt das Feld **Mit Equalizer APO verbunden**.
+
+## 2. Das Fenster
+
+<img src="media/en/main-dark.png" alt="Hauptfenster" width="900">
+
+- **Links, Audioausgänge**: alle Windows-Ausgänge mit einer Zusammenfassung ihres Profils. **Standard** markiert den
+  Standardausgang von Windows; **Kein APO** warnt, dass Equalizer APO darauf nicht aktiviert ist (siehe
+  [Fehlerbehebung](#16-fehlerbehebung)). **Ziehen** Sie die Ausgänge in Ihre Reihenfolge (das Menü im Infobereich folgt
+  ihr), ein **Doppelklick** macht einen zum Windows-Ausgang, und ein **Rechtsklick** bietet dasselbe in einem Menü.
+  Mit **Sortieren** verschieben Sie sie mit Pfeilen (⤒ setzt einen ganz nach oben) und **blenden** nicht genutzte mit
+  dem Auge **aus**: Sie verschwinden aus der Liste, dem Infobereich und dem Tastenkürzel für den nächsten Ausgang.
+  Klicken Sie danach auf **Fertig**; „Ausgeblendet: N“ bringt Sie zurück in diesen Modus.
+- **Oben**: der Ausgang, den Sie bearbeiten, der Schalter **Effekte an** (die gesamte Verarbeitung dieses Ausgangs auf
+  einmal) und **Oberfläche anpassen**.
+- **Profil**: Jeder Ausgang kann mehrere benannte Profile haben. **+ Neu** erstellt ein leeres, **Duplizieren** kopiert
+  das aktuelle, um Varianten auszuprobieren, und **Löschen** entfernt es. Das ausgewählte Profil ist das, was Sie hören.
+  **Exportieren…** speichert es in einer `.lamekeq`-Datei (Kopie, anderer PC oder zum Teilen), **Importieren…** fügt
+  es dem gewählten Ausgang hinzu.
+- **Karten**: Jede Funktion ist eine Karte. Alles wirkt sofort; es gibt keine Speichern-Schaltfläche.
+- **Hilfe**: Die Schaltfläche **?** oben öffnet diese Anleitung in der App, mit Inhaltsverzeichnis und Suche. Jede Karte
+  hat außerdem ein kleines **?** in ihrer Ecke, das direkt die Erklärung dieser Funktion öffnet.
+
+## 3. Ihre Kopfhörer korrigieren
+
+<img src="media/en/cards/Headphones-search-dark.png" alt="Kopfhörersuche" width="450">
+
+Geben Sie Marke und Modell unter **Ihre Kopfhörer** ein und wählen Sie ein Ergebnis. Es gibt zwei Quellen:
+
+- **AutoEQ**: fertige Korrekturen aus Labormessungen, etwa 8.800 Modelle. Die schnellste Option. Die Suche ignoriert
+  Groß-/Kleinschreibung und Leerzeichen: „hd600“ findet „HD 600“.
+- **squig.link**: über 40.000 Messungen von Testern, vor allem In-Ears. Lamek EQ berechnet eine Korrektur zur
+  **Zielkurve**, die Sie wählen (Harman IE 2019, Super 22, 5128 diffuse field, Harman 2015). Außerdem bietet es:
+  - **Mitteln** mit den Messungen anderer Tester desselben Modells, damit Sie weniger von einem einzelnen Exemplar
+    abhängen.
+  - **Jedes Ohr getrennt korrigieren**, mit eigenen Filtern und eigenem Pegel für jede Seite.
+
+Der Schalter der Korrektur schaltet sie ein oder aus, ohne sie zu verlieren; **Entfernen** nimmt sie aus dem Profil.
+
+## 4. Die Diagramme lesen
+
+<img src="media/en/cards/EqGraph-dark.png" alt="Equalizer-Frequenzgang" width="900">
+
+**Equalizer-Frequenzgang** zeigt, was Ihr EQ bewirkt: Die durchgezogene Linie ist die Summe (Korrektur, Modus, Bass und
+Bänder), die gestrichelte nur die Kopfhörerkorrektur.
+
+<img src="media/en/cards/Measurement-dark.png" alt="Messung und Zielkurve" width="900">
+
+**Messung und Zielkurve** zeigt Ihre Kopfhörer unverändert (grau), wohin sie kommen sollten (gestrichelt) und das
+Ergebnis mit Ihrem EQ (Akzentfarbe). Darunter steht die mittlere Abweichung vorher und nachher: Je niedriger, desto
+näher an der Zielkurve.
+
+## 5. Klangmodi
+
+<img src="media/en/cards/Mode-dark.png" alt="Klangmodi" width="900">
+
+| Modus | Wofür |
+|---|---|
+| **Neutral** | Ihre Kopfhörer so, wie die Korrektur sie lässt: ohne Bassanhebung, ohne 3D, ohne Färbung. |
+| **Musik** | Etwas mehr Bass und Luft und eine sanfte, lautsprecherähnliche Bühne. |
+| **Film** | Virtuelles 7.1 in einem Raum, Dialoge vorne verankert und klarer, Kino-Bass. |
+| **Spiel** | Breites, fast trockenes virtuelles 7.1 zum Orten von Geräuschen, mehr Präsenz für Schritte und Signale. |
+| **Sprache** | Podcasts, Anrufe und Videos: kein Dröhnen, Stimmen vorne, entschärfte Zischlaute. |
+| **Eigene** | Ohne Modus-Ebene: nur Ihre eigenen Einstellungen. |
+
+Die Wahl eines Modus stellt auch Bass und 3D ein, die Sie danach frei anpassen können.
+
+<img src="media/en/gif/modes.gif" alt="Modi wechseln" width="600">
+
+## 6. Parametrischer Equalizer
+
+<img src="media/en/cards/ParametricEq-dark.png" alt="Parametrischer Equalizer" width="450">
+
+Ihre eigenen Bänder, zusätzlich zur Korrektur: **+ Band hinzufügen**, dann Typ (Glocke, Tiefen-Shelf oder Höhen-Shelf),
+Frequenz, Verstärkung und Q wählen (Breite: höher ist schmaler). Jedes Band hat seinen eigenen Schalter. Der
+Vorverstärker passt sich selbst an, damit nie etwas übersteuert.
+
+## 7. Bass
+
+<table>
+<tr>
+<td><img src="media/en/cards/Bass-dark.png" alt="Bassverstärkung"></td>
+<td><img src="media/en/cards/VirtualBass-dark.png" alt="Psychoakustischer Bass"></td>
+</tr>
+</table>
+
+- **Bassverstärkung**: Stärke (bis +15 dB) und Eckfrequenz (40–200 Hz). Mit **Dynamisch** hebt sie weniger an, wenn der
+  Titel schon viel Bass hat: Dünne Songs gewinnen an Druck, basslastige dröhnen oder verzerren nicht.
+- **Psychoakustischer Bass**: fügt Obertöne des Tiefbasses hinzu. Das Ohr hört sie als den Bass selbst, daher klingt er
+  tiefer, ohne dem Treiber mehr abzuverlangen. Nützlich bei geringer Lautstärke. Beginnen Sie mit 30 bis 60 %.
+
+<img src="media/en/gif/bass.gif" alt="Das Diagramm folgt dem Bassregler" width="600">
+
+<img src="media/en/cards/Exciter-dark.png" alt="Höhenbrillanz" width="450">
+
+- **Höhenbrillanz**: dieselbe Idee für die Höhen. Sie fügt Obertöne oberhalb von **Höhen über** (2–8 kHz) hinzu: mehr
+  Luft und Detail, ohne das Rauschen anzuheben, wie es ein EQ täte. Am deutlichsten bei dunkel klingenden Kopfhörern
+  oder geringer Lautstärke; beginnen Sie mit 30–40 %.
+
+### Psychoakustischer Bass im Detail
+
+**Was er macht.** Er nimmt den Bass unterhalb von **Bass unter** (standardmäßig 80 Hz) und fügt seine **Obertöne**
+hinzu: die doppelte und die dreifache Frequenz. Eine Bassdrum bei 40 Hz bekommt etwas 80 und 120 Hz dazu.
+
+**Warum es funktioniert.** Das Ohr muss den Grundton nicht hören, um ihn wahrzunehmen: Wenn es die Obertöne hört,
+„rekonstruiert“ es ihn (der Effekt des *fehlenden Grundtons*). So kann ein Lautsprecher, der 40 Hz nicht erreicht,
+trotzdem den Eindruck dieser 40 Hz vermitteln.
+
+**Wann Sie es merken.**
+
+- Stark bei Laptop-Lautsprechern, kleinen Ohrhörern oder Kopfhörern ohne Tiefbass: Der Bass, den sie nicht wiedergeben
+  konnten, wird hörbar.
+- Wenig bei Kopfhörern, die schon guten Tiefbass haben (viele In-Ears und geschlossene Kopfhörer): Der echte Bass ist
+  bereits da, und die Obertöne fügen nur etwas Präsenz und Knurren hinzu. Das ist bewusst dezent.
+- Mehr bei geringer Lautstärke, weil das Ohr den Tiefbass zuerst verliert.
+
+**Zum Anhören:** Stellen Sie die Stärke auf 100 % und die Frequenz auf etwa 100–120 Hz, wählen Sie einen Song mit
+Tiefbass (Elektronik, Hip-Hop) bei geringer Lautstärke und schalten Sie die Karte ein und aus. Regeln Sie dann nach
+Geschmack herunter: 30 bis 60 % reichen meist.
+
+**Was er nicht macht:** Er hebt den Basspegel nicht an wie die Bassverstärkung, daher übersteuert er nicht und bringt
+den Treiber nicht zum Verzerren. Beide lassen sich zusammen verwenden.
+
+### Vibration (haptische Kopfhörer)
+
+<table>
+<tr>
+<td><img src="media/en/cards/Haptic-dark.png" alt="Vibration"></td>
+<td><img src="media/en/haptic-test-dark.png" alt="Vibrationstest"></td>
+</tr>
+</table>
+
+Manche Kopfhörer, etwa der Skullcandy Crusher, haben haptische Treiber, die **mit dem Tiefbass vibrieren**. Ihr eigener
+Regler wirkt weiterhin; Lamek EQ steuert das Signal, das sie bekommen.
+
+- **Stärke**: wie stark es vibriert. Nur das Bassband, das die Vibration antreibt, wird angehoben (bis etwa +14 dB); der
+  übrige Klang bleibt gleich.
+- **Vibrationsbereich** (15–150 Hz): Im Diagramm ziehen Sie Anfang, **Spitze** und Ende. Am stärksten vibriert es an
+  der Spitze und zu den Rändern hin immer weniger; außerhalb des Bereichs ändert sich kaum etwas. Die Kurve zeigt, was
+  Lamek EQ tatsächlich macht. Mit der Tastatur: Die Pfeiltasten bewegen den gewählten Griffpunkt (Umschalt für große
+  Schritte), Tab wählt einen anderen.
+- **Zusätzliche Vibration**: für Musik mit wenig Tiefbass. Sie erzeugt ihn eine Oktave unter dem vorhandenen Bass,
+  sodass die Kopfhörer auch damit vibrieren.
+- **Nur Schläge**: Bei 0 % vibriert jeder Basston. Je höher, desto mehr beschränkt es sich auf Schläge (Kicks, Schüsse,
+  Explosionen) und desto weniger auf lange Basstöne. Praktisch für Spiele und Actionfilme.
+- **Dem Klangmodus folgen**: voll bei Film, Spiel und Eigene, 70 % bei Musik, keine bei Sprache und Neutral. Schalten
+  Sie es aus, um überall dieselbe Stärke zu behalten.
+
+**Vibrationstest**: Drücken Sie auf der Karte **Vibrationstest…**.
+
+1. Stellen Sie eine normale Lautstärke ein und drücken Sie **Ton abspielen**. Während er spielt, ist Lamek EQ auf
+   diesem Kopfhörer pausiert, damit der EQ den Test nicht färbt.
+2. Verschieben Sie die Frequenz von Hand oder drücken Sie **Sweep 15–150 Hz** (30 s).
+3. Immer wenn es am stärksten vibriert, drücken Sie **Hier vibriert es!** oder die Leertaste.
+4. Das Ergebnis zeigt den Bereich, in dem es vibriert, und wo am stärksten: von der tiefsten bis zur höchsten
+   Markierung, mit der Spitze beim Median (mindestens eine Dritteloktave zu jeder Seite). **…–… Hz verwenden** überträgt
+   ihn auf die Karte und schaltet die Vibration ein.
+
+## 8. Raumklang: 3D und Crossfeed
+
+<img src="media/en/cards/Surround-dark.png" alt="Raumklang" width="450">
+
+Alles, was mit Kopfhörern verändert, **wo die Musik sitzt**, finden Sie auf der Karte **Raumklang**. Oben wählen Sie eine
+einzige Option, denn sie schließen sich gegenseitig aus:
+
+- **Aus**: normales Stereo, links im linken Ohr und rechts im rechten. Mit Kopfhörern hört man den Klang „im Kopf“.
+- **Crossfeed**: Jedes Ohr hört ein wenig vom anderen Kanal, leicht verzögert und ohne Höhen, wie bei Lautsprechern. Es
+  fügt keinen Raum hinzu und lässt die Mitte unverändert. Weniger ermüdend bei sehr breiten Aufnahmen (alter Jazz und
+  Rock). **Stärke** legt fest, wie viel auf die andere Seite gelangt.
+- **3D**: virtuelle Lautsprecher vor Ihnen, in einem Raum. Das holt den Klang aus Ihrem Kopf. Die Optionen gliedern sich
+  in drei Gruppen, in dieser Reihenfolge:
+
+### Kopf
+
+Das 3D muss wissen, wie Schall aus jeder Richtung Ihre Ohren erreicht (die **HRTF**: wie Kopf und Ohren einen Klang je
+nach Herkunftsrichtung filtern).
+
+- **Modell**: ein berechneter Kugelkopf. Neutral und ressourcenschonend.
+- **KU 100**: ein **gemessener** Kunstkopf, der mit der App geliefert wird (SADIE II, University of York). Er klingt
+  meist natürlicher und platziert den Klang besser vorne. Ohren sind verschieden: Probieren Sie beide aus und behalten
+  Sie den, der die Lautsprecher am deutlichsten vor Sie und außerhalb Ihres Kopfes stellt.
+- **SOFA importieren…**: ein anderer gemessener Kopf, aus öffentlichen Sammlungen (SADIE II, HUTUBS, ARI…) oder aus
+  Ihrer eigenen Messung. Eine große Datei kann beim ersten Mal eine Minute dauern; Lamek EQ behält eine kompakte Kopie,
+  die danach sofort lädt.
+- **HeSuVi importieren…**: eine **HeSuVi**-HRIR-Datei (eine WAV mit 7 oder 14 Kanälen). Sie ist nicht nur ein Kopf: Sie
+  bringt ein komplettes 7.1-Lautsprecherset **mit seinem Raum** mit, aufgenommen von einem anderen Virtualisierer, in
+  einem echten Raum gemessen oder an Ihrem eigenen Kopf gemessen (zum Beispiel mit Impulcifer). Deshalb sind bei einer
+  HeSuVi-Datei die Bühnenbreite und der Raum von Lamek EQ ausgeblendet: Sie stecken bereits in der Datei. Lamek EQ
+  liefert keine HeSuVi-Dateien mit (viele sind Aufnahmen kommerzieller Produkte): Verwenden Sie Ihre eigenen. Sie
+  werden in den Einstellungsordner kopiert, sodass Sie das Original löschen können.
+
+**HeSuVi-Dateien besorgen, Schritt für Schritt:**
+
+1. Laden Sie **HeSuVi** (kostenlos) von [sourceforge.net/projects/hesuvi](https://sourceforge.net/projects/hesuvi/)
+   herunter und installieren Sie es. Sein Installer entpackt nur Dateien im Ordner von Equalizer APO (`config\HeSuVi`).
+2. **Sie müssen HeSuVi nicht öffnen.** Wenn Sie es doch tun, schalten Sie seine Virtualisierung nicht ein: Sie käme zu
+   der von Lamek EQ hinzu, und Sie würden das 3D doppelt hören. Wenn Equalizer APO Einstellungen aus einem anderen
+   Programm enthält, weist Lamek EQ in seinem Feld zu Equalizer APO darauf hin.
+3. Schließen Sie Lamek EQ und öffnen Sie es erneut. Unter **Kopf** listet **Installiertes HeSuVi** dessen Dateien auf:
+   Wählen Sie eine aus, und sie ist sofort zu hören. (Wenn Ihre Dateien woanders liegen, verwenden Sie **HeSuVi
+   importieren…**.)
+4. Probieren Sie einige aus: Jede Datei ist ein anderer Virtualisierer oder Raum. Mit **5.1** oder **7.1** hören Sie ihr
+   gesamtes Lautsprecherset. Um zurückzukehren, drücken Sie **Modell** oder **KU 100**.
+
+Mit einer geladenen SOFA- oder HeSuVi-Datei führen **Modell** oder **KU 100** zurück zu den eingebauten Köpfen.
+
+### Virtuelle Lautsprecher
+
+- **Stereo** verwendet nur die beiden vorderen Lautsprecher.
+- **5.1** ergänzt einen **Center** (Stimmen) und zwei **hintere** Lautsprecher (Ambiente), gewonnen aus dem Stereosignal
+  selbst.
+- **7.1** teilt die hinteren in ein **seitliches** (±90°) und ein **hinteres** (±145°) Paar für etwas mehr Umhüllung.
+- **Center-Kanal** und **Hintere Kanäle** legen fest, wie laut Stimmen und Ambiente sind.
+
+Stereomusik hat nur zwei Kanäle: 5.1 und 7.1 verteilen sie auf mehr Lautsprecher, können aber keine Information
+erfinden, deshalb unterscheiden sich 5.1 und 7.1 nur wenig; 7.1 kostet jedoch nichts extra, daher verwenden Film und
+Spiel es standardmäßig (und ein 7.1, das Sie anderswo wählen, bleibt ebenfalls erhalten).
+
+### Bühne und Raum
+
+- **Bühnenbreite** öffnet oder verengt die vorderen Lautsprecher (von ±20° bis ±45°).
+- **Raumtyp**: **Studio** (klein und trocken, Lautsprecher in 1,4 m), **Wohnzimmer** (Lautsprecher in 1,8 m) oder
+  **Kino** (groß, Lautsprecher in 4 m, langer Nachhall).
+- **Raum** legt fest, wie viel Reflexion und Hall Sie hören. Die Reflexionen enthalten keinen Bass, daher dröhnt der
+  Tiefton weder, noch wird er dünn.
+
+In jedem Fall gleicht Lamek EQ die Klangfarbe aus (das 3D fügt Raum hinzu, ohne die Balance von Bässen und Höhen zu
+verändern) und passt den Pegel an, sodass es mit dem Effekt genauso laut klingt wie ohne.
+
+### Echtes 7.1
+
+Bei Stereomusik verteilen virtuelles 5.1 und 7.1 zwei Kanäle auf mehr Lautsprecher. Viele **Spiele und Filme** haben
+aber **echten 5.1- oder 7.1-Ton**, jeder Effekt auf seinem eigenen Kanal. So nutzen Sie das:
+
+1. Installieren Sie **VB-CABLE** (kostenlos, [vb-audio.com/Cable](https://vb-audio.com/Cable/)) und starten Sie neu.
+   Es erstellt einen virtuellen Lautsprecher namens **CABLE Input**.
+2. Stellen Sie ihn auf 7.1: in der Windows-Soundsteuerung (**Soundeinstellungen öffnen** auf der Karte)
+   **CABLE Input** → **Konfigurieren** → **7.1-Surround** → **Weiter** bis **Fertig stellen**.
+3. Schalten Sie auf der Karte **Raumklang** Ihres Kopfhörers unter 3D **Echtes 7.1 mit diesem Kopfhörer** ein.
+
+Lamek EQ macht **CABLE Input** zur Windows-Ausgabe, sodass Spiele ein 7.1-System sehen und ihre 8 Kanäle senden.
+Lamek EQ setzt jeden Kanal auf seinen virtuellen Lautsprecher, mit dem gewählten Kopf und Raum (auch einer
+HeSuVi-Datei), und spielt ihn auf Ihrem Kopfhörer ab, wo EQ, Bass, Vibration… weiterhin wirken.
+
+- Kommt Stereo an (Musik), hören Sie das gewohnte 3D mit Ihrem virtuellen 5.1 oder 7.1; kommt echter Surround-Ton an,
+  wechselt es von selbst. Der Status der Karte zeigt, was ankommt.
+- Die Windows-Lautstärke (Tasten, Infobereich) funktioniert weiter: Lamek EQ gibt sie an Ihren Kopfhörer weiter, so
+  klingt es so laut wie ohne echtes 7.1, und Loudness wirkt weiter.
+- Es kommen etwa 80 ms Verzögerung hinzu: bei Filmen unmerklich, für die meisten Spiele in Ordnung.
+- **Lamek EQ muss laufen.** Beim Ausschalten oder Schließen der App geht die Windows-Ausgabe zurück an den
+  Kopfhörer; wurde die App abrupt beendet, behebt ein Neustart das. Wählen Sie von Hand eine andere Ausgabe, schaltet
+  sich echtes 7.1 aus.
+
+## 9. Lautstärke: Loudness, Lautstärke+ und Nachtmodus
+
+<table>
+<tr>
+<td><img src="media/en/cards/Loudness-dark.png" alt="Loudness-Ausgleich"></td>
+<td><img src="media/en/cards/Boost-dark.png" alt="Lautstärke+"></td>
+<td><img src="media/en/cards/Night-dark.png" alt="Nachtmodus"></td>
+</tr>
+</table>
+
+- **Loudness-Ausgleich**: Bei geringer Lautstärke hört das Ohr weniger Bässe und Höhen. Lamek EQ folgt der
+  Windows-Lautstärke und erhält sie. **Neutral bei Windows-Lautstärke** ist die Lautstärke, bei der sich nichts ändert
+  (Ihre übliche Lautstärke); **Aktuelle Lautstärke verwenden** übernimmt dafür die Lautstärke, die gerade eingestellt ist.
+- **Lautstärke+**: bis zu +12 dB über den 100 % von Windows, mit einem Limiter, damit nichts verzerrt.
+- **Nachtmodus**: gleicht die Lautstärke an. Explosionen leiser, Dialoge lauter: für Filme spät am Abend.
+
+## 10. Balance
+
+<img src="media/en/cards/Balance-dark.png" alt="Balance" width="450">
+
+Für Kopfhörer, bei denen eine Seite lauter ist als die andere, oder wenn Ihre Ohren unterschiedlich hören. Die Balance
+senkt die andere Seite ab und hebt nie etwas an, daher kann nichts übersteuern.
+
+## 11. Stimme: Dialoge und Mikrofon
+
+<table>
+<tr>
+<td><img src="media/en/cards/Dialogue-dark.png" alt="Dialogklarheit"></td>
+<td><img src="media/en/cards/Microphone-dark.png" alt="Mikrofon"></td>
+</tr>
+</table>
+
+- **Dialogklarheit**: In Filmen und Serien liegen die Dialoge in der Mitte. Diese Karte hebt das Sprachband in der Mitte
+  an und senkt es im Umgebungsklang etwas ab. Das Anheben der Mitte verengt in diesem Band auch etwas das Stereobild,
+  daher ist das Maximum moderat. Passt gut zum **Nachtmodus**.
+- **Mikrofon**: bearbeitet Ihr Mikrofon für jedes Programm, das davon aufnimmt (Discord, Teams, OBS…).
+  1. Wählen Sie das Mikrofon und schalten Sie die Karte ein.
+  2. Wenn sie warnt, dass Equalizer APO auf diesem Mikrofon nicht aktiviert ist, klicken Sie auf **Geräteauswahl öffnen**,
+     haken Sie das Mikrofon im Reiter Aufnahmegeräte an und starten Sie neu.
+  3. Passen Sie an:
+     - **Trittschallfilter**: entfernt Rumpeln, Stöße gegen den Tisch und Plopplaute.
+     - **Sprachverständlichkeit**: weniger dumpf, mehr Präsenz.
+     - **Noise-Gate**: macht zwischen den Wörtern den Hintergrund still; erhöhen, wenn Lüfter oder Tastatur zu hören sind.
+     - **Verstärkung**: für leise Mikrofone. Ein Limiter verhindert Übersteuern.
+
+## 12. Analysator und Gehörschutz
+
+<img src="media/en/cards/Analyzer-dark.png" alt="Spektrumanalysator" width="900">
+
+**Spektrumanalysator**: zeigt, was der Standardausgang gerade wiedergibt, in Bändern von 1/6 Oktave, mit einer
+Markierung der jüngsten Spitze. Er hört nur zu, solange das Fenster offen ist, und fügt dem Klang nichts hinzu.
+
+<img src="media/en/cards/Hearing-dark.png" alt="Gehörschutz" width="450">
+
+**Gehörschutz**: schätzt, wie laut Sie hören, und summiert es über die Woche, nach der WHO-Empfehlung für sicheres
+Hören: 80 dB(A) für 40 Stunden pro Woche sind 100 %; je 3 dB mehr halbieren die Zeit.
+
+- **Ihre Kopfhörer bei 100 % Lautstärke**: der Pegel, den sie mit einem Vollaussteuerungssignal erreichen. Wenn Sie ihn
+  nicht kennen, lassen Sie 100 dB; Testberichte mit Messungen nennen ihn oft (oder die Empfindlichkeit in dB/mW). Je
+  genauer er ist, desto besser die Schätzung.
+- **Bei 100 % warnen** zeigt eine Benachrichtigung neben der Uhr, höchstens einmal am Tag.
+- Der Gehörschutz läuft im Hintergrund, auch bei geschlossenem Fenster. Wenn Sie ihn nicht möchten, schalten Sie ihn
+  aus. Es werden nur Tageswerte gespeichert, nie Audio; **Verlauf löschen** entfernt sie.
+
+Es ist eine **Schätzung**, keine medizinische Messung: eine Hilfe, um zu bemerken, wann Sie zu laut oder zu lange hören.
+
+## 13. Automatisierung
+
+- **Profile pro Gerät**: Jeder Ausgang merkt sich sein Profil. Wechseln Sie von Kopfhörern zu Lautsprechern, und jeder
+  klingt mit seinen eigenen Einstellungen, **auch bei geschlossenem Lamek EQ**.
+
+<table>
+<tr>
+<td><img src="media/en/cards/AutoSwitch-dark.png" alt="Automatischer Modus pro App"></td>
+<td><img src="media/en/cards/Hotkeys-dark.png" alt="Tastenkürzel"></td>
+</tr>
+</table>
+
+- **Automatischer Modus pro App**: Fügen Sie Regeln Programm → Modus hinzu, z. B. `cs2` → Spiel oder `spotify` → Musik.
+  - Das Programm im Vordergrund hat Vorrang, sonst das, das gerade abspielt.
+  - Wird es geschlossen, kehrt Ihr vorheriger Modus zurück.
+  - Wenn Sie den Modus von Hand ändern, wird Ihre Wahl respektiert.
+- **Tastenkürzel**: funktionieren überall, auch bei geschlossenem Fenster.
+  - Standard: Ctrl+Alt+E (Effekte), M (Modus), P (Profil) und O (Ausgang).
+  - Um eines zu ändern, klicken Sie in sein Feld und drücken Sie die Kombination.
+- **Infobereich** (neben der Uhr), per Rechtsklick können Sie:
+  - den Standardausgang von Windows wechseln;
+  - das Profil wechseln;
+  - den Hörmodus wechseln;
+  - die Effekte ein- oder ausschalten;
+  - eine App stummschalten, die gerade abspielt.
+
+  Unter **Einstellungen → Menü im Infobereich** wählen Sie, welche Abschnitte erscheinen (Öffnen, Einstellungen und
+  Beenden sind immer da); mit **Kompakt** wird jede Liste zu einem Untermenü, das die aktuelle Wahl schon zeigt
+  („Profil · Spiele ›“).
+- **Mixer** (Karte): Lautstärke und Stummschaltung für jedes Programm, das über den Standardausgang spielt, mit seinem
+  Symbol. Es ist dieselbe Lautstärke pro App wie im Mixer von Windows, griffbereit in Lamek EQ.
+
+## 14. Die Oberfläche anpassen
+
+<img src="media/en/gif/customize.gif" alt="Die Oberfläche anpassen" width="700">
+
+Klicken Sie auf **Oberfläche anpassen**. Jede Karte zeigt Pfeile zum Verschieben, eine Schaltfläche zum Wechseln
+zwischen voller Breite und halber Spalte und eine zum Ausblenden. **Layout zurücksetzen** stellt die ursprüngliche
+Reihenfolge wieder her, und **Fertig** beendet die Anpassung.
+
+## 15. Designs und Einstellungen
+
+<img src="media/en/settings-dark.png" alt="Einstellungen" width="420">
+
+Das Zahnrad neben dem App-Namen öffnet die **Einstellungen**:
+
+- **Sprache**: Englisch, Spanisch, Französisch, Deutsch, Italienisch oder Portugiesisch (Brasilien).
+- **Design**:
+  - **Wie Windows** (Standard): hell, wenn Windows im hellen Modus ist, und reines Schwarz (OLED), wenn es dunkel ist,
+    auch wenn sich das ändert, während die App offen ist.
+  - **Dunkel** oder **Hell**.
+  - **Reines Schwarz (OLED)**: spart Strom und vermeidet Leuchten auf OLED-Bildschirmen.
+- **Akzentfarbe**: sieben Farben oder die **Windows-Akzentfarbe** (der Kreis mit dem Bildschirmsymbol).
+- Mit Windows starten und Lamek EQ beim Schließen des Fensters neben der Uhr behalten.
+
+<img src="media/en/themes.png" alt="Designs" width="900">
+
+## 16. Fehlerbehebung
+
+**Ich höre keine Veränderung.**
+- Prüfen Sie, ob der Ausgang das Kennzeichen **Kein APO** trägt. Falls ja, klicken Sie auf **Geräteauswahl**, haken Sie
+  diesen Ausgang an und starten Sie neu.
+- Prüfen Sie, ob **Effekte an** eingeschaltet und das Profil nicht leer ist. Der Modus **Neutral** ohne Korrektur ändert
+  absichtlich nichts.
+
+**Meine Bluetooth-Kopfhörer haben keine Effekte.**
+Haken Sie im Configurator von Equalizer APO beide Einträge des Geräts an (Stereo und Freisprechen) und starten Sie neu.
+
+**„Das Plugin Lamek EQ DSP liegt nicht neben der App“.**
+Lautstärke+, Nachtmodus, dynamischer und psychoakustischer Bass, die Höhenbrillanz und das Mikrofon nutzen ein kleines
+Plugin, das mit der App geliefert wird (`LamekEQDsp.dll`).
+Wenn es fehlt, kopieren Sie den gesamten App-Ordner erneut.
+
+**Das Fenster ist leer.**
+Lamek EQ zeichnet bereits per Software, um das zu vermeiden. Wenn es trotzdem passiert, melden Sie es mit dem Modell
+Ihrer Grafikkarte.
+
+**Alles deinstallieren.**
+Löschen Sie den Ordner `config\LamekEQ` im Ordner von Equalizer APO und die Zeile `Include:`, die Lamek EQ am Ende von
+`config\config.txt` hinzugefügt hat. Ihre Einstellungen liegen in `%APPDATA%\LamekEQ`.

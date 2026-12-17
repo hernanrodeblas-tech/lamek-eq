@@ -84,9 +84,9 @@
         <!-- ───────────── Left: devices (folded: a rail of icons) ───────────── -->
         <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,1,0">
             <Grid>
-            <DockPanel Margin="10,16,10,14" Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVis}}">
+            <DockPanel Margin="7,16,7,14" Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVis}}">
                 <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center">
-                    <Path Data="{x:Static services:Glyph.Shape}" Fill="{DynamicResource Text}" Stretch="Uniform" Width="26" Height="30" Margin="0,2,0,12"
+                    <Path Data="{x:Static services:Glyph.MediumShape}" Fill="{DynamicResource Text}" Stretch="Uniform" Width="26" Height="30" Margin="0,2,0,12" SnapsToDevicePixels="True"
                           ToolTip="Lamek EQ"/>
                     <Button Style="{StaticResource SortRowButton}" Content="&#xE76C;" FontSize="13" Width="40" ToolTip="{l:T ExpandSidebar}"
                             AutomationProperties.Name="{l:T ExpandSidebar}" Command="{Binding ToggleSidebarCommand}"/>
@@ -108,7 +108,7 @@
                     <Button Style="{StaticResource Ghost}" Content="⚙" FontSize="17" Command="{Binding OpenSettingsCommand}"
                             ToolTip="{l:T SettingsTip}" AutomationProperties.Name="{l:T SettingsTip}"/>
                 </StackPanel>
-                <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource PlainList}" Margin="0,14,0,0"
+                <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource PlainList}" Margin="0,14,0,0" Padding="0"
                          HorizontalAlignment="Center" MouseDoubleClick="OnDeviceDoubleClick" ScrollViewer.VerticalScrollBarVisibility="Hidden">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">

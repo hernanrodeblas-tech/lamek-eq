@@ -32,6 +32,9 @@ public static class Glyph
 
     // Small sizes get their own drawing, as type does: thin staves turn into grey smudges and the hole closes up.
     private static readonly Geometry Medium = Build(staveWidth: 4.4, holeRadius: 6);
+
+    /// <summary>The drawing for a mark about 22–40 px tall (the folded sidebar): the full one would show its staves as smudges.</summary>
+    public static Geometry MediumShape => Medium;
     private static readonly Geometry Small = Build(staveWidth: 0, holeRadius: 6.8);
 
     /// <summary>The drawing for a size: silhouette and a larger hole up to 21 px of mark height, bolder staves up to 40 px, then the full mark.</summary>

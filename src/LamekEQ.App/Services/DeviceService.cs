@@ -8,11 +8,33 @@ public sealed record AudioDevice(string Id, string EndpointGuid, string Name, bo
 /// <summary>Lists active output devices and reports changes (plugged, unplugged, default changed).</summary>
 public sealed class DeviceService : IMMNotificationClient, IDisposable
 {
-    private readonly MMDeviceEnumerator _enumerator = new();
+    private MMDeviceEnumerator _enumerator = new();
+    private readonly object _enumLock = new();
 
     public event Action? Changed;
 
     public DeviceService() => _enumerator.RegisterEndpointNotificationCallback(this);
+
+    /// <summary>True when the last <see cref="GetOutputs"/> could not ask Windows (the list may be incomplete).</summary>
+    public bool LastListFailed { get; private set; }
+
+    /// <summary>
+    /// A new connection to Windows' device list. Equalizer APO's Device Selector restarts the audio service when it
+    /// installs on an output: the old connection then fails on every call and its change notifications never come
+    /// again, so the list stayed empty until Lamek EQ was restarted.
+    /// </summary>
+    public void Reconnect()
+    {
+        if (Demo) return;
+        lock (_enumLock)
+        {
+            var old = _enumerator;
+            try { old.UnregisterEndpointNotificationCallback(this); } catch (Exception) { }
+            try { old.Dispose(); } catch (Exception) { }
+            _enumerator = new MMDeviceEnumerator();
+            try { _enumerator.RegisterEndpointNotificationCallback(this); } catch (Exception ex) when (IsTransient(ex)) { }
+        }
+    }
 
     /// <summary>"{0.0.0.00000000}.{guid}" → "{guid}" (what Equalizer APO's Device: command matches).</summary>
     public static string GuidFromId(string id) => id[(id.LastIndexOf('.') + 1)..].ToLowerInvariant();
@@ -50,13 +72,22 @@ public sealed class DeviceService : IMMNotificationClient, IDisposable
                 .Select((id, i) => new AudioDevice(id, GuidFromId(id), DemoOutputs[i].Name, id == _demoDefault))
                 .OrderByDescending(d => d.IsDefault).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
+        var list = TryListOutputs(out bool failed);
+        if (failed || list.Count == 0) { Reconnect(); list = TryListOutputs(out failed); }
+        LastListFailed = failed;
+        return list;
+    }
+
+    private List<AudioDevice> TryListOutputs(out bool failed)
+    {
+        failed = false;
         string? defaultId = null;
         try
         {
             if (_enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia))
                 defaultId = _enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia).ID;
         }
-        catch (Exception ex) when (IsTransient(ex)) { }
+        catch (Exception ex) when (IsTransient(ex)) { failed = true; }
 
         var list = new List<AudioDevice>();
         try
@@ -68,7 +99,7 @@ public sealed class DeviceService : IMMNotificationClient, IDisposable
                     catch (Exception ex) when (IsTransient(ex)) { /* went away while listing */ }
             }
         }
-        catch (Exception ex) when (IsTransient(ex)) { }
+        catch (Exception ex) when (IsTransient(ex)) { failed = true; }
         return list.OrderByDescending(d => d.IsDefault).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 

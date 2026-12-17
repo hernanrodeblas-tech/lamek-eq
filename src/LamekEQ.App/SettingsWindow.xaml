@@ -132,6 +132,45 @@
             </StackPanel>
         </Border>
 
+        <!-- Updates -->
+        <Border Style="{StaticResource CardBorder}" DataContext="{Binding Updates}">
+            <StackPanel>
+                <DockPanel>
+                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoCheck}"
+                              VerticalAlignment="Center" AutomationProperties.Name="{l:T UpdateAuto}"/>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{l:T UpdateTitle}" Style="{StaticResource H2}"/>
+                        <TextBlock Text="{l:T UpdateDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{l:T UpdateNotes}" Style="{StaticResource Ghost}" Command="{Binding OpenNotesCommand}" Margin="8,0,0,0"
+                                Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}"/>
+                        <Button Content="{Binding InstallText}" Style="{StaticResource Primary}" Command="{Binding InstallCommand}" Margin="8,0,0,0"
+                                Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}"/>
+                        <Button Content="{l:T UpdateCheckNow}" Command="{Binding CheckNowCommand}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentVersionText}"/>
+                        <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Sub}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
         <DockPanel Margin="0,4,0,0">
             <Button DockPanel.Dock="Right" Content="{l:T Close}" Style="{StaticResource Primary}" IsDefault="True" IsCancel="True"
                     Click="OnClose" MinWidth="90"/>

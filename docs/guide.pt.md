@@ -390,6 +390,11 @@ uma escuta segura: 80 dB(A) por 40 horas por semana equivalem a 100 %; cada 3 dB
 Clique em **Personalizar painel**. Cada cartão mostra setas para movê-lo, um botão para alternar entre largura total e
 meia coluna, e outro para ocultá-lo. **Restaurar layout** volta à ordem original e **Pronto** termina.
 
+Os dois ícones ao lado de **Personalizar painel** mudam a vista: **cartões** (livres, lado a lado) ou **lista**, com os
+cartões em quatro grupos que se recolhem e expandem com um clique: **Personalização** (modo, equalizador, graves,
+agudos, loudness…), **Extras** (espectro, proteção auditiva, microfone, mixer, automação), **Fidelidade** (seus fones e
+a medição deles) e **Efeitos** (vibração e espaço 3D). O Lamek EQ lembra a vista e os grupos recolhidos.
+
 ## 15. Temas e configurações
 
 <img src="media/en/settings-dark.png" alt="Configurações" width="420">
@@ -406,6 +411,12 @@ A engrenagem ao lado do nome do app abre as **Configurações**:
 - Iniciar com o Windows, e manter o Lamek EQ perto do relógio quando a janela é fechada.
 
 <img src="media/en/themes.png" alt="Temas" width="900">
+
+**Atualizações.** O Lamek EQ pergunta ao GitHub ao iniciar e a cada 12 horas se há uma versão nova (nada seu é enviado;
+dá para desligar em **Configurações → Atualizações**, onde também há **Procurar agora**). Se houver, aparece um aviso no
+topo do painel: **Atualizar agora** baixa o instalador, confere que é exatamente o publicado, pede permissão ao Windows,
+instala com as suas mesmas opções e o Lamek EQ abre de novo. Seus perfis e ajustes não são mexidos. **Agora não** para
+de avisar sobre essa versão. Com a versão ZIP (sem instalar), o botão é **Baixar** e abre a página da versão.
 
 ## 16. Solução de problemas
 

@@ -45,14 +45,15 @@ public sealed class AudioMonitor : IDisposable
             if (_users == 0) return;
         }
         // Ask Windows outside the lock: the UI thread (Spectrum) and the capture thread (OnData) must never wait on it.
-        string? defaultId = null;
-        try
-        {
-            using var enumerator = new MMDeviceEnumerator();
-            if (enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia))
-                defaultId = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia).ID;
-        }
-        catch (System.Runtime.InteropServices.COMException) { }
+        string? defaultId = Source;
+        if (defaultId is null)
+            try
+            {
+                using var enumerator = new MMDeviceEnumerator();
+                if (enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia))
+                    defaultId = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia).ID;
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or NullReferenceException) { }
         lock (_lock)
         {
             if (_users == 0) return;
@@ -61,6 +62,28 @@ public sealed class AudioMonitor : IDisposable
             if (!stale) return;
             Stop();
             Start();
+        }
+    }
+
+    private string? _source;
+
+    /// <summary>
+    /// Output to listen to instead of the default one, or null. Real 7.1 sets it to the headphones: the default output
+    /// is then VB-CABLE, whose 8 channels are not what reaches the ears (the bridge renders them in 3D on the headphones).
+    /// </summary>
+    public string? Source
+    {
+        get { lock (_lock) return _source; }
+        set
+        {
+            lock (_lock)
+            {
+                if (_source == value) return;
+                _source = value;
+                if (_users == 0) return;
+                Stop();
+                Start();
+            }
         }
     }
 
@@ -146,8 +169,10 @@ public sealed class AudioMonitor : IDisposable
         try
         {
             using var enumerator = new MMDeviceEnumerator();
-            if (!enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia)) return;
-            var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            MMDevice device;
+            if (_source is { } source) device = enumerator.GetDevice(source);
+            else if (!enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia)) return;
+            else device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
             _deviceId = device.ID;
             var capture = new WasapiLoopbackCapture(device);
             _sampleRate = capture.WaveFormat.SampleRate;
@@ -157,7 +182,7 @@ public sealed class AudioMonitor : IDisposable
             _capture = capture;
             _lastPacket = DateTime.UtcNow; // grace period before the watchdog calls it stale
         }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or ArgumentException or NullReferenceException)
         {
             _capture = null;
         }
@@ -206,7 +231,9 @@ public sealed class AudioMonitor : IDisposable
             bool any = false;
             for (int f = 0; f < frames; f++)
             {
-                double mono = 0, sq = 0;
+                // Two channels, as heard: more than two (5.1, 7.1) are folded into left and right like a downmix
+                // (centre and surrounds at -3 dB, LFE left out), so stereo on a 7.1 output is not read 12 dB low.
+                double left = 0, right = 0;
                 for (int ch = 0; ch < channels; ch++)
                 {
                     int at = (f * channels + ch) * bytes;
@@ -214,13 +241,20 @@ public sealed class AudioMonitor : IDisposable
                         : bytes == 2 ? BitConverter.ToInt16(e.Buffer, at) / 32768.0
                         : bytes == 4 ? BitConverter.ToInt32(e.Buffer, at) / 2147483648.0
                         : 0;
-                    mono += v;
-                    sq += v * v;
+                    if (channels == 1) { left = right = v; break; }
+                    switch (ch)
+                    {
+                        case 0: left += v; break;
+                        case 1: right += v; break;
+                        case 2: left += v * 0.7071; right += v * 0.7071; break;
+                        case 3: break; // LFE
+                        default: if (ch % 2 == 0) left += v * 0.7071; else right += v * 0.7071; break;
+                    }
                 }
-                mono /= channels;
+                double mono = (left + right) / 2;
                 _ring[_ringPos] = (float)mono;
                 _ringPos = (_ringPos + 1) % FftSize;
-                _sumSquares += sq / channels;
+                _sumSquares += (left * left + right * right) / 2;
                 _sumCount++;
                 if (!any && mono != 0) any = true;
             }

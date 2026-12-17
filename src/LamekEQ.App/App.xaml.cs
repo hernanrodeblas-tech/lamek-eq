@@ -111,6 +111,7 @@ public partial class App : Application
         _vm.SettingsRequested += () => ShowSettings(window);
         _vm.HapticTestRequested += test => ShowHapticTest(window, test);
         _vm.HelpRequested += card => ShowHelp(window, card);
+        _vm.ExitRequested += exit;
 
         var showEvent = _showEvent;
         new Thread(() =>

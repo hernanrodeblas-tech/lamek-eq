@@ -361,6 +361,10 @@ public sealed record UiSettings
     public bool SidebarCollapsed { get; init; }
     /// <summary>What the notification-area menu shows.</summary>
     public TrayMenuSettings Tray { get; init; } = new();
+    /// <summary>The main panel as free cards, or as a list of folding groups (Tuning, Extras, Fidelity, Effects).</summary>
+    public DashboardLayout Layout { get; init; } = DashboardLayout.Cards;
+    /// <summary>Groups folded in the list layout.</summary>
+    public List<string> CollapsedGroups { get; init; } = [];
 }
 
 /// <summary>
@@ -405,6 +409,7 @@ public sealed record AppSettings
     public HotkeySettings Hotkeys { get; init; } = new();
     public MicrophoneSettings Microphone { get; init; } = new();
     public HearingSettings Hearing { get; init; } = new();
+    public UpdateSettings Updates { get; init; } = new();
     public SurroundBridgeSettings Bridge { get; init; } = new();
     public List<DeviceProfile> Devices { get; init; } = [];
 }
@@ -423,6 +428,18 @@ public sealed record SurroundBridgeSettings
 }
 
 public enum Ear { Left, Right }
+
+/// <summary>Looking for new versions of Lamek EQ (GitHub releases).</summary>
+public sealed record UpdateSettings
+{
+    /// <summary>Ask GitHub at start and every few hours.</summary>
+    public bool AutoCheck { get; init; } = true;
+    /// <summary>A version the user said "not now" to: not announced again (a newer one is).</summary>
+    public string? SkippedVersion { get; init; }
+}
+
+/// <summary>How the main panel is laid out.</summary>
+public enum DashboardLayout { Cards, Groups }
 
 /// <summary>Interface colours: System follows the Windows light/dark setting; Oled is pure black.</summary>
 public enum AppTheme { System, Dark, Light, Oled }

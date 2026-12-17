@@ -2,10 +2,10 @@
 ; Equalizer APO (the audio engine, required) and VB-CABLE (optional, for real 7.1). Both are downloaded at install time
 ; from their official sites and their own installers are run, so nothing of theirs is redistributed.
 ; Built by .github/workflows/release.yml, or by hand:
-;   ISCC.exe /DAppVersion=1.0.0 /DSourceDir=<dotnet publish folder> installer\LamekEQ.iss
+;   ISCC.exe /DAppVersion=1.0.1 /DSourceDir=<dotnet publish folder> installer\LamekEQ.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish\LamekEQ"
@@ -116,6 +116,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\LamekEQ.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent; Check: not RebootNeeded
+; In-app updates (/UPDATE=1, silent): Lamek EQ closed itself to be replaced, so it is opened again, as the user.
+Filename: "{app}\LamekEQ.exe"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [UninstallRun]
 ; Unhooks from Equalizer APO (its Include line and our folder) and from Windows start-up. Settings in %APPDATA% stay.
@@ -131,6 +133,12 @@ var
   Path: String;
 begin
   Result := RegQueryStringValue(HKLM64, 'SOFTWARE\EqualizerAPO', 'InstallPath', Path) and DirExists(Path);
+end;
+
+{ Started by Lamek EQ's own updater (Updater.RunInstaller): same app, no extras, open it again at the end. }
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
 end;
 
 function RebootNeeded: Boolean;
@@ -152,7 +160,7 @@ end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
-  if (CurPageID = wpReady) and (WizardIsTaskSelected('apo') or WizardIsTaskSelected('cable')) then
+  if (CurPageID = wpReady) and not IsUpdate and (WizardIsTaskSelected('apo') or WizardIsTaskSelected('cable')) then
   begin
     DownloadPage.Clear;
     if WizardIsTaskSelected('apo') then DownloadPage.Add('{#ApoUrl}', 'EqualizerAPO-x64.exe', '');
@@ -176,7 +184,7 @@ var
   Code: Integer;
   Zip, Dest: String;
 begin
-  if CurStep <> ssPostInstall then Exit;
+  if (CurStep <> ssPostInstall) or IsUpdate then Exit;
 
   if WizardIsTaskSelected('apo') and FileExists(ExpandConstant('{tmp}\EqualizerAPO-x64.exe')) then
   begin

@@ -384,6 +384,11 @@ It is an **estimate**, not a medical measurement: a way to notice when you liste
 Click **Customize panel**. Each card shows arrows to move it, a button to switch between full width and half column,
 and one to hide it. **Reset layout** restores the original order and **Done** finishes.
 
+The two icons next to **Customize panel** switch the view: **cards** (free, side by side) or **list**, with the cards
+in four groups that fold and unfold with a click: **Tuning** (mode, equalizer, bass, treble, loudness…), **Extras**
+(spectrum, hearing protection, microphone, mixer, automation), **Fidelity** (your headphones and their measurement) and
+**Effects** (vibration and 3D space). Lamek EQ remembers the view and which groups you left folded.
+
 ## 15. Themes and settings
 
 <img src="media/en/settings-dark.png" alt="Settings" width="420">
@@ -400,6 +405,12 @@ The gear next to the app name opens **Settings**:
 - Start with Windows, and keep Lamek EQ next to the clock when the window is closed.
 
 <img src="media/en/themes.png" alt="Themes" width="900">
+
+**Updates.** Lamek EQ asks GitHub at start and every 12 hours whether there is a new version (nothing of yours is sent;
+it can be turned off in **Settings → Updates**, which also has **Check now**). If there is, a notice appears at the top of
+the panel: **Update now** downloads the installer, checks it is exactly the published one, asks Windows for permission,
+installs it with your same options and Lamek EQ opens again. Your profiles and settings are left alone. **Not now** stops
+the notices for that version. With the ZIP version (not installed) the button is **Download** and opens the release page.
 
 ## 16. Troubleshooting
 

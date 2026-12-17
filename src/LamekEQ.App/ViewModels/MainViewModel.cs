@@ -73,11 +73,14 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
     public MixerViewModel Mixer { get; } = new();
     public MicrophoneViewModel Microphone { get; }
     public HearingViewModel Hearing { get; }
+    public UpdateViewModel Updates { get; }
     /// <summary>Loopback listener shared by the analyser and the hearing-protection meter.</summary>
     public AudioMonitor Monitor { get; } = new();
 
     /// <summary>Asks the view to show the settings window.</summary>
     public event Action? SettingsRequested;
+    /// <summary>Lamek EQ must close (an update is being installed).</summary>
+    public event Action? ExitRequested;
     /// <summary>The vibration test was asked for (the window shows it).</summary>
     public event Action<HapticTestViewModel>? HapticTestRequested;
     /// <summary>The help was asked for, for a card (its id) or in general (null).</summary>
@@ -119,13 +122,17 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         Loc.Instance.Language = _language;
 
         var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("LamekEQ/1.0 (+open-source equalizer)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"LamekEQ/{Updater.CurrentVersionText} (+open-source equalizer)");
         _autoEq = new AutoEqClient(http, SettingsStore.DefaultDirectory);
         _squig = new SquigClient(http, SettingsStore.DefaultDirectory);
         _applyTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
         _applyTimer.Tick += (_, _) => { _applyTimer.Stop(); _ = ApplyAsync(); };
-        _devices.Changed += () => Application.Current?.Dispatcher.BeginInvoke(() => { RefreshDevices(); Microphone?.Refresh(); Monitor.Restart(); OnDevicesChangedForBridge(); });
-        Dashboard = new DashboardViewModel(_settings.Ui.Cards);
+        // Windows sends a burst of notifications when an output is reconfigured (dozens while Equalizer APO's Device
+        // Selector installs): one refresh after they stop, not one per notification, which froze the window.
+        _deviceRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        _deviceRefreshTimer.Tick += (_, _) => { _deviceRefreshTimer.Stop(); OnDevicesChanged(); };
+        _devices.Changed += () => Application.Current?.Dispatcher.BeginInvoke(ScheduleDeviceRefresh);
+        Dashboard = new DashboardViewModel(_settings.Ui.Cards, _settings.Ui.Layout, _settings.Ui.CollapsedGroups);
         Dashboard.LayoutChanged += SaveUi;
         AutoSwitch = new AutoSwitchViewModel(_settings.AutoSwitch, this);
         Hotkeys = new HotkeysViewModel(_settings.Hotkeys, _hotkeys, SaveAutomation);
@@ -138,6 +145,11 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
             // Every 2 s on the UI thread: only the default id, never the full device list (that took ~250 ms).
             () => VolumeOutputId() is { } id ? (_devices.VolumeDb(id), _devices.IsMuted(id)) : (null, false),
             text => Notify(text), () => { if (Hearing is not null) { _settings = _settings with { Hearing = Hearing.ToSettings() }; SaveSettingsOnly(); } });
+        // Its own client: an installer download takes longer than the 20 s the measurement lookups get.
+        var updateHttp = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+        updateHttp.DefaultRequestHeaders.UserAgent.ParseAdd($"LamekEQ/{Updater.CurrentVersionText} (+open-source equalizer)");
+        Updates = new UpdateViewModel(_settings.Updates, updateHttp, u => { _settings = _settings with { Updates = u }; SaveSettingsOnly(); },
+            text => Notify(text), () => ExitRequested?.Invoke());
         _hotkeys.Pressed += OnHotkey;
         foreach (var c in Dashboard.Cards.Where(c => c.Scope == CardScope.App)) c.Content = this;
 
@@ -193,25 +205,76 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         if (_apo.DeviceSelectorPath is not { } path) { Show(Loc.T("NoSelector"), error: true); return; }
         // Its own folder as working directory: an elevated process otherwise starts in System32, and DeviceSelector
         // looks for its Qt plugins in a relative "qt" folder ("no Qt platform plugin could be initialized").
+        Process? selector;
         try
         {
-            Process.Start(new ProcessStartInfo(path)
+            selector = Process.Start(new ProcessStartInfo(path)
             {
                 UseShellExecute = true,
                 Verb = "runas",
                 WorkingDirectory = Path.GetDirectoryName(path)!,
             });
         }
-        catch (System.ComponentModel.Win32Exception) { /* UAC prompt cancelled */ }
+        catch (System.ComponentModel.Win32Exception) { return; /* UAC prompt cancelled */ }
+        // When it closes, outputs may have gained or lost Equalizer APO, and Windows' audio may have been restarted:
+        // reconnect and read everything again.
+        try
+        {
+            if (selector is null) return;
+            selector.EnableRaisingEvents = true;
+            selector.Exited += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _devices.Reconnect();
+                RefreshApo();
+                _deviceRetries = 0;
+                OnDevicesChanged();
+                _ = ApplyAsync();
+            });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
 
     // ───────────── Devices ─────────────
+
+    private readonly DispatcherTimer _deviceRefreshTimer;
+    private int _deviceRetries;
+
+    private void ScheduleDeviceRefresh()
+    {
+        _deviceRefreshTimer.Stop();
+        _deviceRefreshTimer.Start();
+    }
+
+    private void OnDevicesChanged()
+    {
+        RefreshDevices();
+        Microphone?.Refresh();
+        Monitor.Restart();
+        OnDevicesChangedForBridge();
+    }
 
     [RelayCommand]
     private void RefreshDevices()
     {
         var selectedGuid = SelectedDevice?.Device.EndpointGuid;
-        var all = Ordered(_devices.GetOutputs());
+        var outputs = _devices.GetOutputs();
+        // Windows' audio restarting (Device Selector, a driver update) answers with errors or an empty list for a few
+        // seconds, and may send no notification when it is back: keep the list shown and ask again a while later.
+        if (!DeviceService.Demo && (_devices.LastListFailed || outputs.Count == 0))
+        {
+            if (_deviceRetries++ < 30)
+            {
+                _deviceRefreshTimer.Interval = TimeSpan.FromSeconds(1.5);
+                ScheduleDeviceRefresh();
+            }
+            if (outputs.Count == 0 && Devices.Count > 0) return;
+        }
+        else
+        {
+            _deviceRetries = 0;
+            _deviceRefreshTimer.Interval = TimeSpan.FromMilliseconds(400);
+        }
+        var all = Ordered(outputs);
         HiddenDeviceCount = all.Count(IsHiddenDevice);
         Devices.Clear();
         foreach (var d in all)
@@ -691,6 +754,8 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
                 HiddenDevices = [.. _hiddenDevices],
                 Tray = TrayMenu?.ToSettings() ?? _settings.Ui.Tray,
                 SidebarCollapsed = IsSidebarCollapsed,
+                Layout = Dashboard?.Layout ?? _settings.Ui.Layout,
+                CollapsedGroups = Dashboard?.CollapsedGroups ?? _settings.Ui.CollapsedGroups,
             },
         };
         SaveSettingsOnly();
@@ -770,6 +835,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
     public void Dispose()
     {
         _applyTimer.Stop();
+        Updates.Dispose();
         // First the bridge: the Windows output back to the headphones, and their own 3D written back just below.
         DisposeBridge();
         // Never leave a device switched off in Equalizer APO because the vibration test was open at exit.

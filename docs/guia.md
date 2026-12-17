@@ -388,6 +388,12 @@ Es una **estimación**, no una medida médica. Sirve para saber si escuchas muy 
 Pulsa **Personalizar panel**. Cada tarjeta muestra unas flechas para moverla, un botón para alternar entre ancho
 completo y media columna, y otro para ocultarla. **Restablecer diseño** vuelve al orden original y **Listo** termina.
 
+Los dos iconos junto a **Personalizar panel** cambian la vista: **tarjetas** (libres, una al lado de otra) o **lista**,
+con las tarjetas en cuatro grupos que se pliegan y despliegan con un clic: **Personalización** (modo, ecualizador,
+graves, agudos, sonoridad…), **Extras** (espectro, protección auditiva, micrófono, mezclador, automatización),
+**Fidelidad** (tus auriculares y su medición) y **Efectos** (vibración y espacio 3D). Lamek EQ recuerda la vista y
+qué grupos dejaste plegados.
+
 ## 15. Temas y ajustes
 
 <img src="media/es/settings-dark.png" alt="Ajustes" width="420">
@@ -404,6 +410,13 @@ El engranaje junto al nombre de la app abre los **Ajustes**:
 - **Iniciar con Windows** y **Al cerrar la ventana, Lamek EQ sigue junto al reloj**.
 
 <img src="media/es/themes.png" alt="Temas" width="900">
+
+**Actualizaciones.** Lamek EQ pregunta a GitHub al iniciarse y cada 12 horas si hay una versión nueva (no envía nada
+tuyo; se puede apagar en **Ajustes → Actualizaciones**, donde también está **Buscar ahora**). Si la hay, sale un aviso
+arriba del panel: **Actualizar ahora** descarga el instalador, comprueba que es exactamente el publicado, pide permiso a
+Windows, lo instala con tus mismas opciones y Lamek EQ se vuelve a abrir. Tus perfiles y ajustes no se tocan.
+**Ahora no** deja de avisar de esa versión. Si usas la versión ZIP (sin instalar), el botón es **Descargar** y abre la
+página de la versión.
 
 ## 16. Problemas frecuentes
 

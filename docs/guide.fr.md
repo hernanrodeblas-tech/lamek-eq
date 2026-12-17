@@ -407,6 +407,11 @@ Cliquez sur **Personnaliser le panneau**. Chaque carte affiche des flèches pour
 pleine largeur à demi-colonne, et un autre pour la masquer. **Rétablir la disposition** restaure l'ordre d'origine et
 **Terminé** met fin à la personnalisation.
 
+Les deux icônes à côté de **Personnaliser le panneau** changent la vue : **cartes** (libres, côte à côte) ou **liste**,
+avec les cartes en quatre groupes qui se plient et se déplient d'un clic : **Personnalisation** (mode, égaliseur,
+graves, aigus, loudness…), **Extras** (spectre, protection auditive, micro, mélangeur, automatisation), **Fidélité**
+(votre casque et sa mesure) et **Effets** (vibration et espace 3D). Lamek EQ retient la vue et les groupes repliés.
+
 ## 15. Thèmes et paramètres
 
 <img src="media/en/settings-dark.png" alt="Paramètres" width="420">
@@ -423,6 +428,13 @@ La roue dentée à côté du nom de l'application ouvre **Paramètres** :
 - Démarrer avec Windows, et garder Lamek EQ près de l'horloge quand la fenêtre est fermée.
 
 <img src="media/en/themes.png" alt="Thèmes" width="900">
+
+**Mises à jour.** Lamek EQ demande à GitHub au démarrage et toutes les 12 heures s'il existe une nouvelle version (rien
+de vous n'est envoyé ; désactivable dans **Paramètres → Mises à jour**, où se trouve aussi **Rechercher**). Si c'est le
+cas, un avis apparaît en haut du panneau : **Mettre à jour** télécharge le programme d'installation, vérifie que c'est
+exactement celui publié, demande l'autorisation à Windows, l'installe avec vos mêmes options et Lamek EQ se rouvre. Vos
+profils et réglages ne sont pas touchés. **Plus tard** cesse d'avertir pour cette version. Avec la version ZIP (non
+installée), le bouton est **Télécharger** et ouvre la page de la version.
 
 ## 16. Dépannage
 

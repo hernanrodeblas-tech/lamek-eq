@@ -9,7 +9,7 @@
     <AssemblyName>LamekEQ</AssemblyName>
     <RootNamespace>LamekEQ.App</RootNamespace>
     <Product>Lamek EQ</Product>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
     <!-- Explorer, taskbar and Alt+Tab icon; regenerate with tools/make-icon.ps1. -->
     <ApplicationIcon>Assets\LamekEQ.ico</ApplicationIcon>

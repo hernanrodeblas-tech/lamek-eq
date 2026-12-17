@@ -393,6 +393,11 @@ un ascolto sicuro: 80 dB(A) per 40 ore a settimana corrispondono al 100 %; ogni 
 Clicca **Personalizza pannello**. Ogni scheda mostra delle frecce per spostarla, un pulsante per alternare tra larghezza
 piena e mezza colonna e uno per nasconderla. **Ripristina layout** ripristina l'ordine originale e **Fatto** termina.
 
+Le due icone accanto a **Personalizza pannello** cambiano la vista: **schede** (libere, affiancate) o **elenco**, con
+le schede in quattro gruppi che si chiudono e si aprono con un clic: **Personalizzazione** (modalità, equalizzatore,
+bassi, alti, loudness…), **Extra** (spettro, protezione dell'udito, microfono, mixer, automazione), **Fedeltà** (le tue
+cuffie e la loro misura) ed **Effetti** (vibrazione e spazio 3D). Lamek EQ ricorda la vista e i gruppi chiusi.
+
 ## 15. Temi e impostazioni
 
 <img src="media/en/settings-dark.png" alt="Impostazioni" width="420">
@@ -409,6 +414,13 @@ L'ingranaggio accanto al nome dell'app apre **Impostazioni**:
 - Avvio con Windows, e Lamek EQ che resta vicino all'orologio quando chiudi la finestra.
 
 <img src="media/en/themes.png" alt="Temi" width="900">
+
+**Aggiornamenti.** Lamek EQ chiede a GitHub all'avvio e ogni 12 ore se c'è una nuova versione (non invia nulla di tuo;
+si disattiva in **Impostazioni → Aggiornamenti**, dove c'è anche **Cerca ora**). Se c'è, compare un avviso in cima al
+pannello: **Aggiorna ora** scarica il programma di installazione, verifica che sia esattamente quello pubblicato, chiede
+il permesso a Windows, lo installa con le tue stesse opzioni e Lamek EQ si riapre. Profili e impostazioni restano
+intatti. **Non ora** smette di avvisare per quella versione. Con la versione ZIP (non installata) il pulsante è
+**Scarica** e apre la pagina della versione.
 
 ## 16. Risoluzione dei problemi
 

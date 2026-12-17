@@ -109,6 +109,7 @@ public sealed partial class MainViewModel
             return;
         }
         BridgeRunning = true;
+        Monitor.Source = target.Id; // spectrum and hearing protection listen to the headphones, not the cable
         ScheduleApply(); // write the headphones without their own 3D
         UpdateBridgeStatus();
     }
@@ -118,6 +119,7 @@ public sealed partial class MainViewModel
         var target = _bridgeTarget;
         _bridge.Stop();
         _bridgeTimer.Stop();
+        Monitor.Source = null;
         _bridgeTarget = null;
         BridgeRunning = false;
         if (restoreOutput) RestoreOutputFromCable(target?.EndpointGuid);
@@ -241,6 +243,7 @@ public sealed partial class MainViewModel
         if (!BridgeRunning) return;
         var guid = _bridgeTarget?.EndpointGuid;
         _bridge.Stop();
+        Monitor.Source = null;
         _bridgeTarget = null;
         BridgeRunning = false;
         RestoreOutputFromCable(guid);

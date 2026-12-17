@@ -401,6 +401,11 @@ Klicken Sie auf **Oberfläche anpassen**. Jede Karte zeigt Pfeile zum Verschiebe
 zwischen voller Breite und halber Spalte und eine zum Ausblenden. **Layout zurücksetzen** stellt die ursprüngliche
 Reihenfolge wieder her, und **Fertig** beendet die Anpassung.
 
+Die zwei Symbole neben **Oberfläche anpassen** wechseln die Ansicht: **Karten** (frei, nebeneinander) oder **Liste**,
+mit den Karten in vier Gruppen, die sich per Klick auf- und zuklappen: **Anpassung** (Modus, Equalizer, Bass, Höhen,
+Loudness…), **Extras** (Spektrum, Gehörschutz, Mikrofon, Mixer, Automatisierung), **Klangtreue** (Ihr Kopfhörer und
+seine Messung) und **Effekte** (Vibration und 3D-Raum). Lamek EQ merkt sich die Ansicht und die zugeklappten Gruppen.
+
 ## 15. Designs und Einstellungen
 
 <img src="media/en/settings-dark.png" alt="Einstellungen" width="420">
@@ -417,6 +422,13 @@ Das Zahnrad neben dem App-Namen öffnet die **Einstellungen**:
 - Mit Windows starten und Lamek EQ beim Schließen des Fensters neben der Uhr behalten.
 
 <img src="media/en/themes.png" alt="Designs" width="900">
+
+**Updates.** Lamek EQ fragt beim Start und alle 12 Stunden bei GitHub nach, ob es eine neue Version gibt (von Ihnen
+wird nichts gesendet; abschaltbar unter **Einstellungen → Updates**, wo es auch **Jetzt suchen** gibt). Wenn ja, erscheint
+oben im Bereich ein Hinweis: **Jetzt aktualisieren** lädt das Installationsprogramm, prüft, dass es genau das
+veröffentlichte ist, fragt Windows um Erlaubnis, installiert es mit Ihren bisherigen Optionen und Lamek EQ startet neu.
+Profile und Einstellungen bleiben unberührt. **Später** meldet diese Version nicht mehr. Mit der ZIP-Version (nicht
+installiert) heißt der Knopf **Herunterladen** und öffnet die Seite der Version.
 
 ## 16. Fehlerbehebung
 

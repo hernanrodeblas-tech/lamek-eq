@@ -24,6 +24,46 @@
             <Setter Property="Padding" Value="14,10"/>
             <Setter Property="Margin" Value="0,0,0,12"/>
         </Style>
+        <!-- One card of the main panel (free cards and the list of groups share it) -->
+        <DataTemplate x:Key="DashCard" DataType="vm:CardViewModel">
+            <Grid>
+            <Border Style="{StaticResource CardBorder}" Margin="0" Opacity="{Binding ChromeOpacity}">
+                <StackPanel>
+                    <!-- Customize bar -->
+                    <DockPanel Margin="0,-4,0,8" Visibility="{Binding Customizing, Converter={StaticResource BoolToVis}}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource Ghost}" ToolTip="{l:T MoveUpTip}" AutomationProperties.Name="{l:T MoveUpTip}"
+                                    Command="{Binding DataContext.Dashboard.MoveUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <TextBlock Text="&#xE74A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
+                            </Button>
+                            <Button Style="{StaticResource Ghost}" ToolTip="{l:T MoveDownTip}" AutomationProperties.Name="{l:T MoveDownTip}"
+                                    Command="{Binding DataContext.Dashboard.MoveDownCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <TextBlock Text="&#xE74B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
+                            </Button>
+                            <Button Style="{StaticResource Ghost}" ToolTip="{l:T WideTip}" AutomationProperties.Name="{l:T WideTip}"
+                                    Visibility="{Binding DataContext.Dashboard.IsCards, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
+                                    Command="{Binding DataContext.Dashboard.ToggleWideCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <TextBlock Text="&#xE740;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
+                            </Button>
+                            <Button Style="{StaticResource Ghost}" ToolTip="{l:T VisibleTip}" AutomationProperties.Name="{l:T VisibleTip}"
+                                    Command="{Binding DataContext.Dashboard.ToggleVisibleCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                <TextBlock Text="&#xE7B3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Accent}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ContentControl Content="{Binding Content}" IsEnabled="{Binding ContentEnabled}" Focusable="False"
+                                    ContentTemplate="{Binding Id, Converter={x:Static vm:Converters.CardTemplate}}"
+                                    Visibility="{Binding ShowsContent, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+            <!-- Help for this card: a small "?" in the corner's padding (clear of the cards' own switches). -->
+            <Button Style="{StaticResource CardHelp}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0"
+                    Command="{Binding DataContext.OpenHelpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding Id}" ToolTip="{l:T HelpCardTip}" AutomationProperties.Name="{l:T HelpCardTip}"
+                    Visibility="{Binding Customizing, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
+            </Grid>
+        </DataTemplate>
     </Window.Resources>
 
     <Grid>
@@ -160,7 +200,8 @@
                             </ControlTemplate>
                         </ToggleButton.Template>
                     </ToggleButton>
-                    <TextBlock Text="{l:T Outputs}" Style="{StaticResource Sub}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="{l:T Outputs}" Style="{StaticResource Sub}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                               ToolTip="{l:T DeviceListTip}" Background="Transparent"/>
                 </DockPanel>
                 <!-- In sort mode: how it works. Outside it: how many are hidden (a click opens sort mode). -->
                 <TextBlock DockPanel.Dock="Top" Text="{l:T DeviceSortHint}" Style="{StaticResource Sub}" FontSize="11" TextWrapping="Wrap" Margin="4,0,4,8"
@@ -175,7 +216,7 @@
                 </Button>
                 <!-- Drag to reorder, double-click to make it the Windows output, right-click for the same as a menu. -->
                 <ListBox x:Name="DeviceList" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Style="{StaticResource PlainList}"
-                         ItemContainerStyle="{StaticResource CardItem}" AllowDrop="True" ToolTip="{l:T DeviceListTip}"
+                         ItemContainerStyle="{StaticResource CardItem}" AllowDrop="True"
                          PreviewMouseLeftButtonDown="OnDevicePress" PreviewMouseMove="OnDeviceDrag" Drop="OnDeviceDrop" MouseDoubleClick="OnDeviceDoubleClick"
                          DragOver="OnDeviceDragOver" DragLeave="OnDeviceDragLeave">
                     <ListBox.ItemTemplate>
@@ -276,6 +317,19 @@
         <DockPanel Grid.Column="1" Margin="24,20,24,0">
             <!-- Header -->
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <!-- Layout: free cards or a list of folding groups -->
+                <Border DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Background="{DynamicResource Inset}" CornerRadius="8" Padding="3">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" GroupName="LayoutCards" IsChecked="{Binding Dashboard.IsCards}"
+                                     ToolTip="{l:T LayoutCardsTip}" AutomationProperties.Name="{l:T LayoutCardsTip}">
+                            <TextBlock Text="&#xE8A9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="LayoutGroups" IsChecked="{Binding Dashboard.IsGrouped}"
+                                     ToolTip="{l:T LayoutGroupsTip}" AutomationProperties.Name="{l:T LayoutGroupsTip}">
+                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
                 <ToggleButton DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center" Cursor="Hand"
                               IsChecked="{Binding Dashboard.IsCustomizing}" AutomationProperties.Name="{l:T Customize}">
                     <ToggleButton.Template>
@@ -350,6 +404,26 @@
                         </DockPanel>
                     </Border>
 
+                    <!-- A newer version -->
+                    <Border Style="{StaticResource Banner}" Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource InfoSoftStroke}"
+                            DataContext="{Binding Updates}" Visibility="{Binding ShowBanner, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <Button Content="{l:T UpdateNotes}" Style="{StaticResource Ghost}" Command="{Binding OpenNotesCommand}" Margin="0,0,6,0"/>
+                                <Button Content="{l:T UpdateLater}" Style="{StaticResource Ghost}" Command="{Binding LaterCommand}" Margin="0,0,6,0"/>
+                                <Button Content="{Binding InstallText}" Style="{StaticResource Primary}" Command="{Binding InstallCommand}"/>
+                            </StackPanel>
+                            <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource Accent}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding AvailableText}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource Sub}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Text="{Binding Status}" Foreground="{DynamicResource Danger}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Visibility="{Binding StatusIsError, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
                     <!-- Customizing: hint and reset -->
                     <Border Style="{StaticResource Banner}" Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource InfoSoftStroke}"
                             Visibility="{Binding Dashboard.IsCustomizing, Converter={StaticResource BoolToVis}}">
@@ -360,7 +434,7 @@
                     </Border>
 
                     <!-- Cards -->
-                    <ItemsControl x:Name="CardsHost" ItemsSource="{Binding Dashboard.Cards}" Focusable="False">
+                    <ItemsControl x:Name="CardsHost" ItemsSource="{Binding Dashboard.CardsShown}" Focusable="False" ItemTemplate="{StaticResource DashCard}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><controls:DashboardPanel/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
@@ -370,44 +444,67 @@
                                 <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"/>
                             </Style>
                         </ItemsControl.ItemContainerStyle>
+                    </ItemsControl>
+
+                    <!-- Or the same cards as a list of folding groups -->
+                    <ItemsControl x:Name="GroupsHost" ItemsSource="{Binding Dashboard.GroupsShown}" Focusable="False">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Visibility" Value="{Binding HasShown, Converter={StaticResource BoolToVis}}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="vm:CardViewModel">
-                                <Grid>
-                                <Border Style="{StaticResource CardBorder}" Margin="0" Opacity="{Binding ChromeOpacity}">
-                                    <StackPanel>
-                                        <!-- Customize bar -->
-                                        <DockPanel Margin="0,-4,0,8" Visibility="{Binding Customizing, Converter={StaticResource BoolToVis}}">
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                <Button Style="{StaticResource Ghost}" ToolTip="{l:T MoveUpTip}" AutomationProperties.Name="{l:T MoveUpTip}"
-                                                        Command="{Binding DataContext.Dashboard.MoveUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
-                                                    <TextBlock Text="&#xE74A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
-                                                </Button>
-                                                <Button Style="{StaticResource Ghost}" ToolTip="{l:T MoveDownTip}" AutomationProperties.Name="{l:T MoveDownTip}"
-                                                        Command="{Binding DataContext.Dashboard.MoveDownCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
-                                                    <TextBlock Text="&#xE74B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
-                                                </Button>
-                                                <Button Style="{StaticResource Ghost}" ToolTip="{l:T WideTip}" AutomationProperties.Name="{l:T WideTip}"
-                                                        Command="{Binding DataContext.Dashboard.ToggleWideCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
-                                                    <TextBlock Text="&#xE740;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
-                                                </Button>
-                                                <Button Style="{StaticResource Ghost}" ToolTip="{l:T VisibleTip}" AutomationProperties.Name="{l:T VisibleTip}"
-                                                        Command="{Binding DataContext.Dashboard.ToggleVisibleCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
-                                                    <TextBlock Text="&#xE7B3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
-                                                </Button>
+                            <DataTemplate DataType="vm:CardGroupViewModel">
+                                <StackPanel Margin="0,0,0,10">
+                                    <Button Command="{Binding ToggleCommand}" Cursor="Hand" Focusable="True" HorizontalContentAlignment="Stretch"
+                                            AutomationProperties.Name="{Binding Title}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="b" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                                                        CornerRadius="10" Padding="14,10">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                                        <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                                                       Foreground="{DynamicResource SubText}" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="&#xE70D;"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsExpanded}" Value="True"><Setter Property="Text" Value="&#xE70E;"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
+                                                       Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                                           Visibility="{Binding IsExpanded, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
                                             </StackPanel>
-                                            <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Accent}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         </DockPanel>
-                                        <ContentControl Content="{Binding Content}" IsEnabled="{Binding ContentEnabled}" Focusable="False"
-                                                        ContentTemplate="{Binding Id, Converter={x:Static vm:Converters.CardTemplate}}"
-                                                        Visibility="{Binding ShowsContent, Converter={StaticResource BoolToVis}}"/>
-                                    </StackPanel>
-                                </Border>
-                                <!-- Help for this card: a small "?" in the corner's padding (clear of the cards' own switches). -->
-                                <Button Style="{StaticResource CardHelp}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0"
-                                        Command="{Binding DataContext.OpenHelpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        CommandParameter="{Binding Id}" ToolTip="{l:T HelpCardTip}" AutomationProperties.Name="{l:T HelpCardTip}"
-                                        Visibility="{Binding Customizing, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
-                                </Grid>
+                                    </Button>
+                                    <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource DashCard}" Focusable="False" Margin="0,10,0,0"
+                                                  Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter">
+                                                <Setter Property="Margin" Value="0,0,0,12"/>
+                                                <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"/>
+                                            </Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                    </ItemsControl>
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

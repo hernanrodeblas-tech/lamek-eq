@@ -41,8 +41,19 @@ public sealed partial class SquigClient(HttpClient http, string cacheDirectory)
     [
         new("Harman IE 2019", "https://squig.link/data/Harman%20IE%202019%20Target.txt", ["IEMs", "Earbuds"]),
         new("Super 22", "https://squig.link/data/Super%2022%20Target.txt", ["IEMs", "Earbuds"]),
+        new("Super 21", "https://squig.link/data/Super%2021%20Target.txt", ["IEMs", "Earbuds"]),
+        new("Crinacle Neutral 2023", "https://squig.link/data/Crinacle%20Neutral%202023%20Target.txt", ["IEMs", "Earbuds"]),
+        new("Precogvision", "https://squig.link/data/Precogvision%20Target.txt", ["IEMs", "Earbuds"]),
+        new("RikudouGoku", "https://squig.link/data/RikudouGoku%20Target.txt", ["IEMs", "Earbuds"]),
+        new("Banbeucmas", "https://squig.link/data/Banbeucmas%20Target.txt", ["IEMs", "Earbuds"]),
         new("Diffuse Field (B&K 5128)", "https://squig.link/data/%E2%88%86%205128DF%20Target.txt", ["5128"]),
+        new("Diffuse Field −10 dB tilt (B&K 5128)", "https://squig.link/data/%E2%88%86%205128DF%20-%2010dB%20Tilt%20Target.txt", ["5128"]),
+        new("Harman MoA 2025 (B&K 5128)", "https://squig.link/data/%E2%88%86%20Harman%20MoA%202025%20Target.txt", ["5128"]),
+        new("JM-1 −10 dB tilt (B&K 5128)", "https://squig.link/data/%E2%88%86%20JM-1%20-%2010dB%20Tilt%20Target.txt", ["5128"]),
         new("Harman 2015 (over-ear)", "https://squig.link/headphones/data/Harman%202015%20Target.txt", ["Headphones"]),
+        new("KEMAR DF 10 dB tilt (over-ear)", "https://squig.link/headphones/data/KEMAR%20DF%20%28KB006x%29%2010dB%20Tilt%20Target.txt", ["Headphones"]),
+        new("Super OE (over-ear)", "https://squig.link/headphones/data/Super%20OE%20Target.txt", ["Headphones"]),
+        new("Sennheiser HD 600 (over-ear)", "https://squig.link/headphones/data/Sennheiser%20HD%20600%20Target.txt", ["Headphones"]),
     ];
 
     public static SquigTarget DefaultTarget(string databaseType) =>

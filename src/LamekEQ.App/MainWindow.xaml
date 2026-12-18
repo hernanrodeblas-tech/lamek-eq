@@ -216,7 +216,7 @@
                         Command="{Binding ToggleSortDevicesCommand}" ToolTip="{l:T DeviceSortTip}"
                         Visibility="{Binding ShowHiddenDevicesHint, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xED1A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="&#xE7B3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0"/>
                         <TextBlock Text="{Binding HiddenDevicesText}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -272,7 +272,7 @@
                                                 <Setter Property="ToolTip" Value="{l:T DeviceHide}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsHidden}" Value="True">
-                                                        <Setter Property="Content" Value="&#xED1A;"/>
+                                                        <Setter Property="Content" Value="&#xE7B3;"/>
                                                         <Setter Property="ToolTip" Value="{l:T DeviceShow}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>

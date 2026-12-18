@@ -198,6 +198,24 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     }
     public bool ShowStageAndRoom => !IsHesuvi;
 
+    /// <summary>
+    /// Real 7.1 plays on these headphones: the bridge always does the 3D with these head, width and room settings, so the
+    /// off/crossfeed/3D choice does not count and is hidden (set by the main window).
+    /// </summary>
+    [ObservableProperty] private bool _bridgeActive;
+    partial void OnBridgeActiveChanged(bool value) => NotifySpaceViews();
+    public bool ShowSpaceChoice => !BridgeActive;
+    public bool ShowSpaceOffDesc => SpaceOff && !BridgeActive;
+    public bool ShowCrossfeed => SpaceCrossfeed && !BridgeActive;
+    public bool Show3DOptions => Space3D || BridgeActive;
+    private void NotifySpaceViews()
+    {
+        OnPropertyChanged(nameof(ShowSpaceChoice));
+        OnPropertyChanged(nameof(ShowSpaceOffDesc));
+        OnPropertyChanged(nameof(ShowCrossfeed));
+        OnPropertyChanged(nameof(Show3DOptions));
+    }
+
     // Space: one choice only (off, crossfeed or 3D), so the two stereo-image effects can never overlap.
     public bool SpaceOff { get => !CrossfeedEnabled && !SurroundEnabled; set { if (value) { CrossfeedEnabled = false; SurroundEnabled = false; } } }
     public bool SpaceCrossfeed { get => CrossfeedEnabled; set { if (value) CrossfeedEnabled = true; } }
@@ -207,6 +225,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(SpaceOff));
         OnPropertyChanged(nameof(SpaceCrossfeed));
         OnPropertyChanged(nameof(Space3D));
+        NotifySpaceViews();
     }
     /// <summary>Left/right balance in dB (positive turns the left channel down).</summary>
     [ObservableProperty] private double _balanceDb;
@@ -421,6 +440,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 OnPropertyChanged(nameof(HasCustomHrtf));
                 OnPropertyChanged(nameof(IsHesuvi));
                 OnPropertyChanged(nameof(ShowStageAndRoom));
+                NotifyHead();
                 break;
             case nameof(Upmix51) or nameof(Upmix71):
                 NotifyLayout();
@@ -485,7 +505,9 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 or nameof(BalanceText) or nameof(IsPerEar) or nameof(CanPerEar) or nameof(PerEarEnabled)
                 or nameof(CrossfeedText) or nameof(BassPluginMissing) or nameof(HrtfError) or nameof(HasHrtf) or nameof(HrtfText) or nameof(HrtfImporting) or nameof(HapticRangeText)
                 or nameof(HeadModel) or nameof(HeadKu100) or nameof(HasCustomHrtf) or nameof(RoomStudio) or nameof(RoomLiving) or nameof(RoomCinema)
-                or nameof(IsHesuvi) or nameof(ShowStageAndRoom) or nameof(SpaceOff) or nameof(SpaceCrossfeed) or nameof(Space3D):
+                or nameof(IsHesuvi) or nameof(ShowStageAndRoom) or nameof(SpaceOff) or nameof(SpaceCrossfeed) or nameof(Space3D)
+                or nameof(HeadSofa) or nameof(HeadHesuvi) or nameof(ImportedSofa) or nameof(HesuviChoices) or nameof(CurrentSofa) or nameof(CurrentHesuvi)
+                or nameof(BridgeActive) or nameof(ShowSpaceChoice) or nameof(ShowSpaceOffDesc) or nameof(ShowCrossfeed) or nameof(Show3DOptions):
                 return;
         }
         NotifyChanged();
@@ -751,7 +773,10 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 var loaded = HesuviHrir.Load(source); // throws on anything that is not a 7/14-channel HRIR
                 System.IO.Directory.CreateDirectory(folder);
                 if (!string.Equals(System.IO.Path.GetFullPath(source), System.IO.Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
+                {
                     System.IO.File.Copy(source, target, overwrite: true);
+                    System.IO.File.SetLastWriteTimeUtc(target, DateTime.UtcNow); // newest first in the list: import order, not the file's own date
+                }
                 HesuviHrir.Evict(target);
                 return loaded;
             });
@@ -764,6 +789,109 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         catch (Exception ex) when (ex is InvalidDataException or System.IO.IOException or UnauthorizedAccessException or EndOfStreamException)
         {
             HrtfError = Loc.F("HesuviFailed", ex.Message);
+        }
+        finally { HrtfImporting = false; }
+    }
+
+
+    // ───────────── Head of the 3D: one source at a time ─────────────
+    // Model, KU 100, a SOFA file or a HeSuVi file: a single choice (they replace each other), with only the chosen one's
+    // panel below, so it never looks as if several were applied together.
+
+    public bool HeadSofa { get => HasCustomHrtf && !IsHesuvi; set { if (value && !HeadSofa) _ = ChooseSofaAsync(); } }
+    public bool HeadHesuvi { get => IsHesuvi; set { if (value && !IsHesuvi) _ = ChooseHesuviAsync(); } }
+
+    private static string SofaFolder => System.IO.Path.Combine(SettingsStore.DefaultDirectory, "hrtf");
+    private static string HesuviFolder => System.IO.Path.Combine(SettingsStore.DefaultDirectory, "hrir");
+
+    /// <summary>SOFA files imported before (their compact copies), newest first.</summary>
+    public IReadOnlyList<HesuviChoice> ImportedSofa => Files(SofaFolder, "*" + SofaHrtf.CompactExtension);
+
+    /// <summary>HeSuVi files imported before, then those of an installed HeSuVi not imported yet.</summary>
+    public IReadOnlyList<HesuviChoice> HesuviChoices
+    {
+        get
+        {
+            var imported = Files(HesuviFolder, "*" + HesuviHrir.Extension);
+            var names = new HashSet<string>(imported.Select(c => System.IO.Path.GetFileName(c.Path)), StringComparer.OrdinalIgnoreCase);
+            return [.. imported, .. InstalledHesuvi.Where(c => !names.Contains(System.IO.Path.GetFileName(c.Path)))];
+        }
+    }
+
+    public HesuviChoice? CurrentSofa
+    {
+        get => HeadSofa ? ImportedSofa.FirstOrDefault(c => SamePath(c.Path, HrtfFile)) : null;
+        set { if (value is not null && !SamePath(value.Path, HrtfFile)) _ = UseSofaAsync(value.Path); }
+    }
+
+    public HesuviChoice? CurrentHesuvi
+    {
+        get => IsHesuvi ? HesuviChoices.FirstOrDefault(c => string.Equals(System.IO.Path.GetFileName(c.Path), System.IO.Path.GetFileName(HrtfFile), StringComparison.OrdinalIgnoreCase)) : null;
+        set { if (value is not null && !SamePath(value.Path, HrtfFile)) _ = UseHesuviAsync(value.Path); }
+    }
+
+    private static bool SamePath(string? a, string? b) =>
+        a is not null && b is not null && string.Equals(System.IO.Path.GetFullPath(a), System.IO.Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+
+    private static IReadOnlyList<HesuviChoice> Files(string folder, string pattern)
+    {
+        try
+        {
+            return System.IO.Directory.Exists(folder)
+                ? new System.IO.DirectoryInfo(folder).GetFiles(pattern).OrderByDescending(f => f.LastWriteTimeUtc)
+                    .Select(f => new HesuviChoice(System.IO.Path.GetFileNameWithoutExtension(f.Name), f.FullName)).ToList()
+                : [];
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    private void NotifyHead()
+    {
+        OnPropertyChanged(nameof(HeadSofa));
+        OnPropertyChanged(nameof(HeadHesuvi));
+        OnPropertyChanged(nameof(ImportedSofa));
+        OnPropertyChanged(nameof(HesuviChoices));
+        OnPropertyChanged(nameof(CurrentSofa));
+        OnPropertyChanged(nameof(CurrentHesuvi));
+    }
+
+    /// <summary>"SOFA" picked: the last imported file, or the file dialog if there is none (cancelled: nothing changes).</summary>
+    private async Task ChooseSofaAsync()
+    {
+        if (ImportedSofa.FirstOrDefault() is { } last) await UseSofaAsync(last.Path);
+        else await ImportHrtfAsync();
+        NotifyHead();
+        OnPropertyChanged(nameof(HeadModel));
+        OnPropertyChanged(nameof(HeadKu100));
+    }
+
+    /// <summary>"HeSuVi" picked: the last imported or an installed file, or the file dialog if there is none.</summary>
+    private async Task ChooseHesuviAsync()
+    {
+        if (HesuviChoices.FirstOrDefault() is { } first) await UseHesuviAsync(first.Path);
+        else await ImportHesuviAsync();
+        NotifyHead();
+        OnPropertyChanged(nameof(HeadModel));
+        OnPropertyChanged(nameof(HeadKu100));
+    }
+
+    /// <summary>An already imported SOFA (compact copy in the settings folder) as the head.</summary>
+    private async Task UseSofaAsync(string path)
+    {
+        HrtfError = null;
+        try
+        {
+            HrtfImporting = true;
+            var hrtf = await Task.Run(() => SofaHrtf.LoadCached(path));
+            _loading = true; // one change for both values
+            HrtfFile = path;
+            _loading = false;
+            HrtfName = Loc.F("HrtfLoaded", System.IO.Path.GetFileNameWithoutExtension(path), hrtf.Measurements.Count);
+            SurroundEnabled = true;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or System.IO.IOException or UnauthorizedAccessException or EndOfStreamException)
+        {
+            HrtfError = Loc.F("HrtfFailed", ex.Message);
         }
         finally { HrtfImporting = false; }
     }

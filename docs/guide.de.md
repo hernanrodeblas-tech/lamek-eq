@@ -219,19 +219,30 @@ einzige Option, denn sie schließen sich gegenseitig aus:
 Das 3D muss wissen, wie Schall aus jeder Richtung Ihre Ohren erreicht (die **HRTF**: wie Kopf und Ohren einen Klang je
 nach Herkunftsrichtung filtern).
 
+Der Kopf wird in einer einzigen Auswahl gewählt: **Modell · KU 100 · SOFA · HeSuVi**. Es wird immer nur eine Quelle
+verwendet: Eine andere zu wählen ersetzt die vorherige. Darunter zeigt die Karte, welche gerade verwendet wird, und
+nur das Feld der gewählten.
+
 - **Modell**: ein berechneter Kugelkopf. Neutral und ressourcenschonend.
 - **KU 100**: ein **gemessener** Kunstkopf, der mit der App geliefert wird (SADIE II, University of York). Er klingt
   meist natürlicher und platziert den Klang besser vorne. Ohren sind verschieden: Probieren Sie beide aus und behalten
   Sie den, der die Lautsprecher am deutlichsten vor Sie und außerhalb Ihres Kopfes stellt.
-- **SOFA importieren…**: ein anderer gemessener Kopf, aus öffentlichen Sammlungen (SADIE II, HUTUBS, ARI…) oder aus
-  Ihrer eigenen Messung. Eine große Datei kann beim ersten Mal eine Minute dauern; Lamek EQ behält eine kompakte Kopie,
-  die danach sofort lädt.
-- **HeSuVi importieren…**: eine **HeSuVi**-HRIR-Datei (eine WAV mit 7 oder 14 Kanälen). Sie ist nicht nur ein Kopf: Sie
-  bringt ein komplettes 7.1-Lautsprecherset **mit seinem Raum** mit, aufgenommen von einem anderen Virtualisierer, in
-  einem echten Raum gemessen oder an Ihrem eigenen Kopf gemessen (zum Beispiel mit Impulcifer). Deshalb sind bei einer
-  HeSuVi-Datei die Bühnenbreite und der Raum von Lamek EQ ausgeblendet: Sie stecken bereits in der Datei. Lamek EQ
-  liefert keine HeSuVi-Dateien mit (viele sind Aufnahmen kommerzieller Produkte): Verwenden Sie Ihre eigenen. Sie
-  werden in den Einstellungsordner kopiert, sodass Sie das Original löschen können.
+- **SOFA**: ein anderer gemessener Kopf, aus öffentlichen Sammlungen (SADIE II, HUTUBS, ARI…) oder aus Ihrer eigenen
+  Messung. Sein Feld enthält eine Liste der bereits importierten SOFA-Dateien und **SOFA importieren…**, um eine weitere
+  hinzuzufügen. Eine große Datei kann beim ersten Mal eine Minute dauern; Lamek EQ behält eine kompakte Kopie, die
+  danach sofort lädt.
+- **HeSuVi**: eine **HeSuVi**-HRIR-Datei (eine WAV mit 7 oder 14 Kanälen). Sie ist nicht nur ein Kopf: Sie bringt ein
+  komplettes 7.1-Lautsprecherset **mit seinem Raum** mit, aufgenommen von einem anderen Virtualisierer, in einem echten
+  Raum gemessen oder an Ihrem eigenen Kopf gemessen (zum Beispiel mit Impulcifer). Sein Feld listet die importierten
+  HeSuVi-Dateien und die eines installierten HeSuVi auf, mit **HeSuVi importieren…**, um eine weitere hinzuzufügen, und
+  ein Hinweis erinnert daran, dass die Datei ihre eigenen Lautsprecher und ihren Raum mitbringt: Deshalb sind die
+  Bühnenbreite und der Raum von Lamek EQ ausgeblendet. Lamek EQ liefert keine HeSuVi-Dateien mit (viele sind Aufnahmen
+  kommerzieller Produkte): Verwenden Sie Ihre eigenen. Sie werden in den Einstellungsordner kopiert, sodass Sie das
+  Original löschen können.
+
+Wenn Sie **SOFA** oder **HeSuVi** wählen, wird die zuletzt importierte Datei verwendet (bei HeSuVi, wenn Sie noch keine
+importiert haben, die erste des installierten HeSuVi); gibt es keine, öffnet sich der Dateidialog, und Abbrechen
+ändert nichts.
 
 **HeSuVi-Dateien besorgen, Schritt für Schritt:**
 
@@ -240,13 +251,14 @@ nach Herkunftsrichtung filtern).
 2. **Sie müssen HeSuVi nicht öffnen.** Wenn Sie es doch tun, schalten Sie seine Virtualisierung nicht ein: Sie käme zu
    der von Lamek EQ hinzu, und Sie würden das 3D doppelt hören. Wenn Equalizer APO Einstellungen aus einem anderen
    Programm enthält, weist Lamek EQ in seinem Feld zu Equalizer APO darauf hin.
-3. Schließen Sie Lamek EQ und öffnen Sie es erneut. Unter **Kopf** listet **Installiertes HeSuVi** dessen Dateien auf:
-   Wählen Sie eine aus, und sie ist sofort zu hören. (Wenn Ihre Dateien woanders liegen, verwenden Sie **HeSuVi
-   importieren…**.)
+3. Schließen Sie Lamek EQ und öffnen Sie es erneut. Drücken Sie unter **Kopf** auf **HeSuVi**: Die Liste enthält die
+   Dateien des installierten HeSuVi. Wählen Sie eine aus, und sie ist sofort zu hören. (Wenn Ihre Dateien woanders
+   liegen, verwenden Sie **HeSuVi importieren…**.)
 4. Probieren Sie einige aus: Jede Datei ist ein anderer Virtualisierer oder Raum. Mit **5.1** oder **7.1** hören Sie ihr
    gesamtes Lautsprecherset. Um zurückzukehren, drücken Sie **Modell** oder **KU 100**.
 
-Mit einer geladenen SOFA- oder HeSuVi-Datei führen **Modell** oder **KU 100** zurück zu den eingebauten Köpfen.
+Um zu einem eingebauten Kopf zurückzukehren, wählen Sie **Modell** oder **KU 100**. Ihre importierten SOFA- und
+HeSuVi-Dateien bleiben für das nächste Mal in ihren Listen.
 
 ### Virtuelle Lautsprecher
 
@@ -294,6 +306,12 @@ HeSuVi-Datei), und spielt ihn auf Ihrem Kopfhörer ab, wo EQ, Bass, Vibration…
 - **Lamek EQ muss laufen.** Beim Ausschalten oder Schließen der App geht die Windows-Ausgabe zurück an den
   Kopfhörer; wurde die App abrupt beendet, behebt ein Neustart das. Wählen Sie von Hand eine andere Ausgabe, schaltet
   sich echtes 7.1 aus.
+
+Solange echtes 7.1 auf dem Kopfhörer läuft, den Sie gerade einstellen, blendet die Karte aus, was nicht zählt: Die
+Auswahl **Aus / Crossfeed / 3D** und das Crossfeed verschwinden, und ein Hinweis erklärt, dass die Brücke das 3D immer
+mit dem Kopf, der Breite und dem Raum darunter macht. **Virtuelle Lautsprecher** bleibt sichtbar, mit einem Hinweis:
+Mit echtem 7.1 gilt es nur für Stereo, das über das Kabel kommt (Musik); Spiele und Filme in 7.1 nutzen ihre echten
+Kanäle.
 
 ## 9. Lautstärke: Loudness, Lautstärke+ und Nachtmodus
 
@@ -401,10 +419,13 @@ Klicken Sie auf **Oberfläche anpassen**. Jede Karte zeigt Pfeile zum Verschiebe
 zwischen voller Breite und halber Spalte und eine zum Ausblenden. **Layout zurücksetzen** stellt die ursprüngliche
 Reihenfolge wieder her, und **Fertig** beendet die Anpassung.
 
-Die zwei Symbole neben **Oberfläche anpassen** wechseln die Ansicht: **Karten** (frei, nebeneinander) oder **Liste**,
-mit den Karten in vier Gruppen, die sich per Klick auf- und zuklappen: **Anpassung** (Modus, Equalizer, Bass, Höhen,
-Loudness…), **Extras** (Spektrum, Gehörschutz, Mikrofon, Mixer, Automatisierung), **Klangtreue** (Ihr Kopfhörer und
-seine Messung) und **Effekte** (Vibration und 3D-Raum). Lamek EQ merkt sich die Ansicht und die zugeklappten Gruppen.
+Die zwei Symbole neben **Oberfläche anpassen** wechseln die Ansicht: **Karten** (frei, nebeneinander) oder **Liste**.
+Die Liste zeigt die vier Gruppen, eine pro Zeile, mit den Namen der Karten, die sie enthalten: **Anpassung** (Modus,
+Equalizer, Bass, Höhen, Loudness…), **Extras** (Spektrum, Gehörschutz, Mikrofon, Mixer, Automatisierung),
+**Klangtreue** (Ihr Kopfhörer und seine Messung) und **Effekte** (Vibration und 3D-Raum). Klicken Sie auf eine Gruppe,
+um sie zu öffnen: Sie sehen nur ihre Karten, in voller Breite und in Ihrer Reihenfolge; **← Gruppen** führt zurück zur
+Liste. Wenn Sie zur Liste wechseln oder die App starten, sind die Gruppen immer zugeklappt: Lamek EQ merkt sich nur die
+gewählte Ansicht. Eine Gruppe, deren Karten alle ausgeblendet sind, erscheint nicht.
 
 ## 15. Designs und Einstellungen
 
@@ -429,6 +450,45 @@ oben im Bereich ein Hinweis: **Jetzt aktualisieren** lädt das Installationsprog
 veröffentlichte ist, fragt Windows um Erlaubnis, installiert es mit Ihren bisherigen Optionen und Lamek EQ startet neu.
 Profile und Einstellungen bleiben unberührt. **Später** meldet diese Version nicht mehr. Mit der ZIP-Version (nicht
 installiert) heißt der Knopf **Herunterladen** und öffnet die Seite der Version.
+
+### Startassistent und Tour
+
+Wenn Sie Lamek EQ nach der Installation zum ersten Mal öffnen (noch ohne gespeicherte Einstellungen), öffnet sich der
+**Startassistent**. Wenn Sie von einer älteren Version aktualisieren, erscheint er nicht von selbst, Sie können ihn aber
+jederzeit öffnen.
+
+1. **Hallo, ich bin Lamek.** Lamek stellt sich vor; drücken Sie **Starten**.
+2. **Ihr Setup**: Er prüft, was nötig ist, damit etwas zu hören ist, jeder Punkt mit seiner Schaltfläche zur Behebung:
+   - **Equalizer APO** installiert (**Equalizer APO herunterladen**).
+   - **Verbindung mit Lamek EQ** (**Mit Equalizer APO verbinden**; einmalig, Windows fragt um Erlaubnis).
+   - **Ausgabe, die gerade spielt**: Equalizer APO muss darauf aktiviert sein (**Geräteauswahl öffnen**, anhaken und neu
+     starten).
+   - **Stereoformat**: Crossfeed und 3D funktionieren nur in Stereo (**Soundeinstellungen öffnen**).
+   - **Lamek EQ DSP-Plugin**: Ohne es bleiben dynamischer Bass, Lautstärke+, Nachtmodus und Vibration wirkungslos.
+
+   **Erneut prüfen** wiederholt die Prüfung. Sie können auch dann **Weiter** drücken, wenn etwas fehlt.
+3. **Was für ein Nutzer sind Sie?**
+   - **Ich weiß, was ich tue**: Sie haken an, **was Sie verwenden** (Kopfhörer, IEMs, vibrierende Kopfhörer,
+     Lautsprecher), **was Sie suchen** (Kopfhörerkorrektur, Equalizer und Klang, Raumklang, Mikrofon, Gehörschutz,
+     Werkzeuge) und die **Ansicht** (Karten oder Liste nach Gruppen). **Übernehmen** lässt nur die passenden Karten
+     sichtbar und zeigt eine Übersicht dessen, was Sie haben werden, Gruppe für Gruppe, und wo Sie es ändern. Von dort
+     aus **Fertig** oder **Tour starten**.
+   - **Führen Sie mich**: Sie wählen, wofür Sie es hauptsächlich nutzen (**Musik**, **Spiele**, **Filme und Serien**,
+     **Sprache und Anrufe** oder **Von allem etwas**), was angeschlossen ist und, wenn Sie möchten, das Modell Ihres
+     Kopfhörers. Lamek EQ setzt den passenden Klangmodus (Musik, Spiel, Film, Sprache oder Neutral) auf die Ausgabe,
+     die gerade spielt, lässt eine kurze Oberfläche mit dem Wesentlichen und sucht Ihr Modell in AutoEQ: Wählen Sie
+     das Ergebnis auf der Karte **Ihre Kopfhörer**. Danach bietet er die Tour an (**Tour starten** oder
+     **Jetzt nicht**).
+
+Die **Tour** dunkelt das Fenster bis auf den erklärten Teil ab und geht es Schritt für Schritt durch: den Kopf der
+Seitenleiste (Name, Hilfe, Einstellungen), Ihre Ausgaben, die Engine (Equalizer APO), die Profile, **Effekte an**, die
+Karten, **Oberfläche anpassen** und das Symbol im Infobereich. Verwenden Sie **Weiter**, **Zurück** oder **Tour
+überspringen**; Esc beendet sie, und die Pfeiltasten gehen vor oder zurück.
+
+Ihre Auswahl legt nur den Ausgangspunkt fest: Ausgeblendete Karten bleiben unter **Oberfläche anpassen** verfügbar,
+und alles lässt sich später ändern. Den Assistenten zu schließen oder **Assistent überspringen** zu drücken zählt als
+erledigt, und er erscheint nicht mehr von selbst. Zum Wiederholen: **Einstellungen → Startassistent → Assistent
+öffnen**.
 
 ## 16. Fehlerbehebung
 

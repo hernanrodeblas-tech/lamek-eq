@@ -446,7 +446,8 @@ normal é escrita de novo ao sair.
 
 Uma única escolha: **Desligado**, **Crossfeed** ou **3D**. Os dois moldam a imagem estéreo e nunca são combinados:
 ligar um desliga o outro, e se um perfil tivesse os dois, só o 3D seria escrito. Os dois precisam de uma saída de 2
-canais. O guia trata disso em [Espaço: 3D e crossfeed](guide.pt.md#8-espaço-3d-e-crossfeed).
+canais. Enquanto o 7.1 real toca no fone em edição, essa escolha fica oculta (veja «7.1 real» mais abaixo). O guia
+trata disso em [Espaço: 3D e crossfeed](guide.pt.md#8-espaço-3d-e-crossfeed).
 
 #### Crossfeed
 
@@ -473,24 +474,33 @@ exatamente a fazer a convolução de cada alto-falante virtual com o seu própri
 gera `mid_<fs>.wav` e `side_<fs>.wav` (mono, WAV float de 32 bits) para as seis taxas suportadas, na pasta
 `dev-<last 12 hex digits of the GUID>` de cada saída.
 
-**Cabeça (HRTF).**
+**Cabeça (HRTF).** Um seletor segmentado **Modelo · KU 100 · SOFA · HeSuVi**: uma só fonte por vez, salva no perfil
+como um único arquivo de cabeça (escolher outra substitui a anterior). Abaixo, o cartão mostra a fonte em uso e só o
+painel da escolhida; Modelo e KU 100 não têm painel.
 
 - **Modelo**: o modelo de cabeça esférica de Brown e Duda (1998), raio de 8.75 cm, velocidade do som de 343 m/s.
   Atraso interaural no estilo de Woodworth e um filtro de sombra da cabeça de um polo e um zero, por transformação
   bilinear. Atrasos fracionários com sinc janelado.
 - **KU 100**: a cabeça artificial Neumann KU 100 medida no conjunto SADIE II (sujeito D1, Universidade de York,
   licença Apache 2.0). Vem junto com o app como `Hrtf\sadie-ii-d1.oahrtf`.
-- **Importar SOFA…**: arquivos AES69 "SimpleFreeFieldHRIR" (SADIE II, HUTUBS, ARI, conversões do CIPIC…), lidos com o
-  PureHDF. A importação mantém só as direções a até ±15° do plano horizontal e salva uma cópia compacta (`.oahrtf`) em
+- **SOFA**: arquivos AES69 "SimpleFreeFieldHRIR" (SADIE II, HUTUBS, ARI, conversões do CIPIC…), lidos com o PureHDF.
+  **Importar SOFA…** mantém só as direções a até ±15° do plano horizontal e salva uma cópia compacta (`.oahrtf`) em
   `%APPDATA%\LamekEQ\hrtf`; um arquivo sem medições a até ±30° de elevação é recusado. Para cada direção, é usada a
   medição mais próxima (distância de grande círculo), reamostrada quando necessário (sinc com janela de Hann, 32
-  cruzamentos por zero de cada lado).
-- **Importar HeSuVi…**: um WAV HRIR do HeSuVi com 7 ou 14 canais (inteiro de 16/24/32 bits ou float de 32/64 bits),
-  com a resposta de cada alto-falante de uma disposição 7.1 em cada ouvido. É lido no máximo 1 s. Cada par é tornado
+  cruzamentos por zero de cada lado). O painel lista as cópias `.oahrtf` dessa pasta, da mais recente para a mais
+  antiga (data de modificação); escolher uma a carrega sem ler de novo o SOFA original.
+- **HeSuVi**: um WAV HRIR do HeSuVi com 7 ou 14 canais (inteiro de 16/24/32 bits ou float de 32/64 bits), com a
+  resposta de cada alto-falante de uma disposição 7.1 em cada ouvido. É lido no máximo 1 s. Cada par é tornado
   simétrico (média do alto-falante esquerdo e do direito espelhado) e o central é tomado com ganho 2, já que o HeSuVi o
-  divide. O arquivo é copiado para `%APPDATA%\LamekEQ\hrir`. Se o HeSuVi estiver instalado, os arquivos dele em
-  `config\HeSuVi\hrir` aparecem na lista **HeSuVi instalado:**. Um arquivo HeSuVi traz as suas próprias posições e
-  sala, então **Largura do palco** e a sala não se aplicam e ficam ocultas. O Lamek EQ não inclui arquivos HeSuVi.
+  divide. Ao ser usado, o arquivo é copiado para `%APPDATA%\LamekEQ\hrir`. O painel lista primeiro essas cópias (da
+  mais recente para a mais antiga por data de modificação) e depois os arquivos de um HeSuVi instalado
+  (`config\HeSuVi\hrir`) ainda não copiados (mesmo nome de arquivo); **Importar HeSuVi…** abre a janela nessa pasta, se
+  ela existir. Um arquivo HeSuVi traz as suas próprias posições e sala, então **Largura do palco** e a sala não se
+  aplicam e ficam ocultas, e o painel avisa. O Lamek EQ não inclui arquivos HeSuVi.
+- Apertar **SOFA** ou **HeSuVi** carrega o primeiro arquivo da sua lista (o mais recente; no HeSuVi, sem cópias, o
+  primeiro do HeSuVi instalado). Com a lista vazia, abre a janela de importação; se ela for cancelada, a cabeça não
+  muda. Carregar um arquivo SOFA ou HeSuVi põe Espaço em 3D. **Modelo** e **KU 100** voltam às cabeças integradas; as
+  cópias importadas são mantidas.
 
 **Alto-falantes virtuais.**
 
@@ -545,6 +555,12 @@ Para jogos e filmes com 5.1 ou 7.1 de verdade. O Windows envia o áudio para o "
   de Espaço. Enquanto roda, o 3D e o crossfeed daquele fone ficam fora do `lamekeq.txt` (a ponte faz o 3D); o EQ, os
   graves, a vibração e o resto continuam no Equalizer APO. O analisador e a proteção auditiva escutam o fone, não o
   cabo.
+- **O cartão enquanto roda**: quando a ponte toca no fone em edição, o cartão Espaço oculta a escolha Desligado /
+  Crossfeed / 3D, a descrição dela e o painel do crossfeed, porque não contam, e mostra sempre as opções de 3D
+  (cabeça, alto-falantes, palco e sala) com uma nota de que a ponte faz o 3D com elas. **Alto-falantes virtuais**
+  continua visível com uma nota: com o 7.1 real, só afeta o ramo estéreo (o que chega ao cabo em 2 canais, como a
+  música); o ramo discreto usa os canais reais da fonte. Quando a ponte é desligada, ou outra saída é editada, o cartão
+  volta ao normal.
 - **Salvaguardas**: ao desligar, quando o app fecha ou quando ele falha, a saída do Windows volta para o fone. Depois
   de uma falha, ele tenta de novo uma vez. Se estava ligado, volta a iniciar no próximo início do app; se o fone não
   estiver mais lá, a saída do Windows é tirada do cabo. Escolher outra saída manualmente o interrompe.
@@ -728,7 +744,12 @@ opção, então qualquer um dos dois pode removê-lo.
 
 - **Tema**: Como o Windows, Escuro, Claro ou Preto puro (OLED). **Cor de destaque**: oito opções, incluindo a do
   próprio Windows.
-- **Vista**: **Cartões** (disposição livre, lado a lado) ou **Lista** (cartões em grupos recolhíveis). Com
+- **Vista**: **Cartões** (disposição livre, lado a lado) ou **Lista**. A lista mostra os quatro grupos
+  (Personalização, Extras, Fidelidade, Efeitos) como linhas com os nomes dos cartões visíveis deles; um grupo sem
+  cartões visíveis não aparece. Um clique num grupo o abre e mostra só os cartões dele, em largura total e na ordem do
+  usuário; **← Grupos** volta para a lista. Os grupos não se recolhem nem se expandem um a um: ao mudar para a lista e
+  ao iniciar o app, sempre se começa na lista de grupos, e abrir um grupo ou voltar leva o painel ao topo. Só a vista é
+  salva (`ui.layout` no `settings.json`); o grupo aberto não é lembrado e `collapsedGroups` é sempre gravado vazio. Com
   **Personalizar painel** você move, alarga ou oculta cartões; **Restaurar layout** volta à ordem padrão.
 - **Idioma**: inglês, espanhol, francês, alemão, italiano e português (Brasil).
 - A janela é desenhada por software para evitar janelas em branco com alguns drivers de vídeo. A variável de ambiente
@@ -754,6 +775,92 @@ Em **Configurações → Atualizações**:
 Com `/UPDATE=1`, o instalador não baixa nem instala o Equalizer APO ou o VB-CABLE e mantém as opções escolhidas na
 instalação. Não mexe nos seus ajustes em `%APPDATA%\LamekEQ`. Uma cópia que não está instalada (a do ZIP) só abre a
 página de download.
+
+### Assistente inicial e tour
+
+**Quando aparece.** Ao iniciar, o app verifica se `settings.json` existe antes de carregá-lo, e guarda o estado em
+`ui.welcomeDone`:
+
+| Valor | Significado |
+|---|---|
+| `false` | Instalação nova (não havia `settings.json`). O assistente abre ao iniciar, sobre a janela principal, que é mostrada mesmo se o app foi iniciado minimizado. Continua pendente até ser concluído ou pulado. |
+| `true` | Concluído ou pulado. Não abre mais sozinho. |
+| ausente | Configurações de uma versão anterior ao assistente (uma atualização). Não abre sozinho. |
+
+Fechar a janela do assistente de qualquer forma (**Pular o assistente**, Esc, o X, **Concluir**, **Agora não**, **Fazer
+o tour**) grava `true`. **Configurações → Assistente inicial → Abrir o assistente** o abre de novo a qualquer momento
+(se já estiver aberto, ele vem para a frente). Não abre na instância de demonstração nem durante a geração das capturas
+da documentação.
+
+**Páginas.** Oi → Seu equipamento → Que tipo de usuário você é? → um dos dois ramos. **Voltar** está em todas as
+páginas depois da verificação, e **Pular o assistente** em todas.
+
+**Seu equipamento.** Lê de novo o estado do Equalizer APO e o formato das saídas e mostra uma linha por verificação,
+com o botão de correção. As verificações bloqueantes só mudam a mensagem («Sem isto nada vai ser ouvido…»):
+**Continuar** nunca é desativado, e **Verificar de novo** lê tudo outra vez.
+
+| Verificação | Passa se | Botão | Bloqueante |
+|---|---|---|---|
+| Equalizer APO | Está instalado. | Baixar o Equalizer APO | sim |
+| Conexão com o Lamek EQ (se o Equalizer APO estiver instalado) | O `config.txt` inclui o `lamekeq.txt` (veja a seção 2). | Conectar ao Equalizer APO | sim |
+| Saída tocando: *nome* (se o Equalizer APO estiver instalado) | O Equalizer APO está ativado na saída padrão. | Abrir seletor | sim |
+| Formato estéreo | A saída padrão tem 2 canais (ou o formato dela é desconhecido). | Abrir configurações de som | não |
+| Nenhuma saída de áudio (no lugar das duas anteriores) | O Windows não tem saída ativa. | — | sim |
+| Plugin Lamek EQ DSP | O `LamekEQDsp.dll` está junto do app. | — | não |
+
+**Ramo «Sei o que estou fazendo».** Interruptores de **O que você usa** (Fones, IEMs, Fones com vibração,
+Alto-falantes; por padrão só Fones), **O que você procura** (por padrão os três primeiros) e a **Vista** (a atual).
+**Aplicar** deixa visíveis exatamente esses cartões, oculta os outros, define a vista e salva; não muda nenhum ajuste de
+som.
+
+| Resposta | Cartões visíveis |
+|---|---|
+| Sempre | Modo de som, Resposta do equalizador |
+| Correção dos fones, com Fones ou IEMs | Seu fone, Medição e curva-alvo |
+| Equalizador, graves, agudos e volume | Equalizador paramétrico, Reforço de graves, Graves psicoacústicos, Brilho dos agudos, Compensação de loudness, Volume+, Modo noturno, Clareza dos diálogos, Balanço |
+| Espaço, com Fones, IEMs ou Fones com vibração | Espaço |
+| Fones com vibração | Vibração |
+| Processamento do microfone | Microfone |
+| Proteção auditiva | Proteção auditiva |
+| Ferramentas | Analisador de espectro, Mixer, Modo automático por app, Atalhos de teclado |
+
+Depois, **Isto é o que você terá** lista por grupo os cartões visíveis e explica onde mudá-los; dali, **Concluir** ou
+**Fazer o tour**. **Voltar** retorna às perguntas, e aplicar de novo substitui a escolha anterior.
+
+**Ramo «Me guie».** Uma única escolha de uso e uma de equipamento (Fones por padrão), e um campo opcional com o modelo
+dos fones. Cada uso corresponde a um modo de som:
+
+| Uso | Modo |
+|---|---|
+| Música | Música |
+| Jogos | Jogo |
+| Filmes e séries | Cinema |
+| Voz e chamadas | Voz |
+| Um pouco de tudo | Fidelidade |
+
+**Continuar**:
+
+1. Seleciona na lista lateral a saída padrão do Windows e aplica nela esse modo como se fosse escolhido no cartão dele
+   (com os valores de graves e 3D que o modo copia).
+2. Deixa visíveis só Modo de som, Reforço de graves, Compensação de loudness e Proteção auditiva; além de Seu fone e
+   Espaço, exceto com Alto-falantes, Vibração com Fones com vibração, Clareza dos diálogos e Microfone com Voz e
+   chamadas, e Clareza dos diálogos com Filmes e séries. A vista passa a Cartões.
+3. Se um modelo foi digitado (e o equipamento não é Alto-falantes), ele o coloca na busca do AutoEQ do cartão Seu fone.
+   Nenhuma correção é aplicada: o resultado é escolhido no cartão.
+
+A última página oferece **Fazer o tour** ou **Agora não**.
+
+**Tour.** Uma camada sobre a janela principal a escurece, menos um recorte com um anel em volta da parte explicada, e
+um balão ao lado (à direita ou à esquerda se couber, senão abaixo ou acima, sempre dentro da janela; ele é reposicionado
+quando a janela muda de tamanho). Antes de começar, expande a barra lateral, sai de **Personalizar painel** e, se a
+janela estava na bandeja, a mostra. Passos: o cabeçalho da barra lateral (nome, ajuda, configurações), a lista de
+saídas, o status do motor, a barra de perfis, **Efeitos ativados**, o painel de cartões, **Personalizar painel** e,
+centralizado e sem recorte, o ícone da bandeja. Botões **Próximo** (**Concluir** no último passo), **Voltar** (a partir
+do segundo) e **Pular o tour** (menos no último); teclado: Esc fecha, → ou Enter avança, ← volta. O tour não muda
+nenhum ajuste.
+
+Tudo o que o assistente escolhe é um valor de partida: os cartões ocultos continuam em **Personalizar painel** e o modo
+é mudado no cartão dele.
 
 ---
 

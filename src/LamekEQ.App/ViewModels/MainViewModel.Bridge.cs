@@ -207,6 +207,7 @@ public sealed partial class MainViewModel
         BridgeNeedsSetup = _cableId is not null && _cableChannels < 6;
         OnPropertyChanged(nameof(BridgeCanStart));
         OnPropertyChanged(nameof(BridgeOnHere));
+        if (Editor is not null) Editor.BridgeActive = BridgeOnHere;
         if (BridgeIsError && !BridgeRunning) return; // keep the error visible until something changes
         BridgeStatus = !BridgeHasCable ? Loc.T("BridgeNoCable")
             : BridgeNeedsSetup ? Loc.T("BridgeNeedsSetup")

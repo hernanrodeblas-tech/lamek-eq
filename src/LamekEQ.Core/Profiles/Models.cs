@@ -363,8 +363,13 @@ public sealed record UiSettings
     public TrayMenuSettings Tray { get; init; } = new();
     /// <summary>The main panel as free cards, or as a list of folding groups (Tuning, Extras, Fidelity, Effects).</summary>
     public DashboardLayout Layout { get; init; } = DashboardLayout.Cards;
-    /// <summary>Groups folded in the list layout.</summary>
+    /// <summary>No longer used (groups are opened one at a time, nothing to remember); kept so older settings still read.</summary>
     public List<string> CollapsedGroups { get; init; } = [];
+    /// <summary>
+    /// The first-start assistant: false = still to show (a new install), true = done or skipped, null = settings from
+    /// before it existed (an update: not shown, it is in Settings).
+    /// </summary>
+    public bool? WelcomeDone { get; init; }
 }
 
 /// <summary>

@@ -215,17 +215,25 @@ opción, porque se excluyen entre sí:
 El 3D necesita saber cómo llega el sonido de cada dirección a tus oídos (la **HRTF**: cómo filtran la cabeza y las
 orejas un sonido según de dónde viene).
 
+La cabeza se elige en un solo selector: **Modelo · KU 100 · SOFA · HeSuVi**. Solo se usa una fuente a la vez: elegir
+otra sustituye a la anterior. Debajo se indica cuál está en uso y aparece solo el panel de la elegida.
+
 - **Modelo**: una cabeza esférica calculada. Neutra y ligera.
 - **KU 100**: una cabeza artificial **medida** que viene incluida (SADIE II, Universidad de York). Suele sonar más
   natural y situar mejor el sonido delante. Cada oído es distinto: prueba las dos y quédate con la que te ponga los
   altavoces más claramente delante y fuera de la cabeza.
-- **Importar SOFA…**: otra cabeza medida, de bases públicas (SADIE II, HUTUBS, ARI…) o la tuya si te has medido. La
-  primera vez un archivo grande puede tardar un minuto; Lamek EQ guarda una copia compacta y luego carga al instante.
-- **Importar HeSuVi…**: un archivo HRIR de **HeSuVi** (un WAV de 7 o 14 canales). No es solo una cabeza: trae un juego
-  completo de altavoces 7.1 **con su sala**, grabado de otro virtualizador, medido en una sala real o medido en tu propia
-  cabeza (por ejemplo con Impulcifer). Por eso, con un archivo HeSuVi, la amplitud y la sala de Lamek EQ se ocultan: ya
-  vienen dentro del archivo. Lamek EQ no incluye archivos HeSuVi (muchos son capturas de productos comerciales): tráete
-  los tuyos. Se copian a la carpeta de ajustes, así que puedes borrar el original.
+- **SOFA**: otra cabeza medida, de bases públicas (SADIE II, HUTUBS, ARI…) o la tuya si te has medido. Su panel tiene
+  una lista con los archivos SOFA que ya importaste y **Importar SOFA…** para añadir otro. La primera vez un archivo
+  grande puede tardar un minuto; Lamek EQ guarda una copia compacta y luego carga al instante.
+- **HeSuVi**: un archivo HRIR de **HeSuVi** (un WAV de 7 o 14 canales). No es solo una cabeza: trae un juego completo
+  de altavoces 7.1 **con su sala**, grabado de otro virtualizador, medido en una sala real o medido en tu propia cabeza
+  (por ejemplo con Impulcifer). Su panel lista los archivos HeSuVi que importaste y los de un HeSuVi instalado, con
+  **Importar HeSuVi…** para añadir otro, y una nota recuerda que el archivo trae sus propios altavoces y sala: por eso
+  la amplitud y la sala de Lamek EQ se ocultan. Lamek EQ no incluye archivos HeSuVi (muchos son capturas de productos
+  comerciales): tráete los tuyos. Se copian a la carpeta de ajustes, así que puedes borrar el original.
+
+Al pulsar **SOFA** o **HeSuVi** se usa el último archivo que importaste (en HeSuVi, si no has importado ninguno, el
+primero del HeSuVi instalado); si no hay ninguno, se abre el diálogo para elegirlo, y si lo cancelas no cambia nada.
 
 **Cómo conseguir archivos HeSuVi, paso a paso:**
 
@@ -233,12 +241,13 @@ orejas un sonido según de dónde viene).
    instálalo. Su instalador solo desempaqueta archivos dentro de la carpeta de Equalizer APO (`config\HeSuVi`).
 2. **No hace falta abrir HeSuVi.** Si lo abres, no actives su virtualización: se sumaría a la de Lamek EQ y oirías el
    3D dos veces. Si Equalizer APO tiene ajustes de otro programa, Lamek EQ lo avisa en el panel de Equalizer APO.
-3. Cierra y abre Lamek EQ. En **Cabeza** aparece **HeSuVi instalado** con la lista de sus archivos: elige uno y suena
-   al momento. (Si tus archivos están en otro sitio, usa **Importar HeSuVi…**.)
+3. Cierra y abre Lamek EQ. En **Cabeza**, pulsa **HeSuVi**: la lista incluye los archivos del HeSuVi instalado; elige
+   uno y suena al momento. (Si tus archivos están en otro sitio, usa **Importar HeSuVi…**.)
 4. Ve probando: cada archivo es un virtualizador o una sala distinta. Con **5.1** o **7.1** se oye todo su juego de
    altavoces. Para volver, pulsa **Modelo** o **KU 100**.
 
-Con un archivo SOFA o HeSuVi cargado, **Modelo** o **KU 100** vuelven a las cabezas incluidas.
+Para volver a una cabeza incluida, elige **Modelo** o **KU 100**. Los archivos SOFA y HeSuVi importados siguen en sus
+listas para la próxima vez.
 
 ### Altavoces virtuales
 
@@ -284,6 +293,12 @@ HeSuVi), y lo envía a tus auriculares, donde siguen tu ecualización, tus grave
 - Añade unos 80 ms de retraso: no se nota en películas y es aceptable en la mayoría de juegos.
 - **Necesita Lamek EQ abierto.** Al desactivarlo o cerrar la app, la salida de Windows vuelve a tus auriculares; si la
   app se cerrara de golpe, al abrirla de nuevo lo arregla. Si eliges otra salida a mano, el 7.1 real se apaga.
+
+Mientras el 7.1 real suena en los auriculares que estás ajustando, la tarjeta oculta lo que no cuenta: desaparecen la
+elección **Apagado / Crossfeed / 3D** y el crossfeed, y un aviso explica que el puente hace siempre el 3D con la
+cabeza, la amplitud y la sala que tienes debajo. **Altavoces virtuales** sigue visible, con una nota: con el 7.1 real
+solo se aplica al sonido estéreo que llega por el cable (música); los juegos y películas en 7.1 usan sus canales
+reales.
 
 ## 9. Volumen: sonoridad, Volumen+ y modo noche
 
@@ -388,11 +403,13 @@ Es una **estimación**, no una medida médica. Sirve para saber si escuchas muy 
 Pulsa **Personalizar panel**. Cada tarjeta muestra unas flechas para moverla, un botón para alternar entre ancho
 completo y media columna, y otro para ocultarla. **Restablecer diseño** vuelve al orden original y **Listo** termina.
 
-Los dos iconos junto a **Personalizar panel** cambian la vista: **tarjetas** (libres, una al lado de otra) o **lista**,
-con las tarjetas en cuatro grupos que se pliegan y despliegan con un clic: **Personalización** (modo, ecualizador,
-graves, agudos, sonoridad…), **Extras** (espectro, protección auditiva, micrófono, mezclador, automatización),
-**Fidelidad** (tus auriculares y su medición) y **Efectos** (vibración y espacio 3D). Lamek EQ recuerda la vista y
-qué grupos dejaste plegados.
+Los dos iconos junto a **Personalizar panel** cambian la vista: **tarjetas** (libres, una al lado de otra) o **lista**.
+La lista muestra los cuatro grupos, uno por fila y con los nombres de las tarjetas que contienen: **Personalización**
+(modo, ecualizador, graves, agudos, sonoridad…), **Extras** (espectro, protección auditiva, micrófono, mezclador,
+automatización), **Fidelidad** (tus auriculares y su medición) y **Efectos** (vibración y espacio 3D). Haz clic en un
+grupo para entrar en él: verás solo sus tarjetas, a todo el ancho y en tu orden; **← Grupos** vuelve a la lista. Al
+cambiar a la lista o al abrir la app, los grupos siempre empiezan plegados: Lamek EQ solo recuerda qué vista elegiste.
+Un grupo con todas sus tarjetas ocultas no aparece.
 
 ## 15. Temas y ajustes
 
@@ -417,6 +434,40 @@ arriba del panel: **Actualizar ahora** descarga el instalador, comprueba que es 
 Windows, lo instala con tus mismas opciones y Lamek EQ se vuelve a abrir. Tus perfiles y ajustes no se tocan.
 **Ahora no** deja de avisar de esa versión. Si usas la versión ZIP (sin instalar), el botón es **Descargar** y abre la
 página de la versión.
+
+### Asistente de inicio y tour
+
+La primera vez que abres Lamek EQ tras instalarlo (todavía sin ajustes guardados) se abre el **asistente de inicio**.
+Si actualizas desde una versión anterior no aparece solo, pero puedes abrirlo cuando quieras.
+
+1. **Hola, soy Lamek.** Lamek se presenta; pulsa **Empezar**.
+2. **Tu equipo**: revisa lo que hace falta para que se oiga, cada punto con su botón para arreglarlo:
+   - **Equalizer APO** instalado (**Descargar Equalizer APO**).
+   - **Conexión con Lamek EQ** (**Conectar con Equalizer APO**; una sola vez, Windows pide permiso).
+   - **Salida que suena**: que tenga Equalizer APO activado (**Abrir selector**, márcala y reinicia).
+   - **Formato estéreo**: el crossfeed y el 3D solo funcionan en estéreo (**Abrir configuración de sonido**).
+   - **Plugin Lamek EQ DSP**: sin él, los graves dinámicos, Volumen+, el modo noche y la vibración no hacen efecto.
+
+   **Volver a comprobar** repite la revisión. Puedes **Continuar** aunque falte algo.
+3. **¿Qué tipo de usuario eres?**
+   - **Sé lo que hago**: marcas **qué usas** (auriculares, IEMs, cascos con vibración, altavoces), **qué te interesa**
+     (corrección de auriculares, ecualizador y tono, espacio, micrófono, protección auditiva, utilidades) y la **vista**
+     (tarjetas o lista por grupos). **Aplicar** deja visibles solo las tarjetas que encajan y te enseña un resumen de lo
+     que tendrás, grupo a grupo, y dónde cambiarlo. Desde ahí, **Terminar** o **Hacer el tour**.
+   - **Guíame**: eliges para qué lo vas a usar sobre todo (**Música**, **Juegos**, **Películas y series**, **Voz y
+     llamadas** o **Un poco de todo**), qué tienes conectado y, si quieres, el modelo de tus auriculares. Lamek EQ pone
+     el modo de sonido que corresponde (Música, Juego, Cine, Voz o Fidelidad) en la salida que está sonando, deja un
+     panel corto con lo esencial y busca tu modelo en AutoEQ: elige el resultado en la tarjeta **Tus auriculares**.
+     Luego te ofrece el tour (**Hacer el tour** o **Ahora no**).
+
+El **tour** oscurece la ventana salvo la parte que explica y la recorre paso a paso: la cabecera de la barra lateral
+(nombre, ayuda, ajustes), tus salidas, el motor (Equalizer APO), los perfiles, **Efectos activados**, las tarjetas,
+**Personalizar panel** y el icono de la bandeja. Usa **Siguiente**, **Atrás** o **Saltar el tour**; Esc lo cierra y
+las flechas avanzan o retroceden.
+
+Lo que eliges solo fija cómo empiezas: las tarjetas ocultas siguen en **Personalizar panel** y todo se puede cambiar
+después. Cerrar el asistente o pulsar **Saltar el asistente** cuenta como hecho, y ya no vuelve a salir solo. Para
+repetirlo: **Ajustes → Asistente de inicio → Abrir el asistente**.
 
 ## 16. Problemas frecuentes
 

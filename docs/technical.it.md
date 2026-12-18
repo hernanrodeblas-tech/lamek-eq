@@ -450,7 +450,8 @@ configurazione normale viene riscritta all'uscita.
 
 Una sola scelta: **Spento**, **Crossfeed** o **3D**. Entrambi modellano l'immagine stereo e non si combinano mai:
 attivarne uno disattiva l'altro, e se un profilo li aveva entrambi viene scritto solo il 3D. Entrambi richiedono
-un'uscita a 2 canali. La guida ne parla in [Spazio: 3D e crossfeed](guide.it.md#8-spazio-3d-e-crossfeed).
+un'uscita a 2 canali. Mentre il 7.1 reale suona sulle cuffie in modifica, questa scelta è nascosta (vedi «7.1 reale»
+più sotto). La guida ne parla in [Spazio: 3D e crossfeed](guide.it.md#8-spazio-3d-e-crossfeed).
 
 #### Crossfeed
 
@@ -477,25 +478,33 @@ Mid∗M − Side∗S. Questo equivale esattamente a convolvere ogni altoparlante
 della testa. Lamek EQ genera `mid_<fs>.wav` e `side_<fs>.wav` (WAV mono, float a 32 bit) per le sei frequenze
 supportate, nella cartella `dev-<last 12 hex digits of the GUID>` di ogni uscita.
 
-**Testa (HRTF).**
+**Testa (HRTF).** Un selettore a segmenti **Modello · KU 100 · SOFA · HeSuVi**: una sola sorgente alla volta,
+salvata nel profilo come un unico file di testa (sceglierne un'altra sostituisce la precedente). Sotto, la scheda mostra
+la sorgente in uso e solo il riquadro di quella scelta; Modello e KU 100 non hanno riquadro.
 
 - **Modello**: il modello di testa sferica di Brown e Duda (1998), raggio di 8.75 cm, velocità del suono 343 m/s.
   Ritardo interaurale alla Woodworth e un filtro di ombra della testa a un polo e uno zero, trasformato con la
   bilineare. Ritardi frazionari con una sinc finestrata.
 - **KU 100**: la testa artificiale Neumann KU 100 misurata nel set SADIE II (soggetto D1, Università di York, licenza
   Apache 2.0). È distribuita accanto all'app come `Hrtf\sadie-ii-d1.oahrtf`.
-- **Importa SOFA…**: file AES69 «SimpleFreeFieldHRIR» (SADIE II, HUTUBS, ARI, conversioni di CIPIC…), letti con
-  PureHDF. L'importazione tiene solo le direzioni entro ±15° dal piano orizzontale e salva una copia compatta
-  (`.oahrtf`) in `%APPDATA%\LamekEQ\hrtf`; un file senza misure entro ±30° di elevazione viene rifiutato. Per ogni
-  direzione si usa la misura più vicina (distanza sul cerchio massimo), ricampionata se serve (sinc con finestra di
-  Hann, 32 passaggi per lo zero per lato).
-- **Importa HeSuVi…**: un WAV HRIR di HeSuVi con 7 o 14 canali (interi a 16/24/32 bit o float a 32/64 bit), che
-  contiene la risposta di ogni altoparlante di una disposizione 7.1 verso ciascun orecchio. Si legge al massimo 1 s.
-  Ogni coppia viene resa simmetrica (media dell'altoparlante sinistro e del destro specchiato) e il centrale si prende
-  con un guadagno di 2, perché HeSuVi lo divide. Il file viene copiato in `%APPDATA%\LamekEQ\hrir`. Se HeSuVi è
-  installato, i suoi file in `config\HeSuVi\hrir` compaiono nell'elenco **HeSuVi installato:**. Un file HeSuVi porta le
-  sue posizioni e la sua sala, quindi **Ampiezza della scena** e la sala non si applicano e vengono nascoste. Lamek EQ
-  non include file HeSuVi.
+- **SOFA**: file AES69 «SimpleFreeFieldHRIR» (SADIE II, HUTUBS, ARI, conversioni di CIPIC…), letti con PureHDF.
+  **Importa SOFA…** tiene solo le direzioni entro ±15° dal piano orizzontale e salva una copia compatta (`.oahrtf`) in
+  `%APPDATA%\LamekEQ\hrtf`; un file senza misure entro ±30° di elevazione viene rifiutato. Per ogni direzione si usa la
+  misura più vicina (distanza sul cerchio massimo), ricampionata se serve (sinc con finestra di Hann, 32 passaggi per
+  lo zero per lato). Il riquadro elenca le copie `.oahrtf` di quella cartella, dalla più recente (per data di modifica);
+  sceglierne una la carica senza rileggere il SOFA originale.
+- **HeSuVi**: un WAV HRIR di HeSuVi con 7 o 14 canali (interi a 16/24/32 bit o float a 32/64 bit), che contiene la
+  risposta di ogni altoparlante di una disposizione 7.1 verso ciascun orecchio. Si legge al massimo 1 s. Ogni coppia
+  viene resa simmetrica (media dell'altoparlante sinistro e del destro specchiato) e il centrale si prende con un
+  guadagno di 2, perché HeSuVi lo divide. Quando lo si usa, il file viene copiato in `%APPDATA%\LamekEQ\hrir`. Il
+  riquadro elenca prima queste copie (dalla più recente per data di modifica), poi i file di un HeSuVi installato
+  (`config\HeSuVi\hrir`) non ancora copiati (stesso nome di file); **Importa HeSuVi…** apre la finestra in quella
+  cartella, se esiste. Un file HeSuVi porta le sue posizioni e la sua sala, quindi **Ampiezza della scena** e la sala
+  non si applicano e vengono nascoste, e il riquadro lo indica. Lamek EQ non include file HeSuVi.
+- Premere **SOFA** o **HeSuVi** carica il primo file del suo elenco (il più recente; per HeSuVi, senza copie, il primo
+  dell'HeSuVi installato). Con l'elenco vuoto si apre la finestra di importazione; se viene annullata, la testa non
+  cambia. Caricare un file SOFA o HeSuVi mette Spazio su 3D. **Modello** e **KU 100** tornano alle teste integrate; le
+  copie importate restano.
 
 **Altoparlanti virtuali.**
 
@@ -551,6 +560,12 @@ acquisisce, colloca ogni canale in 3D e lo riproduce sulle cuffie di quella sche
   la loro scelta in Spazio. Mentre è attivo, il 3D e il crossfeed di quelle cuffie restano fuori da `lamekeq.txt` (il
   3D lo fa il ponte); il loro EQ, i bassi, la vibrazione e il resto restano in Equalizer APO. L'analizzatore e la
   protezione dell'udito ascoltano le cuffie, non il cavo.
+- **La scheda mentre è attivo**: quando il ponte suona sulle cuffie in modifica, la scheda Spazio nasconde la scelta
+  Spento / Crossfeed / 3D, la sua descrizione e il riquadro del crossfeed, perché non contano, e mostra sempre le
+  opzioni 3D (testa, altoparlanti, scena e sala) con una nota che il ponte fa il 3D con queste. **Altoparlanti
+  virtuali** resta visibile con una nota: con il 7.1 reale agisce solo sul ramo stereo (ciò che arriva al cavo su 2
+  canali, come la musica); il ramo discreto usa i canali reali della sorgente. Quando il ponte si spegne, o si modifica
+  un'altra uscita, la scheda torna normale.
 - **Protezioni**: quando lo spegni, quando l'app si chiude o quando si verifica un errore, l'uscita di Windows torna
   alle cuffie. Dopo un errore riprova una volta. Se era attivo, riparte al prossimo avvio; se le cuffie non ci sono più,
   l'uscita di Windows viene spostata dal cavo. Scegliere a mano un'altra uscita lo ferma.
@@ -738,8 +753,14 @@ scrive lo stesso valore se spunti quell'opzione, quindi l'uno o l'altro possono 
 
 - **Tema**: Come Windows, Scuro, Chiaro o Nero puro (OLED). **Colore principale**: otto opzioni, incluso quello di
   Windows.
-- **Layout**: **Schede** (disposizione libera, affiancate) o **Elenco** (schede in gruppi espandibili). Con
-  **Personalizza pannello** sposti, allarghi o nascondi le schede; **Ripristina layout** torna all'ordine predefinito.
+- **Layout**: **Schede** (disposizione libera, affiancate) o **Elenco**. L'elenco mostra i quattro gruppi
+  (Personalizzazione, Extra, Fedeltà, Effetti) come righe con i nomi delle loro schede visibili; un gruppo senza schede
+  visibili non compare. Un clic su un gruppo lo apre e mostra solo le sue schede, a larghezza piena e nell'ordine
+  dell'utente; **← Gruppi** torna all'elenco. I gruppi non si aprono e chiudono uno per uno: passando all'elenco e
+  all'avvio dell'app si parte sempre dall'elenco dei gruppi, e aprire un gruppo o tornare indietro riporta il pannello
+  in cima. Si salva solo il layout (`ui.layout` in `settings.json`); il gruppo aperto non viene ricordato e
+  `collapsedGroups` viene sempre scritto vuoto. Con **Personalizza pannello** sposti, allarghi o nascondi le schede;
+  **Ripristina layout** torna all'ordine predefinito.
 - **Lingua**: inglese, spagnolo, francese, tedesco, italiano e portoghese (Brasile).
 - La finestra viene disegnata via software per evitare finestre bianche vuote con alcuni driver grafici. La variabile
   d'ambiente `LAMEKEQ_GPU_RENDER=1` riattiva la GPU.
@@ -764,6 +785,92 @@ In **Impostazioni → Aggiornamenti**:
 Con `/UPDATE=1` il programma di installazione non scarica né installa Equalizer APO o VB-CABLE e mantiene le opzioni
 scelte all'installazione. Non tocca le tue impostazioni in `%APPDATA%\LamekEQ`. Una copia non installata (quella ZIP)
 apre solo la pagina di download.
+
+### Assistente iniziale e tour
+
+**Quando compare.** All'avvio l'app controlla se `settings.json` esiste prima di caricarlo, e salva lo stato in
+`ui.welcomeDone`:
+
+| Valore | Significato |
+|---|---|
+| `false` | Nuova installazione (non c'era `settings.json`). L'assistente si apre all'avvio sopra la finestra principale, che viene mostrata anche se l'app è stata avviata ridotta a icona. Resta in sospeso finché non viene completato o saltato. |
+| `true` | Completato o saltato. Non si riapre più da solo. |
+| assente | Impostazioni di una versione precedente all'assistente (un aggiornamento). Non si apre da solo. |
+
+Chiudere la finestra dell'assistente in qualunque modo (**Salta l'assistente**, Esc, la X, **Fine**, **Non ora**, **Fai
+il tour**) scrive `true`. **Impostazioni → Assistente iniziale → Apri l'assistente** lo riapre in qualsiasi momento (se
+è già aperto, lo porta in primo piano). Non si apre nell'istanza demo né durante la generazione delle schermate della
+documentazione.
+
+**Pagine.** Ciao → La tua configurazione → Che tipo di utente sei? → uno dei due rami. **Indietro** è presente in ogni pagina
+dopo il controllo, e **Salta l'assistente** in tutte.
+
+**La tua configurazione.** Rilegge lo stato di Equalizer APO e il formato delle uscite e mostra una riga per controllo con il
+suo pulsante di correzione. I controlli bloccanti cambiano solo il messaggio («Senza questo non si sentirà nulla…»):
+**Continua** non viene mai disattivato, e **Controlla di nuovo** rilegge tutto.
+
+| Controllo | Superato se | Pulsante | Bloccante |
+|---|---|---|---|
+| Equalizer APO | È installato. | Scarica Equalizer APO | sì |
+| Collegamento con Lamek EQ (se Equalizer APO è installato) | `config.txt` include `lamekeq.txt` (vedi la sezione 2). | Collega a Equalizer APO | sì |
+| Uscita in riproduzione: *nome* (se Equalizer APO è installato) | Equalizer APO è attivato sull'uscita predefinita. | Apri selettore | sì |
+| Formato stereo | L'uscita predefinita ha 2 canali (o il suo formato non è noto). | Apri le impostazioni audio | no |
+| Nessuna uscita audio (al posto delle due precedenti) | Windows non ha uscite attive. | — | sì |
+| Plugin Lamek EQ DSP | `LamekEQDsp.dll` è accanto all'app. | — | no |
+
+**Ramo «So quello che faccio».** Interruttori per **Cosa usi** (Cuffie, IEM, Cuffie con vibrazione, Altoparlanti; di
+default solo Cuffie), **Cosa ti interessa** (di default i primi tre) e la **Vista** (quella attuale). **Applica**
+lascia visibili esattamente queste schede, nasconde le altre, imposta la vista e salva; non cambia nessuna impostazione
+audio.
+
+| Risposta | Schede visibili |
+|---|---|
+| Sempre | Modalità audio, Risposta dell'equalizzatore |
+| Correzione delle cuffie, con Cuffie o IEM | Le tue cuffie, Misura e curva target |
+| Equalizzatore, bassi, acuti e volume | Equalizzatore parametrico, Rinforzo bassi, Bassi psicoacustici, Brillantezza degli acuti, Compensazione loudness, Volume+, Modalità notte, Chiarezza dei dialoghi, Bilanciamento |
+| Spazio, con Cuffie, IEM o Cuffie con vibrazione | Spazio |
+| Cuffie con vibrazione | Vibrazione |
+| Elaborazione del microfono | Microfono |
+| Protezione dell'udito | Protezione dell'udito |
+| Strumenti | Analizzatore di spettro, Mixer, Modalità automatica per app, Scorciatoie da tastiera |
+
+Poi **Ecco cosa avrai** elenca per gruppo le schede visibili e spiega dove cambiarle; da lì, **Fine** o **Fai il
+tour**. **Indietro** torna alle domande, e applicare di nuovo sostituisce la scelta precedente.
+
+**Ramo «Guidami».** Una sola scelta d'uso e una di dispositivo (Cuffie di default), e un campo facoltativo con il
+modello delle cuffie. Ogni uso corrisponde a una modalità audio:
+
+| Uso | Modalità |
+|---|---|
+| Musica | Musica |
+| Giochi | Gioco |
+| Film e serie | Cinema |
+| Voce e chiamate | Voce |
+| Un po' di tutto | Fedeltà |
+
+**Continua**:
+
+1. Seleziona nell'elenco laterale l'uscita predefinita di Windows e le imposta quella modalità come se fosse scelta
+   nella sua scheda (con i valori di bassi e 3D che la modalità copia).
+2. Lascia visibili solo Modalità audio, Rinforzo bassi, Compensazione loudness e Protezione dell'udito; in più Le tue
+   cuffie e Spazio tranne con Altoparlanti, Vibrazione con Cuffie con vibrazione, Chiarezza dei dialoghi e Microfono con
+   Voce e chiamate, e Chiarezza dei dialoghi con Film e serie. La vista passa a Schede.
+3. Se è stato scritto un modello (e il dispositivo non è Altoparlanti), lo mette nella ricerca AutoEQ della scheda Le
+   tue cuffie. Non applica nessuna correzione: il risultato si sceglie nella scheda.
+
+L'ultima pagina propone **Fai il tour** o **Non ora**.
+
+**Tour.** Un livello sopra la finestra principale la oscura tranne un ritaglio con un anello attorno alla parte
+spiegata, e un fumetto accanto (a destra o a sinistra se c'è spazio, altrimenti sotto o sopra, sempre dentro la
+finestra; si riposiziona quando la finestra cambia dimensione). Prima di iniziare apre la barra laterale, esce da
+**Personalizza pannello** e, se la finestra era nell'area di notifica, la mostra. Passi: l'intestazione della barra
+laterale (nome, aiuto, impostazioni), l'elenco delle uscite, lo stato del motore, la barra dei profili, **Effetti
+attivi**, il pannello delle schede, **Personalizza pannello** e, centrato e senza ritaglio, l'icona nell'area di
+notifica. Pulsanti **Avanti** (**Fine** nell'ultimo passo), **Indietro** (dal secondo) e **Salta il tour** (tranne
+nell'ultimo); tastiera: Esc lo chiude, → o Invio va avanti, ← torna indietro. Il tour non cambia nessuna impostazione.
+
+Tutto ciò che sceglie l'assistente è un valore di partenza: le schede nascoste restano in **Personalizza pannello** e
+la modalità si cambia nella sua scheda.
 
 ---
 

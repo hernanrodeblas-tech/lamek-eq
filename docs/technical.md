@@ -439,7 +439,8 @@ is written again on exit.
 ### Space
 
 One choice only: **Off**, **Crossfeed** or **3D**. Both shape the stereo image and are never combined: switching one on
-switches the other off, and if a profile had both, only the 3D is written. Both need a 2-channel output. The guide covers
+switches the other off, and if a profile had both, only the 3D is written. Both need a 2-channel output. While real
+7.1 plays on the headphones being edited, this choice is hidden (see "Real 7.1" below). The guide covers
 it in [Space: 3D and crossfeed](guide.md#8-space-3d-and-crossfeed).
 
 #### Crossfeed
@@ -467,24 +468,32 @@ equivalent to convolving each virtual speaker with its own pair of head response
 `side_<fs>.wav` (mono, 32-bit float WAV) for the six supported rates, in each output's `dev-<last 12 hex digits of the
 GUID>` folder.
 
-**Head (HRTF).**
+**Head (HRTF).** A segmented selector **Model · KU 100 · SOFA · HeSuVi**: one source at a time, stored in the profile
+as a single head file (choosing another replaces the previous one). Below it the card shows the source in use and only
+the chosen one's panel; Model and KU 100 have no panel.
 
 - **Model**: Brown and Duda's spherical head model (1998), 8.75 cm radius, speed of sound 343 m/s. Woodworth-style
   interaural delay and a one-pole/one-zero head-shadow filter, bilinear-transformed. Fractional delays with a windowed
   sinc.
 - **KU 100**: the Neumann KU 100 dummy head measured in the SADIE II set (subject D1, University of York, Apache 2.0
   licence). It ships next to the app as `Hrtf\sadie-ii-d1.oahrtf`.
-- **Import SOFA…**: AES69 "SimpleFreeFieldHRIR" files (SADIE II, HUTUBS, ARI, CIPIC conversions…), read with PureHDF.
-  Import keeps only the directions within ±15° of the horizontal plane and saves a compact copy (`.oahrtf`) in
-  `%APPDATA%\LamekEQ\hrtf`; a file with no measurements within ±30° of elevation is rejected. For each direction the
+- **SOFA**: AES69 "SimpleFreeFieldHRIR" files (SADIE II, HUTUBS, ARI, CIPIC conversions…), read with PureHDF.
+  **Import SOFA…** keeps only the directions within ±15° of the horizontal plane and saves a compact copy (`.oahrtf`)
+  in `%APPDATA%\LamekEQ\hrtf`; a file with no measurements within ±30° of elevation is rejected. For each direction the
   nearest measurement (great-circle distance) is used and resampled when needed (Hann-windowed sinc, 32 zero crossings
-  each side).
-- **Import HeSuVi…**: a HeSuVi HRIR WAV with 7 or 14 channels (16/24/32-bit integer or 32/64-bit float), holding the
-  response of each speaker of a 7.1 layout to each ear. At most 1 s is read. Each pair is made symmetric (average of the
-  left speaker and the mirrored right one) and the centre is taken with a gain of 2, as HeSuVi splits it. The file is
-  copied into `%APPDATA%\LamekEQ\hrir`. If HeSuVi is installed, its files in `config\HeSuVi\hrir` appear in the
-  **Installed HeSuVi:** list. A HeSuVi file brings its own positions and room, so **Stage width** and the room do not
-  apply and are hidden. Lamek EQ ships no HeSuVi files.
+  each side). The panel lists the `.oahrtf` copies in that folder, newest first (by modification date); picking one
+  loads it without reading the original SOFA again.
+- **HeSuVi**: a HeSuVi HRIR WAV with 7 or 14 channels (16/24/32-bit integer or 32/64-bit float), holding the response
+  of each speaker of a 7.1 layout to each ear. At most 1 s is read. Each pair is made symmetric (average of the left
+  speaker and the mirrored right one) and the centre is taken with a gain of 2, as HeSuVi splits it. When used, the file
+  is copied into `%APPDATA%\LamekEQ\hrir`. The panel lists those copies first (newest first by modification date), then
+  the files of an installed HeSuVi (`config\HeSuVi\hrir`) not copied yet (same file name); **Import HeSuVi…** opens the
+  dialog in that folder if it exists. A HeSuVi file brings its own positions and room, so **Stage width** and the room
+  do not apply and are hidden, and the panel says so. Lamek EQ ships no HeSuVi files.
+- Pressing **SOFA** or **HeSuVi** loads the first file of its list (the newest; for HeSuVi, with no copies, the first
+  one of the installed HeSuVi). With an empty list it opens the import dialog; if that is cancelled, the head does not
+  change. Loading a SOFA or HeSuVi file sets Space to 3D. **Model** and **KU 100** go back to the built-in heads; the
+  imported copies are kept.
 
 **Virtual speakers.**
 
@@ -539,6 +548,12 @@ captures it, places every channel in 3D and plays it on the headphones of that c
   choice. While it runs, those headphones' 3D and crossfeed are left out of `lamekeq.txt` (the bridge does the 3D);
   their EQ, bass, vibration and the rest stay in Equalizer APO. The analyser and hearing protection listen to the
   headphones, not the cable.
+- **The card while it runs**: when the bridge plays on the headphones being edited, the Space card hides the Off /
+  Crossfeed / 3D choice, its description and the crossfeed panel, since they do not count, and always shows the 3D
+  options (head, speakers, stage and room) with a note that the bridge does the 3D with them. **Virtual speakers**
+  stays visible with a note: with real 7.1 it only affects the stereo branch (what reaches the cable as 2 channels, such
+  as music); the discrete branch uses the source's real channels. When the bridge is switched off, or another output is
+  edited, the card goes back to normal.
 - **Safeguards**: when switched off, when the app closes or when it fails, the Windows output goes back to the
   headphones. After a failure it retries once. If it was on, it starts again at the next launch; if the headphones are
   gone, the Windows output is moved off the cable. Choosing another output by hand stops it.
@@ -720,8 +735,13 @@ option, so either one can remove it.
 ### Appearance
 
 - **Theme**: Like Windows, Dark, Light or Pure black (OLED). **Accent colour**: eight choices, Windows' own included.
-- **Layout**: **Cards** (free layout, side by side) or **List** (cards in folding groups). With **Customize panel** you
-  move, widen or hide cards; **Reset layout** goes back to the default order.
+- **Layout**: **Cards** (free layout, side by side) or **List**. The list shows the four groups (Tuning, Extras,
+  Fidelity, Effects) as rows with the names of their visible cards; a group with no visible cards is left out. Clicking
+  a group opens it and shows only its cards, full width and in the user's order; **← Groups** goes back to the list.
+  Groups are not folded or unfolded one by one: switching to the list and starting the app always begin at the list of
+  groups, and opening one or going back scrolls the panel to the top. Only the layout is saved (`ui.layout` in
+  `settings.json`); the open group is not remembered and `collapsedGroups` is always written empty. With **Customize
+  panel** you move, widen or hide cards; **Reset layout** goes back to the default order.
 - **Language**: English, Spanish, French, German, Italian and Brazilian Portuguese.
 - The window is drawn in software to avoid blank white windows with some graphics drivers. The environment variable
   `LAMEKEQ_GPU_RENDER=1` turns the GPU back on.
@@ -745,6 +765,91 @@ In **Settings → Updates**:
 With `/UPDATE=1` the installer does not download or install Equalizer APO or VB-CABLE and keeps the options chosen at
 install time. It does not touch your settings in `%APPDATA%\LamekEQ`. A copy that is not installed (the ZIP one) only
 opens the download page.
+
+### Start assistant and tour
+
+**When it shows.** At start the app checks whether `settings.json` exists before loading it, and keeps the state in
+`ui.welcomeDone`:
+
+| Value | Meaning |
+|---|---|
+| `false` | A new install (there was no `settings.json`). The assistant opens at start over the main window, which is shown even if the app was started minimized. It stays due until it is finished or skipped. |
+| `true` | Finished or skipped. It does not open by itself again. |
+| missing | Settings from a version older than the assistant (an update). It does not open by itself. |
+
+Closing the assistant window in any way (**Skip the assistant**, Esc, the X, **Finish**, **Not now**, **Take the
+tour**) writes `true`. **Settings → Start assistant → Open the assistant** opens it again at any time (if it is already
+open, it is brought to the front). It does not open in the demo instance or while the documentation screenshots are
+generated.
+
+**Pages.** Hello → Your setup → What kind of user are you? → one of the two branches. **Back** is on every page after
+the check, and **Skip the assistant** on all of them.
+
+**Your setup.** It reads Equalizer APO's state and the outputs' format again and shows one line per check with its fix
+button. Blocking checks only change the message ("Without this nothing will be heard…"): **Continue** is never
+disabled, and **Check again** reads everything again.
+
+| Check | Passes when | Button | Blocking |
+|---|---|---|---|
+| Equalizer APO | It is installed. | Download Equalizer APO | yes |
+| Connection with Lamek EQ (if Equalizer APO is installed) | `config.txt` includes `lamekeq.txt` (see section 2). | Connect to Equalizer APO | yes |
+| Output playing: *name* (if Equalizer APO is installed) | Equalizer APO is enabled on the default output. | Open Device Selector | yes |
+| Stereo format | The default output has 2 channels (or its format is unknown). | Open sound settings | no |
+| No audio output (instead of the two above) | Windows has no active output. | — | yes |
+| Lamek EQ DSP plugin | `LamekEQDsp.dll` is next to the app. | — | no |
+
+**"I know what I'm doing" branch.** Switches for **What you use** (Headphones, IEMs, Vibrating headphones, Speakers;
+only Headphones on by default), **What you're after** (the first three on by default) and the **Layout** (the current
+one). **Apply** leaves exactly these cards visible, hides the others, sets the layout and saves; it changes no sound
+setting.
+
+| Answer | Visible cards |
+|---|---|
+| Always | Sound mode, Equalizer response |
+| Headphone correction, with Headphones or IEMs | Your headphones, Measurement vs target |
+| Equalizer, bass, treble and volume | Parametric equalizer, Bass boost, Psychoacoustic bass, Treble enhancer, Loudness compensation, Volume+, Night mode, Dialogue clarity, Balance |
+| Space, with Headphones, IEMs or Vibrating headphones | Space |
+| Vibrating headphones | Vibration |
+| Microphone processing | Microphone |
+| Hearing protection | Hearing protection |
+| Tools | Spectrum analyser, Mixer, Automatic mode by app, Keyboard shortcuts |
+
+Then **Here's what you'll have** lists the visible cards by group and explains where to change them; from there,
+**Finish** or **Take the tour**. **Back** returns to the questions, and applying again replaces the previous choice.
+
+**"Guide me" branch.** One choice of use and one of equipment (Headphones by default), and an optional field with the
+headphones' model. Each use maps to a sound mode:
+
+| Use | Mode |
+|---|---|
+| Music | Music |
+| Games | Game |
+| Films and series | Movie |
+| Voice and calls | Voice |
+| A bit of everything | Fidelity |
+
+**Continue**:
+
+1. Selects the Windows default output in the side list and sets that mode on it as if it were chosen on its card (with
+   the bass and 3D values the mode copies).
+2. Leaves visible only Sound mode, Bass boost, Loudness compensation and Hearing protection; plus Your headphones and
+   Space unless the equipment is Speakers, Vibration with Vibrating headphones, Dialogue clarity and Microphone with
+   Voice and calls, and Dialogue clarity with Films and series. The layout becomes Cards.
+3. If a model was typed (and the equipment is not Speakers), it puts it in the AutoEQ search of the Your headphones
+   card. It applies no correction: the result is picked on the card.
+
+The last page offers **Take the tour** or **Not now**.
+
+**Tour.** A layer over the main window dims it except for a cut-out with a ring around the part being explained, and a
+bubble beside it (right or left if it fits, otherwise below or above, always inside the window; it is placed again when
+the window is resized). Before starting it expands the sidebar, leaves **Customize panel** and, if the window was in
+the tray, shows it. Steps: the sidebar header (name, help, settings), the output list, the engine status, the profile
+bar, **Effects on**, the card panel, **Customize panel** and, centred with no cut-out, the tray icon. Buttons **Next**
+(**Finish** on the last step), **Back** (from the second) and **Skip the tour** (except on the last); keyboard: Esc
+leaves, → or Enter moves forward, ← moves back. The tour changes no setting.
+
+Everything the assistant picks is a starting value: hidden cards stay in **Customize panel** and the mode is changed on
+its card.
 
 ---
 

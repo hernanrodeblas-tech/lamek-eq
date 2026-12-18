@@ -110,7 +110,10 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
 
     public MainViewModel()
     {
+        // A new install has no settings file yet: the first-start assistant is shown (and stays due until finished).
+        bool firstRun = !File.Exists(_store.Path);
         _settings = _store.Load();
+        _welcomeDone = _settings.Ui.WelcomeDone ?? (firstRun ? false : null);
         _language = _settings.Ui.Language;
         _deviceOrder = [.. _settings.Ui.DeviceOrder];
         _hiddenDevices = new(_settings.Ui.HiddenDevices, StringComparer.OrdinalIgnoreCase);
@@ -762,6 +765,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
                 HiddenDevices = [.. _hiddenDevices],
                 Tray = TrayMenu?.ToSettings() ?? _settings.Ui.Tray,
                 SidebarCollapsed = IsSidebarCollapsed,
+                WelcomeDone = _welcomeDone,
                 Layout = Dashboard?.Layout ?? _settings.Ui.Layout,
                 CollapsedGroups = Dashboard?.CollapsedGroups ?? _settings.Ui.CollapsedGroups,
             },

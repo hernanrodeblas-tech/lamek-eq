@@ -16,6 +16,16 @@ public partial class MainWindow : Window
         IsVisibleChanged += (_, _) => UpdateOnScreen();
         StateChanged += (_, _) => UpdateOnScreen();
         DataContextChanged += (_, _) => UpdateOnScreen();
+        // Opening a group, or going back to the list of groups, starts at the top of the panel.
+        DataContextChanged += (_, e) =>
+        {
+            if (e.NewValue is MainViewModel vm)
+                vm.Dashboard.PropertyChanged += (_, p) =>
+                {
+                    if (p.PropertyName is nameof(DashboardViewModel.OpenGroup) or nameof(DashboardViewModel.IsGrouped))
+                        DashboardScroll.ScrollToHome();
+                };
+        };
     }
 
     private void UpdateOnScreen()

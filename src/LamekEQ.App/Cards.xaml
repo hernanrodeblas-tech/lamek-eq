@@ -310,8 +310,9 @@
              then the 3D's options in order: head, virtual speakers, stage and room. -->
         <StackPanel>
             <TextBlock Text="{l:T SpaceTitle}" Style="{StaticResource H2}"/>
-            <TextBlock Text="{l:T SpaceDesc}" Style="{StaticResource Sub}"/>
-            <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left" Margin="0,12,0,0">
+            <TextBlock Text="{l:T SpaceDesc}" Style="{StaticResource Sub}" Visibility="{Binding ShowSpaceChoice, Converter={StaticResource BoolToVis}}"/>
+            <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left" Margin="0,12,0,0"
+                    Visibility="{Binding ShowSpaceChoice, Converter={StaticResource BoolToVis}}">
                 <StackPanel Orientation="Horizontal">
                     <RadioButton Style="{StaticResource Segment}" GroupName="Space" Content="{l:T SpaceOffLabel}" IsChecked="{Binding SpaceOff}"/>
                     <RadioButton Style="{StaticResource Segment}" GroupName="Space" Content="{l:T CrossfeedTitle}" IsChecked="{Binding SpaceCrossfeed}"/>
@@ -330,11 +331,14 @@
                             Visibility="{Binding DataContext.SpaceWarningOpensSound, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
                 </StackPanel>
             </Border>
+            <!-- Real 7.1 on these headphones: the bridge always does the 3D, so the choice above does not count -->
+            <TextBlock Text="{l:T SpaceBridgeNote}" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" Margin="0,12,0,0"
+                       Visibility="{Binding BridgeActive, Converter={StaticResource BoolToVis}}"/>
             <TextBlock Text="{l:T SpaceOffDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"
-                       Visibility="{Binding SpaceOff, Converter={StaticResource BoolToVis}}"/>
+                       Visibility="{Binding ShowSpaceOffDesc, Converter={StaticResource BoolToVis}}"/>
 
             <!-- Crossfeed -->
-            <StackPanel Visibility="{Binding SpaceCrossfeed, Converter={StaticResource BoolToVis}}">
+            <StackPanel Visibility="{Binding ShowCrossfeed, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="{l:T CrossfeedDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <DockPanel Style="{StaticResource SliderLabel}">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding CrossfeedText}" Style="{StaticResource Sub}"/>
@@ -344,32 +348,36 @@
             </StackPanel>
 
             <!-- 3D -->
-            <StackPanel Visibility="{Binding Space3D, Converter={StaticResource BoolToVis}}">
+            <StackPanel Visibility="{Binding Show3DOptions, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="{l:T SurroundDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"/>
 
-                <!-- 1. Head -->
+                <!-- 1. Head: one source at a time (model, KU 100, SOFA or HeSuVi); only the chosen one's panel shows -->
                 <TextBlock Text="{l:T SpaceHeadSection}" Style="{StaticResource SectionHead}"/>
-                <DockPanel>
-                    <Border DockPanel.Dock="Right" Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource Segment}" GroupName="HeadModel" Content="{l:T HrtfModelShort}" IsChecked="{Binding HeadModel}"/>
-                            <RadioButton Style="{StaticResource Segment}" GroupName="HeadModel" Content="KU 100" IsChecked="{Binding HeadKu100}"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Text="{Binding HrtfText}" Style="{StaticResource Sub}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" GroupName="HeadSource" Content="{l:T HrtfModelShort}" IsChecked="{Binding HeadModel}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="HeadSource" Content="KU 100" IsChecked="{Binding HeadKu100}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="HeadSource" Content="SOFA" IsChecked="{Binding HeadSofa}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="HeadSource" Content="HeSuVi" IsChecked="{Binding HeadHesuvi}"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding HrtfText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock Text="{l:T HeadOneAtATime}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                <!-- SOFA: the files imported so far, and another -->
+                <DockPanel Margin="0,8,0,0" Visibility="{Binding HeadSofa, Converter={StaticResource BoolToVis}}">
+                    <Button DockPanel.Dock="Right" Content="{l:T HrtfImport}" Command="{Binding ImportHrtfCommand}" ToolTip="{l:T HrtfImportTip}" Margin="8,0,0,0"/>
+                    <ComboBox ItemsSource="{Binding ImportedSofa}" DisplayMemberPath="Name" SelectedItem="{Binding CurrentSofa}" Height="30"
+                              AutomationProperties.Name="SOFA"/>
                 </DockPanel>
-                <WrapPanel Margin="0,8,0,0">
-                    <Button Content="{l:T HrtfImport}" Command="{Binding ImportHrtfCommand}" Margin="0,0,8,0" ToolTip="{l:T HrtfImportTip}"/>
-                    <Button Content="{l:T HesuviImport}" Command="{Binding ImportHesuviCommand}" ToolTip="{l:T HesuviImportTip}"/>
-                </WrapPanel>
-                <!-- An installed HeSuVi: its files in a list, one click to use one. -->
-                <DockPanel Margin="0,8,0,0" Visibility="{Binding HasInstalledHesuvi, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{l:T HesuviInstalled}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <ComboBox ItemsSource="{Binding InstalledHesuvi}" DisplayMemberPath="Name" SelectedItem="{Binding PickInstalledHesuvi}"
-                              Height="30" AutomationProperties.Name="{l:T HesuviInstalled}"/>
-                </DockPanel>
-                <TextBlock Text="{l:T HesuviNote}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,6,0,0" FontStyle="Italic"
-                           Visibility="{Binding IsHesuvi, Converter={StaticResource BoolToVis}}"/>
+                <!-- HeSuVi: imported and installed files, and another; it brings its own speakers and room -->
+                <StackPanel Margin="0,8,0,0" Visibility="{Binding HeadHesuvi, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:T HesuviImport}" Command="{Binding ImportHesuviCommand}" ToolTip="{l:T HesuviImportTip}" Margin="8,0,0,0"/>
+                        <ComboBox ItemsSource="{Binding HesuviChoices}" DisplayMemberPath="Name" SelectedItem="{Binding CurrentHesuvi}" Height="30"
+                                  AutomationProperties.Name="HeSuVi"/>
+                    </DockPanel>
+                    <TextBlock Text="{l:T HesuviNote}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,6,0,0" FontStyle="Italic"/>
+                </StackPanel>
                 <TextBlock Text="{l:T HrtfImporting}" Style="{StaticResource Sub}" Margin="0,6,0,0"
                            Visibility="{Binding HrtfImporting, Converter={StaticResource BoolToVis}}"/>
                 <TextBlock Text="{Binding HrtfError}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"
@@ -388,6 +396,8 @@
                     <TextBlock Text="{l:T SpeakerLayout}" VerticalAlignment="Center"/>
                 </DockPanel>
                 <TextBlock Text="{l:T SpeakerLayoutDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Text="{l:T SpeakerLayoutBridge}" Foreground="{DynamicResource Accent}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Visibility="{Binding BridgeActive, Converter={StaticResource BoolToVis}}"/>
                 <StackPanel Visibility="{Binding Upmix51, Converter={StaticResource BoolToVis}}">
                     <DockPanel Style="{StaticResource SliderLabel}">
                         <TextBlock DockPanel.Dock="Right" Text="{Binding CenterLevel, StringFormat=P0}" Style="{StaticResource Sub}"/>

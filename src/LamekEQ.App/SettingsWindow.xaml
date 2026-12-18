@@ -171,6 +171,16 @@
                 </DockPanel>
             </StackPanel>
         </Border>
+        <!-- Start assistant, again -->
+        <Border Style="{StaticResource CardBorder}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{l:T WelcomeRunAgain}" Command="{Binding OpenWelcomeCommand}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel>
+                    <TextBlock Text="{l:T WelcomeSettingsTitle}" Style="{StaticResource H2}"/>
+                    <TextBlock Text="{l:T WelcomeSettingsDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
         <!-- Diagnostic report -->
         <Border Style="{StaticResource CardBorder}">
             <DockPanel>

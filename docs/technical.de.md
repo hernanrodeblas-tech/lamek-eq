@@ -455,7 +455,8 @@ Sie die App bei offenem Test schließen, wird beim Beenden wieder die normale Ko
 
 Nur eine Wahl: **Aus**, **Crossfeed** oder **3D**. Beide formen das Stereobild und werden nie kombiniert: Das Einschalten
 des einen schaltet das andere aus, und hatte ein Profil beides, wird nur das 3D geschrieben. Beide brauchen einen Ausgang
-mit 2 Kanälen. Das Handbuch behandelt es unter [Raumklang: 3D und Crossfeed](guide.de.md#8-raumklang-3d-und-crossfeed).
+mit 2 Kanälen. Solange echtes 7.1 auf dem bearbeiteten Kopfhörer läuft, ist diese Wahl ausgeblendet (siehe „Echtes
+7.1“ weiter unten). Das Handbuch behandelt es unter [Raumklang: 3D und Crossfeed](guide.de.md#8-raumklang-3d-und-crossfeed).
 
 #### Crossfeed
 
@@ -482,25 +483,34 @@ Das ist exakt gleichwertig dazu, jeden virtuellen Lautsprecher mit seinem eigene
 Lamek EQ erzeugt `mid_<fs>.wav` und `side_<fs>.wav` (Mono, 32-Bit-Float-WAV) für die sechs unterstützten Raten, im
 Ordner `dev-<last 12 hex digits of the GUID>` jedes Ausgangs.
 
-**Kopf (HRTF).**
+**Kopf (HRTF).** Eine Segmentauswahl **Modell · KU 100 · SOFA · HeSuVi**: immer nur eine Quelle, im Profil als eine
+einzige Kopfdatei gespeichert (eine andere zu wählen ersetzt die vorherige). Darunter zeigt die Karte die verwendete
+Quelle und nur das Feld der gewählten; Modell und KU 100 haben kein Feld.
 
 - **Modell**: das Kugelkopfmodell von Brown und Duda (1998), Radius 8.75 cm, Schallgeschwindigkeit 343 m/s. Interaurale
   Verzögerung nach Woodworth und ein Kopfschattenfilter mit einem Pol und einer Nullstelle, bilinear transformiert.
   Gebrochene Verzögerungen mit einem gefensterten Sinc.
 - **KU 100**: der Kunstkopf Neumann KU 100, gemessen im Datensatz SADIE II (Subjekt D1, University of York, Lizenz
   Apache 2.0). Er wird neben der App als `Hrtf\sadie-ii-d1.oahrtf` mitgeliefert.
-- **SOFA importieren…**: AES69-Dateien „SimpleFreeFieldHRIR“ (SADIE II, HUTUBS, ARI, CIPIC-Konvertierungen…), gelesen
-  mit PureHDF. Der Import behält nur die Richtungen innerhalb von ±15° um die Horizontalebene und speichert eine kompakte
+- **SOFA**: AES69-Dateien „SimpleFreeFieldHRIR“ (SADIE II, HUTUBS, ARI, CIPIC-Konvertierungen…), gelesen mit PureHDF.
+  **SOFA importieren…** behält nur die Richtungen innerhalb von ±15° um die Horizontalebene und speichert eine kompakte
   Kopie (`.oahrtf`) in `%APPDATA%\LamekEQ\hrtf`; eine Datei ohne Messungen innerhalb von ±30° Elevation wird abgelehnt.
   Für jede Richtung wird die nächstgelegene Messung (Großkreisabstand) verwendet und bei Bedarf neu abgetastet
-  (Hann-gefensterter Sinc, 32 Nulldurchgänge pro Seite).
-- **HeSuVi importieren…**: eine HeSuVi-HRIR-WAV mit 7 oder 14 Kanälen (16/24/32-Bit-Integer oder 32/64-Bit-Float), die
-  die Antwort jedes Lautsprechers einer 7.1-Anordnung auf jedes Ohr enthält. Gelesen wird höchstens 1 s. Jedes Paar wird
+  (Hann-gefensterter Sinc, 32 Nulldurchgänge pro Seite). Das Feld listet die `.oahrtf`-Kopien in diesem Ordner auf, die
+  neueste zuerst (nach Änderungsdatum); eine davon zu wählen lädt sie, ohne die ursprüngliche SOFA-Datei erneut zu lesen.
+- **HeSuVi**: eine HeSuVi-HRIR-WAV mit 7 oder 14 Kanälen (16/24/32-Bit-Integer oder 32/64-Bit-Float), die die Antwort
+  jedes Lautsprechers einer 7.1-Anordnung auf jedes Ohr enthält. Gelesen wird höchstens 1 s. Jedes Paar wird
   symmetrisch gemacht (Mittelwert aus dem linken Lautsprecher und dem gespiegelten rechten), und der Center wird mit
-  Verstärkung 2 übernommen, da HeSuVi ihn aufteilt. Die Datei wird nach `%APPDATA%\LamekEQ\hrir` kopiert. Ist HeSuVi
-  installiert, erscheinen seine Dateien in `config\HeSuVi\hrir` in der Liste **Installiertes HeSuVi:**. Eine
-  HeSuVi-Datei bringt eigene Positionen und einen eigenen Raum mit, daher gelten **Bühnenbreite** und der Raum nicht und
-  sind ausgeblendet. Lamek EQ liefert keine HeSuVi-Dateien mit.
+  Verstärkung 2 übernommen, da HeSuVi ihn aufteilt. Bei Verwendung wird die Datei nach `%APPDATA%\LamekEQ\hrir`
+  kopiert. Das Feld listet zuerst diese Kopien (die neueste zuerst nach Änderungsdatum), dann die noch nicht kopierten
+  Dateien eines installierten HeSuVi (`config\HeSuVi\hrir`, gleicher Dateiname); **HeSuVi importieren…** öffnet den
+  Dialog in diesem Ordner, falls er existiert. Eine HeSuVi-Datei bringt eigene Positionen und einen eigenen Raum mit,
+  daher gelten **Bühnenbreite** und der Raum nicht und sind ausgeblendet, worauf das Feld hinweist. Lamek EQ liefert
+  keine HeSuVi-Dateien mit.
+- Ein Druck auf **SOFA** oder **HeSuVi** lädt die erste Datei seiner Liste (die neueste; bei HeSuVi ohne Kopien die
+  erste des installierten HeSuVi). Bei leerer Liste öffnet sich der Importdialog; wird er abgebrochen, ändert sich der
+  Kopf nicht. Das Laden einer SOFA- oder HeSuVi-Datei stellt Raumklang auf 3D. **Modell** und **KU 100** kehren zu den
+  eingebauten Köpfen zurück; die importierten Kopien bleiben erhalten.
 
 **Virtuelle Lautsprecher.**
 
@@ -559,6 +569,12 @@ muss laufen.
   unabhängig von dessen Wahl unter Raumklang. Solange es läuft, werden 3D und Crossfeed dieses Kopfhörers in
   `lamekeq.txt` ausgelassen (die Brücke übernimmt das 3D); sein EQ, Bass, Vibration und der Rest bleiben in Equalizer
   APO. Analysator und Gehörschutz hören den Kopfhörer, nicht das Kabel.
+- **Die Karte während des Betriebs**: Spielt die Brücke auf dem gerade bearbeiteten Kopfhörer, blendet die Karte
+  Raumklang die Wahl Aus / Crossfeed / 3D, ihre Beschreibung und das Crossfeed-Feld aus, da sie nicht zählen, und zeigt
+  immer die 3D-Optionen (Kopf, Lautsprecher, Bühne und Raum) mit einem Hinweis, dass die Brücke das 3D damit macht.
+  **Virtuelle Lautsprecher** bleibt mit einem Hinweis sichtbar: Mit echtem 7.1 wirkt es nur auf den Stereozweig (was
+  mit 2 Kanälen am Kabel ankommt, etwa Musik); der diskrete Zweig nutzt die echten Kanäle der Quelle. Wird die Brücke
+  ausgeschaltet oder ein anderer Ausgang bearbeitet, ist die Karte wieder normal.
 - **Schutzmechanismen**: Beim Ausschalten, beim Schließen der App oder bei einem Fehler geht die Windows-Ausgabe zurück
   an den Kopfhörer. Nach einem Fehler versucht es einmal erneut. War es an, startet es beim nächsten Start wieder; ist
   der Kopfhörer nicht mehr da, wird die Windows-Ausgabe vom Kabel weg verlegt. Wählen Sie von Hand eine andere Ausgabe,
@@ -748,7 +764,13 @@ schreibt denselben Wert, wenn Sie diese Option anhaken, daher kann jeder der bei
 
 - **Design**: Wie Windows, Dunkel, Hell oder Reines Schwarz (OLED). **Akzentfarbe**: acht Möglichkeiten, die von
   Windows eingeschlossen.
-- **Ansicht**: **Karten** (freie Anordnung, nebeneinander) oder **Liste** (Karten in aufklappbaren Gruppen). Mit
+- **Ansicht**: **Karten** (freie Anordnung, nebeneinander) oder **Liste**. Die Liste zeigt die vier Gruppen
+  (Anpassung, Extras, Klangtreue, Effekte) als Zeilen mit den Namen ihrer sichtbaren Karten; eine Gruppe ohne sichtbare
+  Karten erscheint nicht. Ein Klick auf eine Gruppe öffnet sie und zeigt nur ihre Karten, in voller Breite und in der
+  Reihenfolge des Benutzers; **← Gruppen** führt zurück zur Liste. Gruppen werden nicht einzeln auf- und zugeklappt:
+  Beim Wechsel zur Liste und beim Start der App beginnt man immer bei der Gruppenliste, und das Öffnen einer Gruppe
+  oder das Zurückgehen scrollt den Bereich nach oben. Gespeichert wird nur die Ansicht (`ui.layout` in
+  `settings.json`); die geöffnete Gruppe wird nicht gemerkt, und `collapsedGroups` wird immer leer geschrieben. Mit
   **Oberfläche anpassen** verschieben, verbreitern oder blenden Sie Karten aus; **Layout zurücksetzen** stellt die
   ursprüngliche Reihenfolge wieder her.
 - **Sprache**: Englisch, Spanisch, Französisch, Deutsch, Italienisch und Portugiesisch (Brasilien).
@@ -776,6 +798,93 @@ Unter **Einstellungen → Updates**:
 Mit `/UPDATE=1` lädt oder installiert das Installationsprogramm weder Equalizer APO noch VB-CABLE und behält die bei der
 Installation gewählten Optionen. Ihre Einstellungen in `%APPDATA%\LamekEQ` rührt es nicht an. Eine nicht installierte
 Kopie (die ZIP-Version) öffnet nur die Download-Seite.
+
+### Startassistent und Tour
+
+**Wann er erscheint.** Beim Start prüft die App, ob `settings.json` existiert, bevor sie sie lädt, und speichert den
+Zustand in `ui.welcomeDone`:
+
+| Wert | Bedeutung |
+|---|---|
+| `false` | Neue Installation (es gab keine `settings.json`). Der Assistent öffnet sich beim Start über dem Hauptfenster, das auch dann angezeigt wird, wenn die App minimiert gestartet wurde. Er bleibt fällig, bis er beendet oder übersprungen wird. |
+| `true` | Beendet oder übersprungen. Er öffnet sich nicht mehr von selbst. |
+| fehlt | Einstellungen aus einer Version vor dem Assistenten (ein Update). Er öffnet sich nicht von selbst. |
+
+Das Schließen des Assistentenfensters auf beliebige Weise (**Assistent überspringen**, Esc, das X, **Fertig**,
+**Jetzt nicht**, **Tour starten**) schreibt `true`. **Einstellungen → Startassistent → Assistent öffnen** öffnet
+ihn jederzeit erneut (ist er schon offen, wird er nach vorne geholt). In der Demo-Instanz und beim Erzeugen der
+Screenshots für die Dokumentation öffnet er sich nicht.
+
+**Seiten.** Hallo → Ihr Setup → Was für ein Nutzer sind Sie? → einer der beiden Zweige. **Zurück** gibt es auf jeder
+Seite nach der Prüfung, **Assistent überspringen** auf allen.
+
+**Ihr Setup.** Liest den Zustand von Equalizer APO und das Format der Ausgänge neu und zeigt eine Zeile pro Prüfung
+mit ihrer Schaltfläche zur Behebung. Blockierende Prüfungen ändern nur die Meldung („Ohne das ist nichts zu hören…“):
+**Weiter** wird nie deaktiviert, und **Erneut prüfen** liest alles neu.
+
+| Prüfung | Bestanden, wenn | Schaltfläche | Blockierend |
+|---|---|---|---|
+| Equalizer APO | Es ist installiert. | Equalizer APO herunterladen | ja |
+| Verbindung mit Lamek EQ (wenn Equalizer APO installiert ist) | `config.txt` bindet `lamekeq.txt` ein (siehe Abschnitt 2). | Mit Equalizer APO verbinden | ja |
+| Ausgabe, die gerade spielt: *Name* (wenn Equalizer APO installiert ist) | Equalizer APO ist auf dem Standardausgang aktiviert. | Geräteauswahl öffnen | ja |
+| Stereoformat | Der Standardausgang hat 2 Kanäle (oder sein Format ist unbekannt). | Soundeinstellungen öffnen | nein |
+| Kein Audioausgang (statt der beiden vorigen) | Windows hat keinen aktiven Ausgang. | — | ja |
+| Lamek EQ DSP-Plugin | `LamekEQDsp.dll` liegt neben der App. | — | nein |
+
+**Zweig „Ich weiß, was ich tue“.** Schalter für **Was Sie verwenden** (Kopfhörer, IEMs, vibrierende Kopfhörer,
+Lautsprecher; standardmäßig nur Kopfhörer), **Was Sie suchen** (standardmäßig die ersten drei) und die **Ansicht** (die
+aktuelle). **Übernehmen** lässt genau diese Karten sichtbar, blendet die anderen aus, setzt die Ansicht und speichert;
+es ändert keine Klangeinstellung.
+
+| Antwort | Sichtbare Karten |
+|---|---|
+| Immer | Klangmodus, Equalizer-Frequenzgang |
+| Kopfhörerkorrektur, mit Kopfhörern oder IEMs | Ihre Kopfhörer, Messung und Zielkurve |
+| Equalizer, Bass, Höhen und Lautstärke | Parametrischer Equalizer, Bassverstärkung, Psychoakustischer Bass, Höhenbrillanz, Loudness-Ausgleich, Lautstärke+, Nachtmodus, Dialogklarheit, Balance |
+| Raumklang, mit Kopfhörern, IEMs oder vibrierenden Kopfhörern | Raumklang |
+| Vibrierende Kopfhörer | Vibration |
+| Mikrofonverarbeitung | Mikrofon |
+| Gehörschutz | Gehörschutz |
+| Werkzeuge | Spektrumanalysator, Mixer, Automatischer Modus pro App, Tastenkürzel |
+
+Danach listet **Das bekommen Sie** die sichtbaren Karten nach Gruppe auf und erklärt, wo man sie ändert; von dort aus
+**Fertig** oder **Tour starten**. **Zurück** führt zu den Fragen, und erneutes Übernehmen ersetzt die vorige
+Auswahl.
+
+**Zweig „Führen Sie mich“.** Eine einzige Wahl der Nutzung und eine der Ausrüstung (standardmäßig Kopfhörer) sowie ein
+optionales Feld mit dem Kopfhörermodell. Jede Nutzung entspricht einem Klangmodus:
+
+| Nutzung | Modus |
+|---|---|
+| Musik | Musik |
+| Spiele | Spiel |
+| Filme und Serien | Film |
+| Sprache und Anrufe | Sprache |
+| Von allem etwas | Neutral |
+
+**Weiter**:
+
+1. Wählt in der Seitenliste den Windows-Standardausgang aus und setzt diesen Modus darauf, als würde er auf seiner
+   Karte gewählt (mit den Bass- und 3D-Werten, die der Modus kopiert).
+2. Lässt nur Klangmodus, Bassverstärkung, Loudness-Ausgleich und Gehörschutz sichtbar; dazu Ihre Kopfhörer und
+   Raumklang außer bei Lautsprechern, Vibration bei vibrierenden Kopfhörern, Dialogklarheit und Mikrofon bei Sprache und
+   Anrufe sowie Dialogklarheit bei Filme und Serien. Die Ansicht wechselt zu Karten.
+3. Wurde ein Modell eingegeben (und ist die Ausrüstung nicht Lautsprecher), setzt er es in die AutoEQ-Suche der Karte
+   Ihre Kopfhörer. Es wird keine Korrektur angewendet: Das Ergebnis wird auf der Karte gewählt.
+
+Die letzte Seite bietet **Tour starten** oder **Jetzt nicht** an.
+
+**Tour.** Eine Ebene über dem Hauptfenster dunkelt es ab, bis auf einen Ausschnitt mit einem Ring um den erklärten
+Teil, und daneben eine Sprechblase (rechts oder links, wenn Platz ist, sonst darunter oder darüber, immer im Fenster;
+sie wird bei Größenänderungen neu platziert). Vor dem Start klappt sie die Seitenleiste auf, verlässt **Oberfläche
+anpassen** und zeigt das Fenster, falls es im Infobereich war. Schritte: der Kopf der Seitenleiste (Name, Hilfe,
+Einstellungen), die Ausgangsliste, der Status der Engine, die Profilleiste, **Effekte an**, der Kartenbereich,
+**Oberfläche anpassen** und, zentriert und ohne Ausschnitt, das Symbol im Infobereich. Schaltflächen **Weiter**
+(**Fertig** im letzten Schritt), **Zurück** (ab dem zweiten) und **Tour überspringen** (außer im letzten);
+Tastatur: Esc beendet sie, → oder Eingabe geht vor, ← zurück. Die Tour ändert keine Einstellung.
+
+Alles, was der Assistent wählt, sind Startwerte: Ausgeblendete Karten bleiben unter **Oberfläche anpassen**, und der
+Modus wird auf seiner Karte geändert.
 
 ---
 

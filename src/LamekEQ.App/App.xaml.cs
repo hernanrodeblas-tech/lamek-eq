@@ -112,6 +112,8 @@ public partial class App : Application
         _vm.HapticTestRequested += test => ShowHapticTest(window, test);
         _vm.HelpRequested += card => ShowHelp(window, card);
         _vm.ExitRequested += exit;
+        _vm.WelcomeRequested += () => ShowWelcome(window);
+        _vm.TourRequested += () => { _tray?.ShowWindow(); window.StartTour(); };
 
         var showEvent = _showEvent;
         new Thread(() =>
@@ -120,6 +122,34 @@ public partial class App : Application
         }) { IsBackground = true, Name = "Lamek EQ show-window listener" }.Start();
 
         if (capture || !e.Args.Contains(Autostart.MinimizedArgument)) window.Show();
+
+        // A new install: the start assistant over the window (shown even when started minimized).
+        if (!capture && _vm.WelcomeDue)
+        {
+            if (!window.IsVisible) window.Show();
+            window.Dispatcher.BeginInvoke(() => ShowWelcome(window), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+    }
+
+    private WelcomeWindow? _welcome;
+
+    /// <summary>The start assistant (first start, or Settings). Closed in any way, it counts as done.</summary>
+    private void ShowWelcome(MainWindow owner)
+    {
+        if (_welcome is { IsLoaded: true }) { _welcome.Activate(); return; }
+        var vm = new WelcomeViewModel(_vm);
+        var welcome = new WelcomeWindow(vm);
+        if (owner.IsVisible) welcome.Owner = owner;
+        bool tour = false;
+        vm.Closing += t => { tour = t; welcome.Close(); };
+        welcome.Closed += (_, _) =>
+        {
+            _welcome = null;
+            _vm.MarkWelcomeDone();
+            if (tour) { _tray?.ShowWindow(); owner.StartTour(); }
+        };
+        _welcome = welcome;
+        welcome.Show();
     }
 
     private HelpWindow? _helpWindow;

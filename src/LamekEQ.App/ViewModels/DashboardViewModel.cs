@@ -91,7 +91,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         ("Effects", "GroupEffects", "\uE945", ["Haptic", "Surround"]),
     ];
 
-    /// <summary>List layout: the cards in folding groups (each card full width, in the user's order).</summary>
+    /// <summary>List layout: the cards in groups; a group is opened to show its cards (full width, in the user's order).</summary>
     public IReadOnlyList<CardGroupViewModel> Groups { get; }
 
     /// <summary>List layout instead of free cards.</summary>
@@ -99,25 +99,47 @@ public sealed partial class DashboardViewModel : ObservableObject
     public bool IsCards { get => !IsGrouped; set => IsGrouped = !value; }
     /// <summary>What each host shows: only one of the two builds the cards (each card exists once on screen).</summary>
     public IEnumerable<CardViewModel>? CardsShown => IsGrouped ? null : Cards;
-    public IEnumerable<CardGroupViewModel>? GroupsShown => IsGrouped ? Groups : null;
+    /// <summary>The list of groups (none open), or the cards of the open group.</summary>
+    public IEnumerable<CardGroupViewModel>? GroupsShown => IsGrouped && OpenGroup is null ? Groups : null;
+    public IEnumerable<CardViewModel>? OpenGroupCards => IsGrouped ? OpenGroup?.Cards : null;
+    public bool IsInGroup => IsGrouped && OpenGroup is not null;
+
+    /// <summary>The group being looked at in the list layout; null shows every group, folded. Never remembered.</summary>
+    [ObservableProperty] private CardGroupViewModel? _openGroup;
+    partial void OnOpenGroupChanged(CardGroupViewModel? value) => NotifyHosts();
+
     partial void OnIsGroupedChanged(bool value)
     {
+        OpenGroup = null; // entering the list starts with every group folded
         OnPropertyChanged(nameof(IsCards));
-        OnPropertyChanged(nameof(CardsShown));
-        OnPropertyChanged(nameof(GroupsShown));
+        NotifyHosts();
         LayoutChanged?.Invoke();
     }
 
+    private void NotifyHosts()
+    {
+        OnPropertyChanged(nameof(CardsShown));
+        OnPropertyChanged(nameof(GroupsShown));
+        OnPropertyChanged(nameof(OpenGroupCards));
+        OnPropertyChanged(nameof(IsInGroup));
+    }
+
+    [RelayCommand]
+    private void ShowGroup(CardGroupViewModel? group) => OpenGroup = group;
+
+    [RelayCommand]
+    private void BackToGroups() => OpenGroup = null;
+
     public DashboardViewModel(IReadOnlyList<CardLayout> saved, DashboardLayout layout = DashboardLayout.Cards, IEnumerable<string>? collapsed = null)
     {
-        var folded = new HashSet<string>(collapsed ?? []);
-        Groups = KnownGroups.Select(g => new CardGroupViewModel(g.Id, g.TitleKey, g.Icon, !folded.Contains(g.Id), () => LayoutChanged?.Invoke())).ToList();
+        Groups = KnownGroups.Select(g => new CardGroupViewModel(g.Id, g.TitleKey, g.Icon)).ToList();
         _isGrouped = layout == DashboardLayout.Groups;
         Load(saved);
     }
 
     public DashboardLayout Layout => IsGrouped ? DashboardLayout.Groups : DashboardLayout.Cards;
-    public List<string> CollapsedGroups => Groups.Where(g => !g.IsExpanded).Select(g => g.Id).ToList();
+    /// <summary>Groups are no longer folded one by one (a group is opened instead): nothing to remember.</summary>
+    public List<string> CollapsedGroups => [];
 
     private CardGroupViewModel GroupOf(string cardId) =>
         Array.FindIndex(KnownGroups, g => g.Cards.Contains(cardId)) is var i and >= 0 ? Groups[i] : Groups[1];
@@ -178,6 +200,13 @@ public sealed partial class DashboardViewModel : ObservableObject
         LayoutChanged?.Invoke();
     }
 
+    /// <summary>Shows exactly these cards (the start assistant's choice); the others stay available in Customize.</summary>
+    public void ShowOnly(ISet<string> ids)
+    {
+        foreach (var c in Cards) c.Visible = ids.Contains(c.Id);
+        LayoutChanged?.Invoke();
+    }
+
     [RelayCommand]
     private void ToggleWide(CardViewModel card)
     {
@@ -204,18 +233,14 @@ public sealed partial class DashboardViewModel : ObservableObject
     }
 }
 
-/// <summary>A folding group of cards in the list layout.</summary>
+/// <summary>A group of cards in the list layout (a row in the list of groups; opened, its cards).</summary>
 public sealed partial class CardGroupViewModel : ObservableObject
 {
-    private readonly Action _changed;
-
-    public CardGroupViewModel(string id, string titleKey, string icon, bool expanded, Action changed)
+    public CardGroupViewModel(string id, string titleKey, string icon)
     {
         Id = id;
         TitleKey = titleKey;
         Icon = icon;
-        _isExpanded = expanded;
-        _changed = changed;
         Loc.Instance.LanguageChanged += () => { OnPropertyChanged(nameof(Title)); Update(); };
     }
 
@@ -225,16 +250,10 @@ public sealed partial class CardGroupViewModel : ObservableObject
     public string Title => Loc.T(TitleKey);
     public ObservableCollection<CardViewModel> Cards { get; } = [];
 
-    [ObservableProperty] private bool _isExpanded;
     /// <summary>Some card of the group is shown (a group whose cards are all hidden is left out).</summary>
     [ObservableProperty] private bool _hasShown;
     /// <summary>What it holds, under the title: the names of its shown cards.</summary>
     [ObservableProperty] private string _summary = "";
-
-    partial void OnIsExpandedChanged(bool value) => _changed();
-
-    [RelayCommand]
-    private void Toggle() => IsExpanded = !IsExpanded;
 
     public void Update()
     {

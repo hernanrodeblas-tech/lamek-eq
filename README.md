@@ -8,7 +8,7 @@
 
 Corrección automática de tus auriculares por marca y modelo · modos de sonido · envolvente 3D · perfiles por dispositivo
 
-**[Descargar](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Web](https://hernanrodeblas-tech.github.io/lamek-eq/es/) · [Guía de uso](docs/guia.md) · [Instalación](#instalación) · [Funciones](#funciones) · [English](README.en.md)
+**[Descargar](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Web](https://hernanrodeblas-tech.github.io/lamek-eq/es/) · [Guía de uso](docs/guia.md) · [Referencia técnica](docs/tecnico.md) · [Instalación](#instalación) · [Funciones](#funciones) · [English](README.en.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/es/main-dark.png">
@@ -212,7 +212,7 @@ La barra de título y el menú de la bandeja siguen el tema, y cambia al momento
    - dar permiso de escritura **a tu usuario** sobre `config\LamekEQ\`. No se toca ningún otro archivo ni permiso.
 4. Elige tu dispositivo, busca tus auriculares y ajusta. Los cambios se aplican al momento.
 
-La [guía de uso](docs/guia.md) explica cada tarjeta paso a paso, con capturas.
+La [guía de uso](docs/guia.md) explica cada tarjeta paso a paso, con capturas. La [referencia técnica](docs/tecnico.md) cuenta cómo funciona por dentro: requisitos, cadena de procesado, cada ajuste y cómo diagnosticar problemas.
 
 > **Nota de seguridad**: el permiso del paso 3 deja a tu usuario escribir la configuración que carga el servicio de
 > audio, que es lo mismo que permite el editor de Equalizer APO. Para revertirlo, borra esa carpeta y la línea

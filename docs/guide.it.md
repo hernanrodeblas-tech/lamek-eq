@@ -445,3 +445,10 @@ grafica.
 **Disinstallare tutto.**
 Elimina la cartella `config\LamekEQ` dentro la cartella di Equalizer APO e la riga `Include:` che Lamek EQ ha
 aggiunto alla fine di `config\config.txt`. Le tue impostazioni sono in `%APPDATA%\LamekEQ`.
+
+**Spazio (crossfeed o 3D) non cambia nulla.**
+Guarda l'avviso arancione nella scheda Spazio: dice se l'uscita è in 5.1/7.1 (Spazio agisce solo in stereo), se non ha
+Equalizer APO, se gli effetti del profilo sono spenti o se stai regolando un'uscita che non è quella che suona. Se non
+c'è nessun avviso e continui a non sentire nulla, crea un rapporto in **Impostazioni → Rapporto di diagnostica** e
+invialo con la tua domanda: viene salvato sul desktop e copiato negli appunti, con la tua cartella utente nascosta. I
+dettagli sono nel [riferimento tecnico](technical.it.md).

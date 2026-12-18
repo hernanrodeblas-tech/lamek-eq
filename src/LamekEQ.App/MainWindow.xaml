@@ -149,11 +149,17 @@
                                 Command="{Binding OpenSettingsCommand}" ToolTip="{l:T SettingsTip}" AutomationProperties.Name="{l:T SettingsTip}"/>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="?" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
                                 Command="{Binding OpenHelpCommand}" ToolTip="{l:T HelpTip}" AutomationProperties.Name="{l:T HelpTip}"/>
-                        <TextBlock FontSize="22" FontWeight="Bold">
-                            <Run Text="Lamek" Foreground="{DynamicResource Text}"/><Run Text=" EQ" FontWeight="Normal" Foreground="{DynamicResource Accent}"/>
-                        </TextBlock>
+                        <!-- Name and motto lead to the website (plain text that happens to be a link) -->
+                        <Button Style="{StaticResource PlainLink}" Command="{Binding OpenWebsiteCommand}" ToolTip="{Binding WebsiteTip}"
+                                AutomationProperties.Name="{Binding WebsiteTip}">
+                            <TextBlock FontSize="22" FontWeight="Bold">
+                                <Run Text="Lamek" Foreground="{DynamicResource Text}"/><Run Text=" EQ" FontWeight="Normal" Foreground="{DynamicResource Accent}"/>
+                            </TextBlock>
+                        </Button>
                     </DockPanel>
-                    <TextBlock Style="{StaticResource Sub}" Text="{l:T AppTagline}"/>
+                    <Button Style="{StaticResource PlainLink}" Command="{Binding OpenWebsiteCommand}" ToolTip="{Binding WebsiteTip}" Focusable="False">
+                        <TextBlock Style="{StaticResource Sub}" Text="{l:T AppTagline}"/>
+                    </Button>
                 </StackPanel>
 
                 <!-- APO status -->

@@ -355,6 +355,29 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
     </Style>
+    <!-- Text that is also a link (the app's name in the sidebar → its website): looks like plain text, a hand and a
+         faint underline on hover, focusable with the keyboard. -->
+    <Style x:Key="PlainLink" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="Transparent" Padding="0,0,0,1">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <!-- Tooltips in the theme's colours. Windows' own is white, and the theme's light text on it was unreadable. -->
     <Style TargetType="ToolTip">
         <Setter Property="Foreground" Value="{DynamicResource Text}"/>

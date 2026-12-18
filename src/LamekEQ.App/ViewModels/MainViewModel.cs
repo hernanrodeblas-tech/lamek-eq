@@ -247,10 +247,12 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
 
     private void OnDevicesChanged()
     {
+        ForgetFormats();
         RefreshDevices();
         Microphone?.Refresh();
         Monitor.Restart();
         OnDevicesChangedForBridge();
+        UpdateSpaceWarning();
     }
 
     [RelayCommand]
@@ -441,6 +443,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
     {
         LoadProfiles();
         UpdateBridgeStatus();
+        UpdateSpaceWarning();
     }
 
     // ───────────── Profiles ─────────────
@@ -495,6 +498,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
     {
         if (e.PropertyName is nameof(ProfileEditorViewModel.Enabled) or nameof(ProfileEditorViewModel.HasMeasurement))
             UpdateProfileCards();
+        if (e.PropertyName is nameof(ProfileEditorViewModel.Enabled)) UpdateSpaceWarning();
     }
 
     /// <summary>Points the profile cards at the current editor and works out which ones have something to show.</summary>
@@ -556,6 +560,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         Store(device);
         if (Profiles.FirstOrDefault(p => p.Id == profile.Id) is { } item) item.Name = profile.Name;
         ScheduleApply();
+        UpdateSpaceWarning();
     }
 
     [RelayCommand]
@@ -730,6 +735,9 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         RefreshApo();
         foreach (var item in Devices) UpdateSummary(item);
         OnPropertyChanged(nameof(HiddenDevicesText));
+        OnPropertyChanged(nameof(WebsiteLink));
+        OnPropertyChanged(nameof(WebsiteTip));
+        UpdateSpaceWarning();
         StatusMessage = null;
     }
 

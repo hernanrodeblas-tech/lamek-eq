@@ -439,3 +439,10 @@ Lamek EQ ya se dibuja por software para evitarlo. Si aun así pasa, comunícalo 
 **Quiero desinstalarlo todo.**
 Borra la carpeta `config\LamekEQ` dentro de la carpeta de Equalizer APO y la línea `Include:` que Lamek EQ añadió al
 final de `config\config.txt`. Tus ajustes están en `%APPDATA%\LamekEQ`.
+
+**Espacio (crossfeed o 3D) no cambia nada.**
+Mira el aviso naranja de la tarjeta Espacio: dice si la salida está en 5.1/7.1 (Espacio solo actúa en estéreo), si no
+tiene Equalizer APO, si el perfil tiene los efectos apagados o si estás ajustando una salida que no es la que suena.
+Si no hay aviso y sigue sin notarse, crea un informe en **Ajustes → Informe de diagnóstico** y mándalo con tu consulta:
+se guarda en el escritorio y se copia al portapapeles, con tu carpeta de usuario oculta. Los detalles están en la
+[referencia técnica](tecnico.md).

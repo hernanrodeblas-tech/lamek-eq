@@ -459,3 +459,10 @@ de votre carte graphique.
 **Tout désinstaller.**
 Supprimez le dossier `config\LamekEQ` dans le dossier d'Equalizer APO et la ligne `Include:` que Lamek EQ a ajoutée à
 la fin de `config\config.txt`. Vos paramètres se trouvent dans `%APPDATA%\LamekEQ`.
+
+**Espace (crossfeed ou 3D) ne change rien.**
+Regardez l'avis orange de la carte Espace : il indique si la sortie est en 5.1/7.1 (Espace n'agit qu'en stéréo), si elle
+n'a pas Equalizer APO, si les effets du profil sont désactivés ou si vous réglez une sortie qui n'est pas celle qui joue.
+S'il n'y a pas d'avis et que rien ne s'entend, créez un rapport dans **Paramètres → Rapport de diagnostic** et joignez-le
+à votre question : il est enregistré sur le bureau et copié dans le presse-papiers, avec votre dossier utilisateur
+masqué. Les détails sont dans la [référence technique](technical.fr.md).

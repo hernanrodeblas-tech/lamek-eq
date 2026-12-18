@@ -440,3 +440,10 @@ placa de vídeo.
 **Desinstalando tudo.**
 Apague a pasta `config\LamekEQ` dentro da pasta do Equalizer APO e a linha `Include:` que o Lamek EQ adicionou no
 final de `config\config.txt`. Suas configurações ficam em `%APPDATA%\LamekEQ`.
+
+**Espaço (crossfeed ou 3D) não muda nada.**
+Veja o aviso laranja no cartão Espaço: ele diz se a saída está em 5.1/7.1 (Espaço só age em estéreo), se não tem o
+Equalizer APO, se os efeitos do perfil estão desligados ou se você está ajustando uma saída que não é a que está tocando.
+Se não houver aviso e ainda não se ouvir nada, crie um relatório em **Configurações → Relatório de diagnóstico** e envie
+com a sua dúvida: ele é salvo na área de trabalho e copiado para a área de transferência, com sua pasta de usuário
+oculta. Os detalhes estão na [referência técnica](technical.pt.md).

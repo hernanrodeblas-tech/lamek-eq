@@ -432,3 +432,10 @@ Lamek EQ already draws in software to avoid this. If it still happens, report it
 **Uninstalling everything.**
 Delete the `config\LamekEQ` folder inside Equalizer APO's folder and the `Include:` line Lamek EQ added at the end of
 `config\config.txt`. Your settings are in `%APPDATA%\LamekEQ`.
+
+**Space (crossfeed or 3D) makes no difference.**
+Look at the orange notice on the Space card: it says whether the output is set to 5.1/7.1 (Space only acts on stereo),
+has no Equalizer APO, has its profile's effects off, or is not the output that is playing. If there is no notice and you
+still hear nothing, create a report in **Settings → Diagnostic report** and send it with your question: it is saved on
+the desktop and copied to the clipboard, with your user folder hidden. Details are in the
+[technical reference](technical.md).

@@ -112,6 +112,7 @@ public sealed partial class MainViewModel
         Monitor.Source = target.Id; // spectrum and hearing protection listen to the headphones, not the cable
         ScheduleApply(); // write the headphones without their own 3D
         UpdateBridgeStatus();
+        UpdateSpaceWarning();
     }
 
     private void StopBridge(bool restoreOutput, bool remember)
@@ -126,6 +127,7 @@ public sealed partial class MainViewModel
         if (remember) SaveBridge(false, target?.EndpointGuid ?? _settings.Bridge.TargetGuid);
         ScheduleApply(); // their own 3D back in Equalizer APO
         UpdateBridgeStatus();
+        UpdateSpaceWarning();
     }
 
     /// <summary>If Windows plays into the cable, back to the headphones (or the first other output).</summary>

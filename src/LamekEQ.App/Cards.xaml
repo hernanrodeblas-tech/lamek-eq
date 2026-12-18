@@ -318,6 +318,18 @@
                     <RadioButton Style="{StaticResource Segment}" GroupName="Space" Content="{l:T Space3DLabel}" IsChecked="{Binding Space3D}"/>
                 </StackPanel>
             </Border>
+            <!-- Why it may not be heard on this output (MainViewModel.Diagnostics) -->
+            <Border Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource WarnSoftStroke}" BorderThickness="1" CornerRadius="8"
+                    Padding="10,8" Margin="0,10,0,0"
+                    Visibility="{Binding DataContext.SpaceWarning, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding DataContext.SpaceWarning, RelativeSource={RelativeSource AncestorType=Window}}"
+                               Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
+                    <Button Content="{l:T BridgeOpenSound}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Command="{Binding DataContext.OpenSoundSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Visibility="{Binding DataContext.SpaceWarningOpensSound, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
             <TextBlock Text="{l:T SpaceOffDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"
                        Visibility="{Binding SpaceOff, Converter={StaticResource BoolToVis}}"/>
 

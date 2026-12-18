@@ -119,6 +119,8 @@ details p { color: var(--sub); margin: 10px 0 0; }
 .prose h2 { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 70px; }
 .prose h3 { margin-top: 28px; scroll-margin-top: 70px; }
 .prose code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+.prose pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; line-height: 1.45; }
+.prose pre code { background: none; border: 0; padding: 0; font-size: 13px; white-space: pre; }
 .prose table img { border-radius: 8px; }
 .prose li { margin: 4px 0; }
 

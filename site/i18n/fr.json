@@ -12,6 +12,7 @@
     "features": "Fonctions",
     "install": "Installation",
     "guide": "Guide",
+    "technical": "Technique",
     "deps": "Dépendances",
     "language": "Langue"
   },
@@ -218,6 +219,12 @@
     "text": "Chaque fonction expliquée posément : ce qu'elle fait, quand l'utiliser et comment elle sonne. C'est le même guide que celui qu'ouvre le bouton <b>?</b> dans l'application.",
     "open": "Ouvrir le guide",
     "toc": "Sommaire"
+  },
+  "technical": {
+    "title": "Référence technique",
+    "description": "Le fonctionnement interne de Lamek EQ : ce qu'il attend de vous, la chaîne de traitement et ce que fait chaque réglage, en détail.",
+    "text": "Pour qui veut tout savoir : ce que Lamek EQ attend de votre équipement, l'ordre dans lequel il traite le son, les filtres et algorithmes derrière chaque réglage, les fichiers qu'il modifie et comment diagnostiquer quand rien ne s'entend.",
+    "open": "Ouvrir la référence technique"
   },
   "faq": {
     "title": "Questions",

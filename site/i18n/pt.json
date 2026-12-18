@@ -12,6 +12,7 @@
     "features": "Recursos",
     "install": "Instalação",
     "guide": "Guia",
+    "technical": "Técnico",
     "deps": "Dependências",
     "language": "Idioma"
   },
@@ -218,6 +219,12 @@
     "text": "Cada recurso explicado com calma: o que faz, quando usar e como soa. É o mesmo guia que o botão <b>?</b> abre dentro do app.",
     "open": "Abrir o guia",
     "toc": "Conteúdo"
+  },
+  "technical": {
+    "title": "Referência técnica",
+    "description": "Como o Lamek EQ funciona por dentro: o que ele precisa de você, a cadeia de processamento e o que cada ajuste faz, em detalhe.",
+    "text": "Para quem quer saber tudo: o que o Lamek EQ espera do seu equipamento, em que ordem processa o som, quais filtros e algoritmos há por trás de cada ajuste, quais arquivos ele toca e como diagnosticar quando algo não se ouve.",
+    "open": "Abrir a referência técnica"
   },
   "faq": {
     "title": "Perguntas",

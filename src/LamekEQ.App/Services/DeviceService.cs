@@ -163,6 +163,22 @@ public sealed class DeviceService : IMMNotificationClient, IDisposable
         return RealVolumeDb(id);
     }
 
+    /// <summary>
+    /// Channels and sample rate Windows mixes an output at ("Format" in the sound settings), or null. Equalizer APO gets
+    /// exactly this, and Space (crossfeed, 3D) only acts on 2 channels. Demo: stereo at 48 kHz.
+    /// </summary>
+    public (int Channels, int SampleRate)? MixFormat(string id)
+    {
+        if (Demo) return (2, 48000);
+        try
+        {
+            using var d = _enumerator.GetDevice(id);
+            var f = d.AudioClient.MixFormat;
+            return (f.Channels, f.SampleRate);
+        }
+        catch (Exception ex) when (IsTransient(ex) || ex is InvalidOperationException) { return null; }
+    }
+
     /// <summary>Whether an output is muted in Windows (demo: never).</summary>
     public bool IsMuted(string id)
     {

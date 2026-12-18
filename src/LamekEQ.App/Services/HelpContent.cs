@@ -255,6 +255,23 @@ public static partial class HelpContent
         return t;
     }
 
+    /// <summary>
+    /// The technical reference is not embedded (it is long and technical): a guide's link to it ("tecnico.md",
+    /// "technical.fr.md#…") opens its page on the website instead. Null for any other link.
+    /// </summary>
+    private static string? TechnicalReferenceUrl(string url)
+    {
+        var (path, anchor) = url.IndexOf('#') is var i and >= 0 ? (url[..i], url[i..]) : (url, "");
+        var code = path switch
+        {
+            "tecnico.md" => "es",
+            "technical.md" => "en",
+            _ when path.StartsWith("technical.", StringComparison.Ordinal) && path.EndsWith(".md", StringComparison.Ordinal) && path.Length == "technical.xx.md".Length => path[10..12],
+            _ => null,
+        };
+        return code is null ? null : $"{ViewModels.MainViewModel.WebsiteUrl}{code}/technical.html{anchor}";
+    }
+
     /// <summary>**bold**, *italic*, `code` and [links](https://…) inside a line; images are dropped.</summary>
     private static void AddInline(InlineCollection target, string s, Brush accent)
     {
@@ -271,7 +288,7 @@ public static partial class HelpContent
             else if (m.Groups[2].Success) target.Add(new Run(m.Groups[2].Value) { FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12.5 });
             else if (m.Groups[3].Success)
             {
-                var url = m.Groups[4].Value;
+                var url = TechnicalReferenceUrl(m.Groups[4].Value) ?? m.Groups[4].Value;
                 if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
                 {
                     var link = new Hyperlink(new Run(m.Groups[3].Value)) { NavigateUri = new Uri(url), Foreground = accent };

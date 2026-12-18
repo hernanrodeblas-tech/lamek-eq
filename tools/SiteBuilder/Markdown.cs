@@ -35,6 +35,17 @@ public static partial class Markdown
             }
             if (line.Trim() is "---" or "***") { html.Append("<hr>\n"); i++; continue; }
 
+            if (line.TrimStart().StartsWith("```"))
+            {
+                // Fenced code block (the technical reference quotes config files): verbatim, escaped, up to the closing fence.
+                var code = new StringBuilder();
+                i++;
+                while (i < lines.Length && !lines[i].TrimStart().StartsWith("```")) code.Append(lines[i++]).Append('\n');
+                i++;
+                html.Append($"<pre><code>{System.Net.WebUtility.HtmlEncode(code.ToString().TrimEnd('\n'))}</code></pre>\n");
+                continue;
+            }
+
             if (line.TrimStart().StartsWith('<'))
             {
                 // Raw HTML block: up to the next blank line. Only its URLs are rewritten.

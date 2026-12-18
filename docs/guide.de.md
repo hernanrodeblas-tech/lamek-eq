@@ -453,3 +453,10 @@ Ihrer Grafikkarte.
 **Alles deinstallieren.**
 Löschen Sie den Ordner `config\LamekEQ` im Ordner von Equalizer APO und die Zeile `Include:`, die Lamek EQ am Ende von
 `config\config.txt` hinzugefügt hat. Ihre Einstellungen liegen in `%APPDATA%\LamekEQ`.
+
+**Raumklang (Crossfeed oder 3D) ändert nichts.**
+Achten Sie auf den orangefarbenen Hinweis auf der Karte Raumklang: Er sagt, ob der Ausgang auf 5.1/7.1 steht (Raumklang wirkt nur
+in Stereo), kein Equalizer APO hat, die Effekte des Profils aus sind oder Sie einen Ausgang einstellen, der gerade nicht
+spielt. Gibt es keinen Hinweis und ist trotzdem nichts zu hören, erstellen Sie unter **Einstellungen → Diagnosebericht**
+einen Bericht und senden ihn mit Ihrer Frage: Er wird auf dem Desktop gespeichert und in die Zwischenablage kopiert,
+Ihr Benutzerordner ausgeblendet. Details stehen in der [technischen Referenz](technical.de.md).

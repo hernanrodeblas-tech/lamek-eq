@@ -8,7 +8,7 @@
 
 Automatic headphone correction by brand and model · sound modes · 3D surround · per-device profiles
 
-**[Download](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Website](https://hernanrodeblas-tech.github.io/lamek-eq/en/) · [User guide](docs/guide.md) · [Install](#install) · [Features](#features) · [Español](README.md)
+**[Download](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Website](https://hernanrodeblas-tech.github.io/lamek-eq/en/) · [User guide](docs/guide.md) · [Technical reference](docs/technical.md) · [Install](#install) · [Features](#features) · [Español](README.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/main-dark.png">
@@ -205,7 +205,7 @@ The title bar and the tray menu follow the theme, and it changes instantly.
    - give **your user** write access to `config\LamekEQ\`. No other file or permission is touched.
 4. Pick your device, look up your headphones and adjust. Changes apply instantly.
 
-The [user guide](docs/guide.md) walks through every card, with screenshots.
+The [user guide](docs/guide.md) walks through every card, with screenshots. The [technical reference](docs/technical.md) explains how it works inside: requirements, processing chain, every setting and how to diagnose problems.
 
 > **Security note**: the permission in step 3 lets your user write the configuration the audio service loads, which is
 > what Equalizer APO's editor allows too. To undo it, delete that folder and the `Include:` line in `config.txt`.

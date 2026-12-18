@@ -13,9 +13,10 @@ const string SiteUrl = "https://hernanrodeblas-tech.github.io/lamek-eq/";
 const string Download = $"https://github.com/{Repo}/releases/latest/download/LamekEQ-Setup.exe";
 const string DownloadZip = $"https://github.com/{Repo}/releases/latest/download/LamekEQ-win-x64.zip";
 
-(string Code, string Guide)[] languages =
+(string Code, string Guide, string Technical)[] languages =
 [
-    ("es", "guia.md"), ("en", "guide.md"), ("fr", "guide.fr.md"), ("de", "guide.de.md"), ("it", "guide.it.md"), ("pt", "guide.pt.md"),
+    ("es", "guia.md", "tecnico.md"), ("en", "guide.md", "technical.md"), ("fr", "guide.fr.md", "technical.fr.md"),
+    ("de", "guide.de.md", "technical.de.md"), ("it", "guide.it.md", "technical.it.md"), ("pt", "guide.pt.md", "technical.pt.md"),
 ];
 
 if (Directory.Exists(output)) Directory.Delete(output, recursive: true);
@@ -26,7 +27,7 @@ CopyDirectory(Path.Combine(root, "docs", "media"), Path.Combine(output, "media")
 var texts = languages.ToDictionary(l => l.Code, l => JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "site", "i18n", l.Code + ".json"))).RootElement);
 var glyph = File.ReadAllText(Path.Combine(root, "site", "assets", "glyph-inline.svg"));
 
-foreach (var (code, guideFile) in languages)
+foreach (var (code, guideFile, technicalFile) in languages)
 {
     var t = texts[code];
     var dir = Directory.CreateDirectory(Path.Combine(output, code)).FullName;
@@ -41,6 +42,15 @@ foreach (var (code, guideFile) in languages)
     toc.Append("</ol></nav>");
     File.WriteAllText(Path.Combine(dir, "guide.html"), Page(code, t, "guide.html", $"{t.S("guide.title")} · Lamek EQ", t.S("guide.description"),
         $"<div class=\"guide\">{toc}<article class=\"prose\">{body}</article></div>"));
+
+    // The technical reference: the same layout and its own contents list.
+    var techHeadings = new List<Markdown.Heading>();
+    var techBody = Markdown.ToHtml(File.ReadAllText(Path.Combine(root, "docs", technicalFile)), url => GuideUrl(url), techHeadings);
+    var techToc = new StringBuilder($"<nav class=\"toc\" aria-label=\"{H(t.S("guide.toc"))}\"><p>{H(t.S("guide.toc"))}</p><ol>");
+    foreach (var h in techHeadings.Where(h => h.Level == 2)) techToc.Append($"<li><a href=\"#{h.Id}\">{H(h.Text)}</a></li>");
+    techToc.Append("</ol></nav>");
+    File.WriteAllText(Path.Combine(dir, "technical.html"), Page(code, t, "technical.html", $"{t.S("technical.title")} · Lamek EQ", t.S("technical.description"),
+        $"<div class=\"guide\">{techToc}<article class=\"prose\">{techBody}</article></div>"));
 }
 
 File.WriteAllText(Path.Combine(output, "index.html"), RootPage());
@@ -93,6 +103,7 @@ string Page(string code, JsonElement t, string file, string title, string descri
     <a href="./#features">{{H(t.S("nav.features"))}}</a>
     <a href="./#install">{{H(t.S("nav.install"))}}</a>
     <a href="guide.html">{{H(t.S("nav.guide"))}}</a>
+    <a href="technical.html">{{H(t.S("nav.technical"))}}</a>
     <a href="./#deps">{{H(t.S("nav.deps"))}}</a>
     <a href="https://github.com/{{Repo}}">GitHub</a>
   </nav>
@@ -205,6 +216,11 @@ string Home(string code, JsonElement t)
   <p>{t.S("guide.text")}</p>
   <p><a class="btn" href="guide.html">{H(t.S("guide.open"))}</a></p>
 </section>
+<section id="technical" class="band">
+  <h2>{H(t.S("technical.title"))}</h2>
+  <p>{t.S("technical.text")}</p>
+  <p><a class="btn" href="technical.html">{H(t.S("technical.open"))}</a></p>
+</section>
 <section id="faq">
   <h2>{H(t.S("faq.title"))}</h2>
 """);
@@ -264,11 +280,11 @@ string RootPage()
 string Sitemap()
 {
     var sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n");
-    foreach (var file in new[] { "", "guide.html" })
-        foreach (var (code, _) in languages)
+    foreach (var file in new[] { "", "guide.html", "technical.html" })
+        foreach (var (code, _, _) in languages)
         {
             sb.Append($"<url><loc>{SiteUrl}{code}/{file}</loc>");
-            foreach (var (other, _) in languages) sb.Append($"<xhtml:link rel=\"alternate\" hreflang=\"{other}\" href=\"{SiteUrl}{other}/{file}\"/>");
+            foreach (var (other, _, _) in languages) sb.Append($"<xhtml:link rel=\"alternate\" hreflang=\"{other}\" href=\"{SiteUrl}{other}/{file}\"/>");
             sb.Append("</url>\n");
         }
     return sb.Append("</urlset>\n").ToString();
@@ -285,6 +301,9 @@ static string GuideUrl(string url)
     var (path, anchor) = url.IndexOf('#') is var i and >= 0 ? (url[..i], url[i..]) : (url, "");
     int g = Array.IndexOf(guides, path);
     if (g >= 0) return $"../{codes[g]}/guide.html{anchor}";
+    string[] technical = ["tecnico.md", "technical.md", "technical.fr.md", "technical.de.md", "technical.it.md", "technical.pt.md"];
+    int k = Array.IndexOf(technical, path);
+    if (k >= 0) return $"../{codes[k]}/technical.html{anchor}";
     if (path is "../README.md" or "../README.en.md") return "./" + anchor;
     if (path.StartsWith("media/")) return "../" + path;
     return $"https://github.com/{Repo}/blob/main/{Path.GetFullPath(Path.Combine("/r/docs", path)).Replace('\\', '/').Split("/r/")[^1]}{anchor}";

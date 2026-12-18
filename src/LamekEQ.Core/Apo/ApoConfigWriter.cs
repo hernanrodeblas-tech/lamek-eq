@@ -64,6 +64,28 @@ public sealed class ApoConfigWriter(string configDirectory)
     }
 
     /// <summary>
+    /// HeSuVi (its own program) is switched on in config.txt: an Include of its hesuvi.txt. Its virtualisation would
+    /// then run on every output on top of Lamek EQ's 3D, which uses HeSuVi files only as room profiles.
+    /// </summary>
+    public bool HasActiveHesuvi() => File.Exists(ConfigTxt) && IsActiveHesuviText(File.ReadAllText(ConfigTxt));
+
+    public static bool IsActiveHesuviText(string configText) =>
+        configText.Split('\n').Select(l => l.Trim()).Any(IsHesuviInclude);
+
+    private static bool IsHesuviInclude(string line) =>
+        line.StartsWith("Include:", StringComparison.OrdinalIgnoreCase) && line.Contains("hesuvi", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>config.txt with HeSuVi's Include lines commented out (re-enabled by deleting the "# " in front).</summary>
+    public static string WithoutHesuvi(string configText) => string.Join("\n",
+        configText.Split('\n').Select(l => IsHesuviInclude(l.Trim()) ? "# Lamek EQ (HeSuVi desactivado): " + l.TrimStart() : l));
+
+    /// <summary>Switches HeSuVi off in config.txt (needs write access, like the connection).</summary>
+    public void DisableHesuvi()
+    {
+        if (HasActiveHesuvi()) AtomicFile.WriteAllText(ConfigTxt, WithoutHesuvi(File.ReadAllText(ConfigTxt)));
+    }
+
+    /// <summary>
     /// Hooks our file into config.txt (needs write access to it). Idempotent. If config.txt is still the stock
     /// demo, it is saved as <see cref="StockBackup"/> and replaced; otherwise our Include is appended and the
     /// user's own settings are left untouched.

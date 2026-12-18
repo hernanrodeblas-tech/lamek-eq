@@ -165,6 +165,7 @@ public sealed partial class MainViewModel
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Line("DSP plugin: " + ex.Message); }
         }
+        Line($"HeSuVi switched on in config.txt (stacks on our 3D): {HesuviActive}");
         Line($"Status shown: {ApoStatus}");
         Line();
 
@@ -232,5 +233,35 @@ public sealed partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { sb.AppendLine("(" + ex.Message + ")"); }
         sb.AppendLine();
+    }
+}
+
+public sealed partial class MainViewModel
+{
+    // ───────────── HeSuVi switched on by its own program ─────────────
+
+    /// <summary>
+    /// HeSuVi's own Include is active in config.txt: its virtualisation runs on every output on top of Lamek EQ's 3D
+    /// (Lamek EQ only uses HeSuVi files as head and room profiles). Shown as a banner with a one-click switch-off.
+    /// </summary>
+    [ObservableProperty] private bool _hesuviActive;
+
+    private static bool SafeHesuvi(ApoConfigWriter writer)
+    {
+        try { return writer.HasActiveHesuvi(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    [RelayCommand]
+    private void DisableHesuvi()
+    {
+        if (_writer is null) return;
+        try
+        {
+            _writer.DisableHesuvi();
+            Show(Loc.T("HesuviDisabled"), error: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Show(Loc.F("HesuviDisableFailed", ex.Message), error: true); }
+        RefreshApo();
     }
 }

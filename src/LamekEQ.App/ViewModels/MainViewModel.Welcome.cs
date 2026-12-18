@@ -64,6 +64,9 @@ public sealed partial class MainViewModel
         }
         else list.Add(new SetupCheck(Loc.T("CheckNoOutputTitle"), Loc.T("CheckNoOutput"), false, true, null, null));
 
+        if (HesuviActive)
+            list.Add(new SetupCheck(Loc.T("CheckHesuviTitle"), Loc.T("HesuviActiveBanner"), false, false, Loc.T("HesuviDisable"), DisableHesuviCommand));
+
         bool plugin = File.Exists(PluginSourcePath);
         list.Add(new SetupCheck(Loc.T("CheckPluginTitle"), Loc.T(plugin ? "CheckPluginOk" : "CheckPluginMissing"), plugin, false, null, null));
         return list;

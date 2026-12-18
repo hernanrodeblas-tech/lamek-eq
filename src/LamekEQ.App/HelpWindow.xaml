@@ -15,7 +15,31 @@
             <TextBox x:Name="Search" DockPanel.Dock="Top" Height="30" Margin="0,0,0,10" VerticalContentAlignment="Center"
                      TextChanged="OnSearch" AutomationProperties.Name="{l:T HelpSearch}" ToolTip="{l:T HelpSearch}"/>
             <ListBox x:Name="Topics" SelectionChanged="OnTopicChanged" Background="Transparent" BorderThickness="0"
-                     DisplayMemberPath="Display" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                     DisplayMemberPath="Display" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <!-- Themed rows (Windows' own selection drew a white box) -->
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="8,5" Margin="0,0,0,2">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
         </DockPanel>
         <Border Grid.Column="2" Style="{StaticResource CardBorder}" Margin="0" Padding="22,18">
             <DockPanel>

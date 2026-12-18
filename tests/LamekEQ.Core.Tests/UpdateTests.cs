@@ -63,3 +63,21 @@ public class ReleaseCheckTests
         Assert.Equal(Sha, ReleaseCheck.ParseDigest("SHA256:" + Sha.ToUpperInvariant()));
     }
 }
+
+public class HesuviDetectionTests
+{
+    [Fact]
+    public void Finds_an_active_HeSuVi_and_comments_it_out()
+    {
+        const string config = "Device: all\r\nInclude: HeSuVi\\hesuvi.txt\r\n# Include: other.txt\r\nInclude: C:\\x\\LamekEQ\\lamekeq.txt";
+        Assert.True(LamekEQ.Core.Apo.ApoConfigWriter.IsActiveHesuviText(config));
+        var off = LamekEQ.Core.Apo.ApoConfigWriter.WithoutHesuvi(config);
+        Assert.False(LamekEQ.Core.Apo.ApoConfigWriter.IsActiveHesuviText(off));
+        Assert.Contains("Include: C:\\x\\LamekEQ\\lamekeq.txt", off);
+        Assert.Contains("# Lamek EQ (HeSuVi desactivado): Include: HeSuVi\\hesuvi.txt", off);
+    }
+
+    [Fact]
+    public void A_commented_HeSuVi_is_not_active() =>
+        Assert.False(LamekEQ.Core.Apo.ApoConfigWriter.IsActiveHesuviText("# Include: HeSuVi\\hesuvi.txt\n"));
+}

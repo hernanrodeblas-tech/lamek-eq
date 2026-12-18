@@ -410,7 +410,14 @@
                         </DockPanel>
                     </Border>
 
-                    <!-- A newer version -->
+                    <!-- HeSuVi's own program switched on in Equalizer APO: it would stack on Lamek EQ's 3D -->
+                    <Border Style="{StaticResource Banner}" Visibility="{Binding HesuviActive, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{l:T HesuviDisable}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                    Command="{Binding DisableHesuviCommand}"/>
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Warn}" FontSize="12.5" Text="{l:T HesuviActiveBanner}"/>
+                        </DockPanel>
+                    </Border>                    <!-- A newer version -->
                     <Border Style="{StaticResource Banner}" Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource InfoSoftStroke}"
                             DataContext="{Binding Updates}" Visibility="{Binding ShowBanner, Converter={StaticResource BoolToVis}}">
                         <DockPanel>

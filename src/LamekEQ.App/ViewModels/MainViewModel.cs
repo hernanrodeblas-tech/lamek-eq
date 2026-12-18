@@ -173,6 +173,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         ApoInstalled = _apo.Installed;
         _writer = _apo.ConfigPath is null ? null : new ApoConfigWriter(_apo.ConfigPath) { PluginSource = PluginSourcePath };
         ApoNeedsSetup = _writer is not null && !ApoSetup.IsReady(_writer);
+        HesuviActive = _writer is not null && SafeHesuvi(_writer);
         ApoStatus = Loc.T(!_apo.Installed ? "ApoNotInstalled"
             : ApoNeedsSetup ? "ApoNeedsSetup"
             : _writer!.HasForeignSettings() ? "ApoConnectedForeign"

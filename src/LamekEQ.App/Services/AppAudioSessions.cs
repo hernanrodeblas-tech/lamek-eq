@@ -108,6 +108,34 @@ public static class AppAudioSessions
         }
     }
 
+    /// <summary>
+    /// Names of the programs sounding right now (an active session) on one output: what the Space card shows as "with
+    /// effect". Demo: two made-up ones.
+    /// </summary>
+    public static IReadOnlyList<string> PlayingOn(string deviceId)
+    {
+        if (DeviceService.Demo) return ["Brave", "Spotify"];
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDevice(deviceId);
+            var manager = device.AudioSessionManager;
+            manager.RefreshSessions();
+            var sessions = manager.Sessions;
+            var names = new List<string>();
+            for (int i = 0; i < sessions.Count; i++)
+            {
+                var s = sessions[i];
+                if (s.State != AudioSessionState.AudioSessionStateActive || s.IsSystemSoundsSession) continue;
+                int pid = (int)s.GetProcessID;
+                if (pid == 0) continue;
+                if (Describe(pid, s.DisplayName).Name is { } name && !names.Contains(name)) names.Add(name);
+            }
+            return names;
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException or ArgumentException) { return []; }
+    }
+
     /// <summary>The program's own description ("Google Chrome", "Spotify"…) and icon; its file name when those are not readable.</summary>
     private static (string? Name, ImageSource? Icon) Describe(int pid, string? sessionName)
     {

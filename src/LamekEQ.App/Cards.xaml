@@ -319,6 +319,12 @@
                     <RadioButton Style="{StaticResource Segment}" GroupName="Space" Content="{l:T Space3DLabel}" IsChecked="{Binding Space3D}"/>
                 </StackPanel>
             </Border>
+            <!-- Which programs sound with the effect right now (every app on this output, in shared mode) -->
+            <DockPanel Margin="0,8,0,0" Visibility="{Binding DataContext.SpaceAppsText, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:Converters.NotEmptyToVisible}}">
+                <TextBlock DockPanel.Dock="Left" Text="&#xE767;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" VerticalAlignment="Top" Margin="0,2,8,0"/>
+                <TextBlock Text="{Binding DataContext.SpaceAppsText, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="12.5" TextWrapping="Wrap"
+                           ToolTip="{l:T SpaceAppsTip}"/>
+            </DockPanel>
             <!-- Why it may not be heard on this output (MainViewModel.Diagnostics) -->
             <Border Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource WarnSoftStroke}" BorderThickness="1" CornerRadius="8"
                     Padding="10,8" Margin="0,10,0,0"

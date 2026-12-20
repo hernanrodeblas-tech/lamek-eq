@@ -21,6 +21,7 @@ public static class Converters
 
     /// <summary>Non-null → Visible, null → Collapsed.</summary>
     public static IValueConverter NotNullToVisible { get; } = new Lambda(v => v is not null ? Visibility.Visible : Visibility.Collapsed);
+    public static IValueConverter NotEmptyToVisible { get; } = new Lambda(v => v is string { Length: > 0 } ? Visibility.Visible : Visibility.Collapsed);
 
     /// <summary>[ApoInstalled, ApoAttached?] → Visible only when APO is installed but known to be absent on the device.</summary>
     public static IMultiValueConverter NotAttachedBanner { get; } = new MultiLambda(v =>

@@ -78,6 +78,7 @@ public sealed partial class MainViewModel
         }
         SpaceWarning = text;
         SpaceWarningOpensSound = sound;
+        UpdateSpaceApps();
     }
 
     private static string ChannelsName(int channels) => channels switch
@@ -263,5 +264,37 @@ public sealed partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Show(Loc.F("HesuviDisableFailed", ex.Message), error: true); }
         RefreshApo();
+    }
+}
+
+public sealed partial class MainViewModel
+{
+    // ───────────── Space card: which apps sound with the effect right now ─────────────
+
+    /// <summary>"With effect now: Brave, Spotify" — the programs playing through the output the 3D/crossfeed is on.</summary>
+    [ObservableProperty] private string _spaceAppsText = "";
+    private System.Windows.Threading.DispatcherTimer? _spaceAppsTimer;
+
+    /// <summary>Every 2 s while the window is on screen (the Mixer's on-screen flag): cheap, one session list.</summary>
+    public void UpdateSpaceApps()
+    {
+        _spaceAppsTimer ??= CreateSpaceAppsTimer();
+        if (SelectedDevice?.Device is not { } device || Editor is not { } editor || (editor.SpaceOff && !editor.BridgeActive))
+        {
+            SpaceAppsText = "";
+            return;
+        }
+        // With real 7.1 the apps play into the cable, and the bridge does the 3D from there.
+        var id = editor.BridgeActive && _cableId is { } cable ? cable : device.Id;
+        var apps = AppAudioSessions.PlayingOn(id);
+        SpaceAppsText = apps.Count == 0 ? Loc.T("SpaceAppsNone") : Loc.F("SpaceApps", string.Join(", ", apps));
+    }
+
+    private System.Windows.Threading.DispatcherTimer CreateSpaceAppsTimer()
+    {
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timer.Tick += (_, _) => { if (Mixer.Active) UpdateSpaceApps(); };
+        timer.Start();
+        return timer;
     }
 }

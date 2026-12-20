@@ -262,7 +262,8 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         get => IsPerEar;
         set { if (value != IsPerEar) _ = TogglePerEarAsync(); }
     }
-    public bool CanPerEar => AutoEq is { IsSquig: true, IsAveraged: false };
+    /// <summary>Only while the correction is on: with it switched off, per-ear has nothing to act on and is hidden.</summary>
+    public bool CanPerEar => AutoEqEnabled && AutoEq is { IsSquig: true, IsAveraged: false };
 
     [ObservableProperty] private IReadOnlyList<Point> _totalCurve = [];
     [ObservableProperty] private IReadOnlyList<Point> _autoEqCurve = [];
@@ -420,6 +421,9 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             case nameof(SearchText):
                 _ = SearchAsync(SearchText);
                 return;
+            case nameof(AutoEqEnabled):
+                OnPropertyChanged(nameof(CanPerEar));
+                break;
             case nameof(AutoEq):
                 OnPropertyChanged(nameof(HasAutoEq));
                 OnPropertyChanged(nameof(AutoEqTitle));

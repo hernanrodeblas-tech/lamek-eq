@@ -32,6 +32,9 @@ public sealed class ResponseGraph : FrameworkElement
 
     public double MaxRangeDb { get => (double)GetValue(MaxRangeDbProperty); set => SetValue(MaxRangeDbProperty, value); }
 
+    /// <summary>Colours the area under the main curve.</summary>
+    public bool Filled { get; set; }
+
     private static readonly double[] GridHz = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
     private static readonly Typeface LabelFace = new("Segoe UI");
 
@@ -78,7 +81,7 @@ public sealed class ResponseGraph : FrameworkElement
 
         void Label(string text, double x, double y, TextAlignment align)
         {
-            var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelFace, 10, _labelBrush, dpi)
+            var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelFace, 11, _labelBrush, dpi)
             { TextAlignment = align };
             dc.DrawText(ft, new Point(x, y));
         }
@@ -104,9 +107,24 @@ public sealed class ResponseGraph : FrameworkElement
             pen.Freeze();
             DrawCurve(dc, s.Points, pen, X, Y);
         }
+        if (Filled) FillUnder(dc, Curve, h, X, Y);
         DrawCurve(dc, SecondaryCurve, _secondaryPen, X, Y);
         DrawCurve(dc, Curve, _mainPen, X, Y);
         dc.Pop();
+    }
+
+    private static void FillUnder(DrawingContext dc, IReadOnlyList<Point>? pts, double bottom, Func<double, double> x, Func<double, double> y)
+    {
+        if (pts is not { Count: > 1 }) return;
+        var geo = new StreamGeometry();
+        using (var ctx = geo.Open())
+        {
+            ctx.BeginFigure(new Point(x(pts[0].X), bottom), true, true);
+            foreach (var p in pts) ctx.LineTo(new Point(x(p.X), y(p.Y)), false, false);
+            ctx.LineTo(new Point(x(pts[^1].X), bottom), false, false);
+        }
+        geo.Freeze();
+        dc.DrawGeometry(Freeze(new SolidColorBrush(Services.ThemeManager.WithAlpha(Services.ThemeManager.Current.Accent, 34))), null, geo);
     }
 
     private static void DrawCurve(DrawingContext dc, IReadOnlyList<Point>? pts, Pen pen, Func<double, double> x, Func<double, double> y)

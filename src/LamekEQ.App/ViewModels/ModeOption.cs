@@ -24,6 +24,7 @@ public sealed partial class ModeOption : ObservableObject
         SoundMode.Movie => "",    // film
         SoundMode.Game => "",     // game controller
         SoundMode.Voice => "",    // microphone
+        SoundMode.Taste => "\uEB52",    // heart
         _ => "",                  // equalizer
     };
 

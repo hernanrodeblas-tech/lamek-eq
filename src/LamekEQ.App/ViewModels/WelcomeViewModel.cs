@@ -6,7 +6,7 @@ using LamekEQ.Core.Profiles;
 
 namespace LamekEQ.App.ViewModels;
 
-public enum WelcomePage { Hello, Check, Persona, Setup, Summary, Use, Ready }
+public enum WelcomePage { Hello, Check, Persona, Setup, Use, Views, Summary, Ready }
 
 /// <summary>A choice shown as a tile (what the app is for, what is plugged in).</summary>
 public sealed partial class WelcomeChoice(string key, string icon) : ObservableObject
@@ -21,7 +21,7 @@ public sealed partial class WelcomeChoice(string key, string icon) : ObservableO
 /// <summary>
 /// The first-start assistant: Lamek introduces itself, checks the set-up, then asks one question — "I know what I'm
 /// doing" (pick equipment and interests → which cards show, then a summary of what is where) or "Guide me" (what it is
-/// for and what is plugged in → a mode on the playing output, a reduced panel, then the tour over the real window).
+/// for and what is plugged in → a mode on the playing output, a reduced panel, then the tour over the real window). Both also choose how the panel is seen.
 /// It only sets starting values: every card stays available in Customize, and it can be run again from Settings.
 /// </summary>
 public sealed partial class WelcomeViewModel : ObservableObject
@@ -37,7 +37,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
     [ObservableProperty] private bool _checksOk;
     [ObservableProperty] private bool _checksBlocking;
 
-    // Advanced path: what is plugged in and what interests (several each), and the layout.
+    // Advanced path: what is plugged in and what interests (several each).
     [ObservableProperty] private bool _hasHeadphones = true;
     [ObservableProperty] private bool _hasIems;
     [ObservableProperty] private bool _hasHaptic;
@@ -48,7 +48,8 @@ public sealed partial class WelcomeViewModel : ObservableObject
     [ObservableProperty] private bool _wantMic;
     [ObservableProperty] private bool _wantHearing;
     [ObservableProperty] private bool _wantTools;
-    [ObservableProperty] private bool _listLayout;
+    /// <summary>The views of the panel are chosen here too, straight on it.</summary>
+    public DashboardViewModel Dashboard => _main.Dashboard;
     /// <summary>The summary: the groups and cards that will show.</summary>
     public ObservableCollection<string> SummaryLines { get; } = [];
 
@@ -66,7 +67,6 @@ public sealed partial class WelcomeViewModel : ObservableObject
     public WelcomeViewModel(MainViewModel main)
     {
         _main = main;
-        _listLayout = main.Dashboard.IsGrouped;
         Uses[0].IsSelected = true;
         Gear[0].IsSelected = true;
         Loc.Instance.LanguageChanged += () => { foreach (var c in Uses.Concat(Gear)) { c.OnLanguage(); } };
@@ -76,6 +76,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
     public bool IsCheck => Page == WelcomePage.Check;
     public bool IsPersona => Page == WelcomePage.Persona;
     public bool IsSetup => Page == WelcomePage.Setup;
+    public bool IsViews => Page == WelcomePage.Views;
     public bool IsSummary => Page == WelcomePage.Summary;
     public bool IsUse => Page == WelcomePage.Use;
     public bool IsReady => Page == WelcomePage.Ready;
@@ -84,7 +85,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
 
     partial void OnPageChanged(WelcomePage value)
     {
-        foreach (var name in new[] { nameof(IsHello), nameof(IsCheck), nameof(IsPersona), nameof(IsSetup), nameof(IsSummary), nameof(IsUse), nameof(IsReady), nameof(CanGoBack) })
+        foreach (var name in new[] { nameof(IsHello), nameof(IsCheck), nameof(IsPersona), nameof(IsSetup), nameof(IsViews), nameof(IsSummary), nameof(IsUse), nameof(IsReady), nameof(CanGoBack) })
             OnPropertyChanged(name);
     }
 
@@ -118,8 +119,8 @@ public sealed partial class WelcomeViewModel : ObservableObject
     {
         WelcomePage.Persona => WelcomePage.Check,
         WelcomePage.Setup or WelcomePage.Use => WelcomePage.Persona,
-        WelcomePage.Summary => WelcomePage.Setup,
-        WelcomePage.Ready => _guided ? WelcomePage.Use : WelcomePage.Setup,
+        WelcomePage.Views => _guided ? WelcomePage.Use : WelcomePage.Setup,
+        WelcomePage.Summary or WelcomePage.Ready => WelcomePage.Views,
         _ => Page,
     };
 
@@ -135,8 +136,8 @@ public sealed partial class WelcomeViewModel : ObservableObject
     public ISet<string> AdvancedCards()
     {
         var ids = new HashSet<string> { "Mode", "EqGraph" };
-        if (WantCorrection && (HasHeadphones || HasIems)) ids.UnionWith(["Headphones", "Measurement"]);
-        if (WantTone) ids.UnionWith(["ParametricEq", "Bass", "VirtualBass", "Exciter", "Loudness", "Boost", "Night", "Dialogue", "Balance"]);
+        if (WantCorrection && (HasHeadphones || HasIems)) ids.UnionWith(["Headphones", "Measurement", "Lab"]);
+        if (WantTone) ids.UnionWith(["ParametricEq", "Bass", "Exciter", "Loudness", "Level", "Dialogue", "Balance"]);
         if (WantSpace && (HasHeadphones || HasIems || HasHaptic)) ids.Add("Surround");
         if (HasHaptic) ids.Add("Haptic");
         if (WantMic) ids.Add("Microphone");
@@ -149,14 +150,14 @@ public sealed partial class WelcomeViewModel : ObservableObject
     private void ApplyAdvanced()
     {
         var ids = AdvancedCards();
-        _main.ApplyWelcomeLayout(ids, ListLayout);
+        _main.ApplyWelcomeCards(ids);
         SummaryLines.Clear();
         foreach (var g in _main.Dashboard.Groups)
         {
             var shown = g.Cards.Where(c => ids.Contains(c.Id)).Select(c => c.Title).ToList();
             if (shown.Count > 0) SummaryLines.Add($"{g.Title}: {string.Join(" · ", shown)}");
         }
-        Page = WelcomePage.Summary;
+        Page = WelcomePage.Views;
     }
 
     [RelayCommand]
@@ -174,13 +175,21 @@ public sealed partial class WelcomeViewModel : ObservableObject
         };
         // A short panel to start with: the mode, the headphones' correction, bass, the space and safe listening.
         var ids = new HashSet<string> { "Mode", "Bass", "Loudness", "Hearing" };
-        if (gear != "GearSpeakers") ids.UnionWith(["Headphones", "Surround"]);
+        if (gear != "GearSpeakers") ids.UnionWith(["Headphones", "Surround", "Lab"]);
         if (gear == "GearHaptic") ids.Add("Haptic");
         if (use == "UseVoice") ids.UnionWith(["Dialogue", "Microphone"]);
         if (use == "UseFilms") ids.Add("Dialogue");
-        _main.ApplyWelcomeLayout(ids, list: false);
+        _main.ApplyWelcomeCards(ids);
         _main.ApplyWelcomeGuided(mode, gear == "GearSpeakers" ? null : HeadphonesModel);
-        Page = WelcomePage.Ready;
+        Page = WelcomePage.Views;
+    }
+
+    [RelayCommand]
+    private void ViewsChosen()
+    {
+        // The guided panel is short, but in these views the graph over the music is a strip above it, not two more cards.
+        if (_guided && _main.Dashboard.DefaultLayout is (DashboardLayout.Cockpit or DashboardLayout.Zones)) _main.ShowWelcomeGraph();
+        Page = _guided ? WelcomePage.Ready : WelcomePage.Summary;
     }
 
     [RelayCommand]

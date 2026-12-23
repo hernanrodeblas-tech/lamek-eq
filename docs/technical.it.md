@@ -45,11 +45,14 @@ all'EQ sono immediate.
 
 ### Cosa elabora l'app da sola
 
-Lamek EQ tratta l'audio direttamente solo in tre casi, e nessuno di essi cambia ciò che senti tranne l'ultimo:
+Lamek EQ tratta l'audio direttamente solo in quattro casi, e nessuno di essi elabora ciò che suonano gli altri
+programmi tranne l'ultimo:
 
 - **Analizzatore di spettro e protezione dell'udito**: ascoltano una copia del mix dell'uscita predefinita tramite
   l'acquisizione WASAPI *loopback*. Al suono non viene aggiunto nulla.
 - **Test di vibrazione**: riproduce un tono sinusoidale sulle cuffie scelte.
+- **Laboratorio**: riproduce i toni dell'adattamento alle tue orecchie e il suono della scena 3D. Il confronto alla
+  cieca non riproduce nulla: cambia solo la configurazione.
 - **7.1 reale**: acquisisce ciò che Windows invia a VB-CABLE, lo elabora in 3D e lo riproduce sulle tue cuffie. È
   l'unico caso in cui l'app si trova nel percorso dell'audio.
 
@@ -101,6 +104,11 @@ Il collegamento è considerato pronto quando `config.txt` include il file, non r
 dell'app (OpenAural) e la cartella è scrivibile. Se `config.txt` ha altre righe attive, lo stato avvisa che quelle
 impostazioni si sommano a Lamek EQ su tutti i dispositivi.
 
+**HeSuVi attivo.** Se `config.txt` ha una riga `Include:` attiva che punta a HeSuVi, la sua virtualizzazione si somma
+al 3D di Lamek EQ su tutte le uscite. Un avviso nel pannello (e nell'assistente iniziale) offre **Disattiva HeSuVi**,
+che trasforma quella riga in un commento anteponendo `# Lamek EQ (HeSuVi desactivado):`. Per ripristinarla, cancella
+quel prefisso. I file di HeSuVi restano disponibili come testa nella scheda Spazio.
+
 ### Formato dell'uscita
 
 - **Spazio (crossfeed e 3D) e Chiarezza dei dialoghi** agiscono solo quando l'uscita trasporta **2 canali**: tutte le
@@ -148,7 +156,8 @@ reale di elaborazione:
 | Passo | Cosa | Dove |
 |---|---|---|
 | 1 | `Preamp`: preamplificatore automatico anti-saturazione | Equalizer APO |
-| 2 | Correzione delle cuffie (AutoEQ o squig.link), per orecchio quando è per orecchio, con il guadagno di ciascun canale (bilanciamento) | Equalizer APO |
+| 2 | Correzione delle cuffie (AutoEQ o squig.link), per orecchio quando è per orecchio, con il guadagno di ciascun canale (bilanciamento), e subito dopo l'adattamento alle tue orecchie, proprio di
+ciascuna | Equalizer APO |
 | 3 | Le tue bande parametriche | Equalizer APO |
 | 4 | EQ della modalità audio | Equalizer APO |
 | 5 | Shelf fisso dei bassi (quando i bassi non sono dinamici) | Equalizer APO |
@@ -214,8 +223,8 @@ I commenti che l'app scrive nel file sono in spagnolo. Come leggerlo:
 Lamek EQ calcola `Preamp` in modo che la catena non saturi mai, qualunque cosa aggiungi. Su una griglia di 48 punti per
 ottava da 20 Hz a 20 kHz trova il guadagno massimo di:
 
-- l'EQ completo di ciascun orecchio (correzione, bande, modalità, shelf dei bassi e guadagno del canale), calcolato a
-  48 kHz;
+- l'EQ completo di ciascun orecchio (correzione, adattamento alle tue orecchie, bande, modalità, shelf dei bassi e
+  guadagno del canale), calcolato a 48 kHz;
 - più il guadagno del 3D, preso come 2·max(|Mid|, |Side|) e mediato in potenza su ±1/12 di ottava perché non segua i
   picchi stretti delle riflessioni;
 - più il rinforzo di Chiarezza dei dialoghi nella banda della voce.
@@ -249,18 +258,20 @@ vengono copiati nel profilo quando la scegli e che puoi comunque regolare.
 | Cinema | PK 300 Hz −1 dB Q 0.8; PK 2.5 kHz +2 dB Q 1 | +6 dB, 80 Hz | 7.1, ampiezza 65 %, sala 45 %, centrale 75 %, posteriori 65 % |
 | Gioco | LSC 120 Hz −2.5 dB Q 0.7; PK 3.2 kHz +3 dB Q 0.9; HSC 8 kHz +1.5 dB Q 0.7 | spenti | 7.1, ampiezza 80 %, sala 12 %, centrale 40 %, posteriori 80 % |
 | Voce | LSC 160 Hz −6 dB Q 0.7; PK 3 kHz +3 dB Q 1; PK 6.5 kHz −1.5 dB Q 2 | spenti | spento |
+| A modo tuo | LSC 110 Hz (da −6 a +12 dB) Q 0.7; PK 2.2 kHz (±6 dB) Q 0.7; HSC 7 kHz (±8 dB) Q 0.7: secondo ogni profilo | spenti | invariato |
 | Personalizzata | nessuno | invariati | invariato |
 
 Cambiare modalità mantiene le tue scelte personali: bassi fissi o dinamici, la testa (HRTF), il tipo di sala e il 7.1
 se l'avevi scelto. Una modalità con 3D, e anche Fedeltà, disattiva il crossfeed. La timbrica della modalità non è
-modificabile; la vedi sommata nel grafico.
+modificabile (tranne in A modo tuo); la vedi sommata nel grafico.
 
 ### Risposta dell'equalizzatore
 
-Disegna la somma in dB della correzione, delle tue bande, dell'EQ della modalità e dello shelf dei bassi (curva
+Disegna la somma in dB della correzione, dell'adattamento alle tue orecchie, delle tue bande, dell'EQ della modalità e
+dello shelf dei bassi (curva
 **Totale**), e la sola correzione (**Solo correzione cuffie**). Si calcola dai coefficienti dei biquad a 48 kHz, 12
-punti per ottava. Non include 3D, crossfeed, dialoghi, loudness né gli effetti del plugin. Con una correzione per
-orecchio mostra l'orecchio sinistro.
+punti per ottava. Non include 3D, crossfeed, dialoghi, loudness né gli effetti del plugin. Se le orecchie hanno filtri
+diversi, **Totale** è la media delle due in dB; la curva della sola correzione è quella dell'orecchio sinistro.
 
 ### Equalizzatore parametrico
 
@@ -363,7 +374,8 @@ l'altro lato a circa −12 dB al 50 %. Il rinforzo del centro è incluso nel cal
 ### Bilanciamento
 
 Da −6 a +6 dB. Un valore positivo abbassa il canale sinistro e uno negativo il destro; nessun canale viene mai alzato.
-Con il bilanciamento o una correzione per orecchio, la sezione del dispositivo usa `Channel: L` e `Channel: R` con un
+Con il bilanciamento, una correzione per orecchio o un adattamento alle tue orecchie diverso tra i due lati, la
+sezione del dispositivo usa `Channel: L` e `Channel: R` con un
 proprio `Preamp` (in Equalizer APO i preamplificatori di un canale si sommano a quello globale) e poi `Channel: all` per
 i filtri comuni.
 
@@ -381,8 +393,13 @@ Due fonti, scelte con il selettore **AutoEQ | squig.link**:
   per database), esclude i recensori che hanno rinunciato alla ricerca tra siti e conserva l'indice per 7 giorni.
   Scegliere una misura la scarica insieme alla **Curva target** e calcola una correzione propria.
 
-Curve target disponibili per squig.link: Harman IE 2019 e Super 22 (IEM e auricolari), Diffuse Field (B&K 5128) e
-Harman 2015 (circumaurali).
+Per squig.link ci sono 15 curve target, sempre tutte nell'elenco. Se quella scelta non è adatta al tipo di misura, si
+usa la prima di quel tipo.
+
+- **IEM e auricolari**: Harman IE 2019, Super 22, Super 21, Crinacle Neutral 2023, Precogvision, RikudouGoku e
+  Banbeucmas.
+- **B&K 5128**: Diffuse Field, Diffuse Field −10 dB tilt, Harman MoA 2025 e JM-1 −10 dB tilt.
+- **Circumaurali**: Harman 2015, KEMAR DF 10 dB tilt, Super OE e Sennheiser HD 600.
 
 L'adattamento di squig.link (`EqOptimizer`):
 
@@ -399,11 +416,17 @@ Altre opzioni con squig.link:
 - **Fai la media con altre N misura/e**: usa la media normalizzata delle misure dello stesso modello fatte da altri
   recensori.
 - **Correggi ogni orecchio separatamente** (solo con una misura singola): adatta separatamente i canali sinistro e
-  destro e pareggia la loro differenza di livello nei medi abbassando il lato più forte.
+  destro e pareggia la loro differenza di livello nei medi abbassando il lato più forte. L'interruttore è nascosto
+  finché la correzione è disattivata.
 - **Vedi misura** apre il grafico del recensore.
 
 L'interruttore della scheda disattiva la correzione senza eliminarla; **Rimuovi** la elimina. Se il profilo ha ancora un
 nome automatico («Profilo 1»), prende il nome delle cuffie.
+
+**Un altro modello come target.** Con squig.link, la correzione può puntare alla misura di altre cuffie invece che a una curva target;
+il calcolo è lo stesso. I risultati sono ordinati per quanto sono confrontabili: lo stesso database della tua misura, un altro dello
+stesso tipo e uno di un altro tipo (il banco di misura cambia la curva quanto una cuffia). Il profilo salva solo il riferimento del
+modello imitato.
 
 ### Misura e curva target
 
@@ -411,6 +434,131 @@ Compare solo quando la correzione ha una misura disponibile. Disegna la misura (
 più l'intero EQ del profilo (**Con il tuo EQ**), allineati tra 300 Hz e 3 kHz. Sotto, indica lo scarto RMS pesato dal
 target senza EQ e con il tuo EQ, con la stessa pesatura dell'adattamento. Con una correzione per orecchio disegna ogni
 orecchio; il destro in un colore più chiaro.
+
+L'adattamento alle tue orecchie resta fuori da questo grafico: compensa le tue orecchie, non le cuffie.
+
+### Laboratorio
+
+Quattro strumenti, ognuno nella sua finestra, per l'uscita in modifica quando si aprono. Se ne tiene aperto uno solo alla
+volta, contando il test di vibrazione. Non si aprono mentre il 7.1 reale suona su quelle cuffie, e quelli che
+riproducono suono (adattamento e scena) richiedono un'uscita con 2 canali o più.
+
+**Che cosa riceve Equalizer APO nel frattempo.** La sezione di quell'uscita in `lamekeq.txt` viene scritta con una
+versione temporanea del profilo:
+
+| Strumento | Che cosa si scrive | Quando |
+|---|---|---|
+| Adatta alle tue orecchie | Solo la correzione delle cuffie del profilo. | Durante il test |
+| Accordatore a modo tuo | La versione che suona, con il volume pareggiato. Alla fine, il tuo tono o il profilo com'era. | Da **Inizia** alla chiusura della finestra |
+| Confronto alla cieca | L'opzione che suona («1» o «2»), con il volume pareggiato. | Da **Inizia** all'ultimo turno |
+| Scena 3D | Il profilo senza 3D né crossfeed (si applicherebbero due volte). | Mentre suona |
+
+Che cosa non cambia mai: le impostazioni salvate, le altre uscite e il microfono. Cambiare profilo a mano o con una
+regola non mette fine alla versione temporanea. Quando lo strumento finisce, la sua finestra si chiude o l'app esce,
+viene riscritto il profilo salvato; se l'app è stata chiusa bruscamente, ci pensa l'avvio successivo (vedi
+`test-running` nella sezione 6).
+
+#### Adatta alle tue orecchie
+
+**Il test** (`HearingTest`) segue la procedura Hughson–Westlake modificata, prima con l'orecchio sinistro e poi con il
+destro, a 1, 2, 3, 4, 6 e 8 kHz e infine a 500 Hz. Ogni presentazione è fatta di tre impulsi delicati (0.94 s in
+tutto).
+
+- **Passi**: 10 dB in meno dopo ogni tono sentito e 5 dB in più dopo ogni tono mancato (10 dB finché non se ne è
+  sentito nessuno a quella frequenza). La soglia è il primo livello sentito due volte in salita.
+- **Livello iniziale**: −50 dBFS per il primo tono; per gli altri, 20 dB sopra la soglia precedente, al massimo −30
+  dBFS.
+- **Limiti**: da −110 a −20 dBFS. Due toni sentiti al livello minimo o due mancati al massimo chiudono quella
+  frequenza a quel livello, con un avviso per ripetere il test a un altro volume. Dopo 24 presentazioni si prende il
+  livello più basso sentito in salita.
+- **Finestra di risposta**: una pressione vale fino a 1.9 s dopo l'inizio del tono. Prima di 0.13 s non può essere una
+  risposta e la presentazione si ripete. Tra i toni c'è una pausa casuale da 0.55 a 1.5 s, che ricomincia se si preme
+  durante l'attesa.
+- **Controlli silenziosi**: passati almeno tre toni dal precedente, ogni presentazione ha il 22 % di probabilità di
+  essere silenziosa. Con quattro o più controlli e oltre il 34 % con risposta, il risultato è segnalato come non
+  affidabile.
+- **Volume**: se il volume di Windows si allontana di oltre 1 dB da quello iniziale, il test aspetta che torni.
+
+**Dalle soglie all'EQ** (`HearingFit`):
+
+1. A ogni soglia si sottrae la curva di riferimento ISO 389-7 (ascoltatori giovani, campo libero): 4.4 dB a 500 Hz;
+   2.4 a 1 kHz; −1.3 a 2 kHz; −5.8 a 3 kHz; −5.4 a 4 kHz; 4.3 a 6 kHz e 12.6 a 8 kHz. È quella giusta per cuffie
+   corrette verso un target che include il guadagno proprio dell'orecchio.
+2. Lo zero, comune alle due orecchie, è la mediana di 500 Hz, 1 kHz e 2 kHz dell'orecchio che sente meglio quella
+   zona. Così spariscono il volume e la sensibilità delle cuffie, che non si conoscono, e resta la differenza tra le
+   orecchie. Ciò che rimane è l'eccesso di ogni tono.
+3. Guadagno = min(9 dB, ½ × (eccesso − 5 dB)) × intensità, mai sotto 0. I 5 dB di margine coprono l'incertezza del
+   test. Si restituisce solo la metà perché i suoni forti si sentono quasi normalmente anche dove la soglia è salita.
+   **Intensità** va da 0 a 100 % (70 % predefinito, cioè al massimo 6.3 dB).
+4. Una campana (`PK`) per frequenza, con Q 1.4 sotto 2.5 kHz e 2.4 sopra. I guadagni si aggiustano in modo iterativo
+   perché la curva complessiva passi per i valori voluti, e quelli sotto 0.2 dB si scartano.
+
+**Il risultato** nomina la frequenza in cui le orecchie differiscono di più se lo scarto arriva a 10 dB, e gli acuti
+se l'eccesso medio a 6 e 8 kHz arriva a 12 dB. Se un eccesso arriva a 35 dB, consiglia un controllo dell'udito. Non è
+un test medico e non dà livelli assoluti.
+
+**Nel profilo** si salvano le soglie, la data, l'intensità, i filtri e la correzione che era attiva. Se in seguito
+cambiano il modello, la fonte o la curva target, o se la correzione viene disattivata, la scheda avvisa che il test va
+ripetuto.
+
+#### Accordatore a modo tuo
+
+Dodici turni, quattro per controllo (bassi, acuti e voci a rotazione). In ognuno suonano due versioni che differiscono in un solo
+controllo, con gli altri due alla loro migliore stima e il volume pareggiato come nel confronto alla cieca. Nel frattempo la
+modalità è A modo tuo e gli effetti dei bassi sono spenti.
+
+Ogni controllo tiene una distribuzione di probabilità sul suo intervallo, a passi di 0.5 dB. Ogni risposta la aggiorna con un
+modello semplice: si preferisce la versione più vicina al proprio gusto, con più sicurezza quanto maggiore è la differenza, e il 5 %
+delle risposte sono sviste. I due valori di un turno distano dalla stima da 2 a 5 dB, secondo quanto è certa. Il risultato è la
+media, arrotondata a 0.5 dB; sotto 1 dB conta come «uguale». Chi non sente differenze finisce vicino a zero.
+
+#### Confronto alla cieca
+
+Confronta due opzioni in 10 turni, con la musica che sta già suonando: i profili dell'uscita, **Senza effetti** (un
+profilo vuoto) e, se c'è una correzione, **Solo correzione delle cuffie** (adattamento alle tue orecchie compreso).
+
+**Volume pareggiato** (`LoudnessMatch`). La sonorità di ogni opzione è stimata come media in potenza dell'EQ delle due
+orecchie su uno spettro musicale tipico (piatto fino a 500 Hz e −4 dB per ottava sopra, da 31.5 Hz a 16 kHz), con la
+ponderazione K di ITU-R BS.1770, più il preamplificatore automatico e il guadagno di Volume+. La più forte viene
+abbassata al livello dell'altra; non si alza mai nulla, quindi non può saturare.
+
+È una stima, non una misura della tua musica. Presuppone che 3D e crossfeed non cambino il livello e conta i bassi
+dinamici come lo shelf fisso. Non calcola il contributo di modalità notte (la finestra lo segnala), compensazione
+loudness, chiarezza dei dialoghi, bassi psicoacustici, brillantezza degli acuti, vibrazione e limitatore.
+
+**Ordine.** A ogni turno si sorteggia di nuovo quale opzione è «1». Si passa dall'una all'altra con i pulsanti, i
+tasti 1 e 2 o le frecce, e si può scegliere solo dopo averle sentite entrambe. Prima di iniziare si scrivono entrambe
+una volta: le risposte all'impulso delle ultime tre impostazioni 3D restano in memoria, quindi il passaggio richiede
+lo stesso tempo nei due sensi.
+
+**Risultato.** Un test binomiale a due code sui turni con una preferenza (**Nessuna differenza** non conta): p = 2 ×
+P(X ≥ k), con X ~ B(n, ½). C'è un vincitore chiaro se p < 0.05, cioè se il puro caso lo darebbe meno di una volta su
+venti: 9 su 10, 8 su 9 o, senza voti contrari, da 6 su 6 in su. Se il vincitore è un profilo, un pulsante lo attiva.
+
+#### Scena 3D
+
+**Calcolo** (`OrbitScene`). L'app sintetizza un loop di circa 3 s (**Ritmo**, **Melodia** o **Passi**; nessuna
+registrazione) e lo calcola in anticipo ogni 5°, da 0 a 180°, per convoluzione circolare; il lato sinistro è lo
+specchio del destro. Durante la riproduzione mescola soltanto i due angoli vicini. Lo riproduce l'app stessa tramite
+WASAPI condiviso, con il fronte al massimo a −20 dBFS RMS e i picchi sotto −3 dBFS.
+
+**Testa e sala.** Si possono scegliere **Modello**, **KU 100** e il file SOFA o HeSuVi del profilo. **Con sala** usa
+il tipo di sala del profilo e la sua quantità, almeno il 25 %; senza, resta solo il suono diretto. Un file HeSuVi
+porta la propria sala, e la sorgente viene ripartita tra i suoi due altoparlanti più vicini. A differenza del 3D della
+scheda Spazio, qui non si applica la compensazione del timbro.
+
+**Gira attorno a me** ruota a 40° al secondo. **Senza 3D (confronta)** passa a un semplice panorama sinistra/destra.
+
+**Sfida.** Otto turni, uno per ogni settore di 45°, in ordine casuale e fino a circa 16° dal centro del settore.
+
+- L'errore è l'angolo tra la risposta e la direzione vera, da 0 a 180°.
+- C'è uno scambio davanti/dietro se la risposta cade nella metà sbagliata e la sua immagine speculare è più vicina di
+  oltre 20° ed entro 60° dalla direzione vera. Gli scambi si contano a parte, e nella media entra l'errore
+  dell'immagine speculare.
+- **Ideale per te** segna la testa con il minor errore medio + 60° × quota di scambi, quando si è giocato con due o
+  più. I punteggi si perdono alla chiusura della finestra.
+
+**Usa «…» nel mio profilo** mette quella testa nel profilo, attiva il 3D e disattiva il crossfeed.
 
 **Gruppo Effetti**
 
@@ -438,7 +586,7 @@ Elaborazione nel plugin, sul segnale centrale (L+R)/2:
   sugli attacchi; una nota bassa tenuta smette di vibrare.
 - **Limitatore proprio**: il segnale di vibrazione aggiunto non supera mai 0.35 del fondo scala (circa −9 dBFS), con
   attacco di 1 ms e rilascio di 150 ms. Poi passa per il limitatore principale.
-- **Segui la modalità audio**: moltiplica la forza per 1 in Cinema, Gioco e Personalizzata, per 0.7 in Musica e per 0 in
+- **Segui la modalità audio**: moltiplica la forza per 1 in Cinema, Gioco e Personalizzata, per 0.7 in Musica e A modo tuo e per 0 in
   Voce e Fedeltà.
 
 Il **Test di vibrazione…** riproduce un tono sinusoidale da 15 a 150 Hz su quelle cuffie, a mano o come sweep di 30 s,
@@ -452,6 +600,11 @@ Una sola scelta: **Spento**, **Crossfeed** o **3D**. Entrambi modellano l'immagi
 attivarne uno disattiva l'altro, e se un profilo li aveva entrambi viene scritto solo il 3D. Entrambi richiedono
 un'uscita a 2 canali. Mentre il 7.1 reale suona sulle cuffie in modifica, questa scelta è nascosta (vedi «7.1 reale»
 più sotto). La guida ne parla in [Spazio: 3D e crossfeed](guide.it.md#8-spazio-3d-e-crossfeed).
+
+La riga **Con l'effetto ora: …** elenca i programmi con una sessione audio attiva su quell'uscita, senza i suoni di
+sistema; con il 7.1 reale, quelli che suonano nel cavo. Si aggiorna ogni 2 s finché la finestra è sullo schermo e non
+compare con Spazio spento. Un programma in modalità esclusiva o ASIO salta Equalizer APO. Sotto **Testa**, un link
+apre la [Scena 3D](#scena-3d).
 
 #### Crossfeed
 
@@ -639,8 +792,27 @@ segnata come non valida.
 | Profilo successivo | Ctrl+Alt+P |
 | Uscita audio successiva | Ctrl+Alt+O |
 
-Agiscono sull'uscita predefinita. Il ciclo delle modalità segue l'ordine Fedeltà, Musica, Cinema, Gioco, Voce,
-Personalizzata. «Uscita audio successiva» salta le uscite nascoste.
+Agiscono sull'uscita predefinita. Il ciclo delle modalità segue l'ordine Fedeltà, Musica, Cinema, Gioco, Voce, A modo tuo (solo se ha qualche regolazione), Personalizzata. «Uscita audio successiva» salta le uscite nascoste.
+
+### Regole tra le funzioni
+
+Le funzioni che fanno lo stesso lavoro sono una scelta sola:
+
+| Scelta | Opzioni |
+|---|---|
+| Modalità audio | Fedeltà, Musica, Cinema, Gioco, Voce, A modo tuo o Personalizzata |
+| Scheda Bassi | Spento, Rinforzo (fisso o dinamico) o Psicoacustici |
+| Scheda Livello | Normale, Volume+ o Modalità notte |
+| Scheda Spazio | Spento, Crossfeed o 3D |
+| Meta della correzione | Una curva target o un altro modello |
+
+- Una modalità non accende il suo rinforzo dei bassi se il profilo usa quelli psicoacustici.
+- Nella modalità Voce, la chiarezza dei dialoghi non si applica (la sua regolazione resta per le altre modalità).
+- Ciò che può sommarsi è segnalato sulla scheda: rinforzo dei bassi con vibrazione, rinforzo sopra i bassi di A modo tuo, colore sopra
+  un'imitazione ed effetti rimasti accesi in Fedeltà. **Lascia solo la correzione** imposta Fedeltà e spegne bassi, brillantezza degli
+  acuti, chiarezza dei dialoghi, crossfeed e 3D; non tocca le tue bande, il bilanciamento né il livello.
+- Un profilo salvato da una versione precedente con entrambi gli effetti dei bassi, o con Volume+ e modalità notte, si applica così
+  com'è finché non ne scegli uno.
 
 ---
 
@@ -671,12 +843,25 @@ come testo, dentro un involucro:
 aggiunge all'uscita selezionata con un nuovo id e rende attivo l'ultimo. Se il profilo punta a una testa SOFA o HeSuVi
 che non esiste su questo PC, quel riferimento viene scartato e il 3D usa il modello sferico.
 
+L'adattamento alle tue orecchie è personale: non viene scritto quando esporti e, se un file ne contenesse uno, viene
+scartato quando importi.
+
 ### Ordine e visibilità delle uscite
 
 L'ordine dell'elenco laterale si cambia trascinando o in modalità **Ordina**; le uscite mai posizionate vanno dopo, per
 nome. **Nascondi dall'elenco** toglie un'uscita dall'elenco, dal menu dell'area di notifica e dalla scorciatoia per
 l'uscita successiva; i suoi profili continuano ad applicarsi. Il doppio clic o **Usa come uscita di Windows** la rende
 predefinita (ruoli console e multimedia, come «Imposta come dispositivo predefinito» nel pannello di controllo Audio).
+
+### Annulla e versioni precedenti
+
+- **Annulla e ripeti**: fino a 100 passi per uscita, in memoria, fino alla chiusura dell'app. Le modifiche alla stessa parte del profilo
+  a meno di 1.2 s l'una dall'altra sono un solo passo. Un passo tocca solo i profili che ha cambiato.
+- **Versioni precedenti**: conservate in `history.json`. Se ne prende una prima della prima modifica di ogni serie (una serie finisce
+  dopo 10 minuti senza modifiche) e una di ogni profilo eliminato. Si tengono tutte quelle delle ultime 24 ore e l'ultima di ogni
+  giorno precedente, fino a 30 per profilo e 200 in totale. Non contengono l'adattamento alle tue orecchie: recuperandone una resta
+  quello attuale. Non sono nel rapporto di diagnostica.
+- **Modalità automatica per app**: non conta come passo. Alla fine della regola tornano la modalità, i bassi e lo spazio di prima.
 
 ---
 
@@ -686,8 +871,10 @@ predefinita (ruoli console e multimedia, come «Imposta come dispositivo predefi
 
 | File o cartella | Contenuto |
 |---|---|
-| `settings.json` | Tutte le impostazioni e i profili. Se è danneggiato, viene copiato in `settings.json.broken` e l'app parte con i valori predefiniti. |
+| `settings.json` | Tutte le impostazioni e i profili, compreso l'adattamento alle tue orecchie (soglie e filtri). Se è danneggiato, viene copiato in `settings.json.broken` e l'app parte con i valori predefiniti. |
+| `test-running` | Esiste solo mentre `lamekeq.txt` contiene il suono di un test (laboratorio o test di vibrazione). Se l'app è stata chiusa bruscamente, l'avvio successivo lo vede, riscrive il tuo profilo e lo elimina. |
 | `hearing.json` | Cronologia della protezione dell'udito: dose e secondi al giorno, cinque settimane. |
+| `history.json` | Versioni precedenti dei profili e profili eliminati, senza l'adattamento alle tue orecchie. |
 | `autoeq-index.md`, `eq\` | Indice di AutoEQ (valido 7 giorni) e file `ParametricEQ.txt` scaricati. |
 | `squig-index.json` | Indice di squig.link (valido 7 giorni). |
 | `downloads\` | Misure e curve target scaricate; riutilizzate e disponibili offline. |
@@ -698,7 +885,7 @@ predefinita (ruoli console e multimedia, come «Imposta come dispositivo predefi
 
 | Percorso | Contenuto |
 |---|---|
-| `config.txt` | Il file principale di Equalizer APO. Lamek EQ aggiunge solo il suo commento e la sua riga `Include:`. |
+| `config.txt` | Il file principale di Equalizer APO. Lamek EQ aggiunge solo il suo commento e la sua riga `Include:` e, se lo chiedi, trasforma in commento quella di HeSuVi. |
 | `config.txt.antes-de-lamekeq` | Copia della configurazione dimostrativa, solo se era quello il contenuto al momento del collegamento. |
 | `LamekEQ\lamekeq.txt` | Ciò che genera Lamek EQ. Non modificarlo: viene sovrascritto a ogni salvataggio. |
 | `LamekEQ\dev-xxxxxxxxxxxx\` | I file `mid_<fs>.wav` e `side_<fs>.wav` del 3D di ogni uscita. Vengono eliminati quando quell'uscita smette di usare il 3D. |
@@ -726,6 +913,10 @@ Cosa va online:
 Cosa non lascia mai il tuo PC: l'audio, i livelli della protezione dell'udito, le tue impostazioni e i tuoi profili, e
 il rapporto di diagnostica, che viene solo salvato sul tuo desktop. I pulsanti che aprono pagine web (Equalizer APO,
 VB-CABLE, il sito di Lamek EQ, le note di rilascio) usano il tuo browser.
+
+L'adattamento alle tue orecchie si salva solo in `settings.json`. Non fa parte dei profili esportati né del rapporto
+di diagnostica. Finché è attivo, i suoi filtri sono anche in `lamekeq.txt`, come il resto dell'EQ, perché è ciò che
+Equalizer APO applica.
 
 ---
 
@@ -758,9 +949,25 @@ scrive lo stesso valore se spunti quell'opzione, quindi l'uno o l'altro possono 
   visibili non compare. Un clic su un gruppo lo apre e mostra solo le sue schede, a larghezza piena e nell'ordine
   dell'utente; **← Gruppi** torna all'elenco. I gruppi non si aprono e chiudono uno per uno: passando all'elenco e
   all'avvio dell'app si parte sempre dall'elenco dei gruppi, e aprire un gruppo o tornare indietro riporta il pannello
-  in cima. Si salva solo il layout (`ui.layout` in `settings.json`); il gruppo aperto non viene ricordato e
-  `collapsedGroups` viene sempre scritto vuoto. Con **Personalizza pannello** sposti, allarghi o nascondi le schede;
-  **Ripristina layout** torna all'ordine predefinito.
+  in cima. Il gruppo aperto non viene ricordato e `collapsedGroups` viene sempre scritto vuoto. Con
+  **Personalizza pannello** sposti, allarghi o nascondi le schede; **Ripristina layout** torna all'ordine predefinito.
+- **Catena** (`view` = `Chain`): i passi sono Cuffie (le tue cuffie, misura), Tono (modalità, risposta, bassi e, chiusi,
+  equalizzatore, acuti, dialoghi e vibrazione), Spazio, e Livello (livello, loudness, bilanciamento). Lo stato di ogni passo
+  viene dal profilo in modifica, e il triangolo appare con gli stessi avvisi delle sue schede. Il passo aperto non si ricorda.
+- **Indice** (`view` = `Index`): gli stessi passi e gli strumenti, in una colonna. Con Modalità, Bassi, Equalizzatore e Dialoghi si
+  apre la risposta; con le cuffie, la loro misura. La ricerca ignora maiuscole e accenti e guarda anche i nomi di ciò che c'è dentro
+  ogni scheda. La funzione aperta non si ricorda.
+- **Cockpit** (`view` = `Cockpit`) e **Per zone** (`view` = `Zones`): le schede dei passi da 1 a 4 della catena, e gli
+  strumenti. Modalità, Risposta, Analizzatore e Misura non hanno un riquadro: stanno in alto o con le cuffie. I disegni di
+  cuffie, bassi ed equalizzatore vengono dalla risposta reale dei loro filtri con i valori del profilo; gli altri
+  rappresentano l'effetto. L'interruttore riattiva l'ultimo tipo usato (rinforzo o psicoacustici, Volume+ o notte, 3D o
+  crossfeed); muovere il cursore principale di qualcosa di spento lo accende come un solo passo di annullamento. Con il 7.1
+  reale, Spazio non ha interruttore. Per zone, l'equalizzatore e il bilanciamento, che non ce l'hanno nemmeno loro, restano
+  aperti anche se tornano a zero. Ciò che è aperto o scelto non si ricorda.
+- **Vista predefinita e selettore**: `ui.layout` e `view` contengono la vista con cui si apre l'app, e `hiddenViews` i nomi di
+  quelle che il selettore non offre. La predefinita viene sempre offerta. Una nuova installazione parte con `Cockpit`; le impostazioni già esistenti mantengono la propria e, se non ne hanno una salvata, `Cards`. Cambiare vista nel selettore non si salva.
+- **Compatibilità all'indietro**: la modalità A modo tuo e le viste successive a Schede ed Elenco si salvano in campi a parte (`tasteMode`,
+  `view`), con «Custom» e «Cards» in quelli soliti, così una versione precedente alla 1.1.0 può leggere il file.
 - **Lingua**: inglese, spagnolo, francese, tedesco, italiano e portoghese (Brasile).
 - La finestra viene disegnata via software per evitare finestre bianche vuote con alcuni driver grafici. La variabile
   d'ambiente `LAMEKEQ_GPU_RENDER=1` riattiva la GPU.
@@ -816,18 +1023,18 @@ suo pulsante di correzione. I controlli bloccanti cambiano solo il messaggio («
 | Uscita in riproduzione: *nome* (se Equalizer APO è installato) | Equalizer APO è attivato sull'uscita predefinita. | Apri selettore | sì |
 | Formato stereo | L'uscita predefinita ha 2 canali (o il suo formato non è noto). | Apri le impostazioni audio | no |
 | Nessuna uscita audio (al posto delle due precedenti) | Windows non ha uscite attive. | — | sì |
+| HeSuVi attivo (compare solo se lo è) | HeSuVi non è attivo in `config.txt`. | Disattiva HeSuVi | no |
 | Plugin Lamek EQ DSP | `LamekEQDsp.dll` è accanto all'app. | — | no |
 
 **Ramo «So quello che faccio».** Interruttori per **Cosa usi** (Cuffie, IEM, Cuffie con vibrazione, Altoparlanti; di
-default solo Cuffie), **Cosa ti interessa** (di default i primi tre) e la **Vista** (quella attuale). **Applica**
-lascia visibili esattamente queste schede, nasconde le altre, imposta la vista e salva; non cambia nessuna impostazione
-audio.
+default solo Cuffie) e **Cosa ti interessa** (di default i primi tre). **Applica** lascia visibili esattamente queste
+schede, nasconde le altre e salva; non cambia nessuna impostazione audio. Segue la pagina delle viste e poi il riepilogo.
 
 | Risposta | Schede visibili |
 |---|---|
 | Sempre | Modalità audio, Risposta dell'equalizzatore |
-| Correzione delle cuffie, con Cuffie o IEM | Le tue cuffie, Misura e curva target |
-| Equalizzatore, bassi, acuti e volume | Equalizzatore parametrico, Rinforzo bassi, Bassi psicoacustici, Brillantezza degli acuti, Compensazione loudness, Volume+, Modalità notte, Chiarezza dei dialoghi, Bilanciamento |
+| Correzione delle cuffie, con Cuffie o IEM | Le tue cuffie, Misura e curva target, Laboratorio |
+| Equalizzatore, bassi, acuti e volume | Equalizzatore parametrico, Bassi, Brillantezza degli acuti, Compensazione loudness, Livello, Chiarezza dei dialoghi, Bilanciamento |
 | Spazio, con Cuffie, IEM o Cuffie con vibrazione | Spazio |
 | Cuffie con vibrazione | Vibrazione |
 | Elaborazione del microfono | Microfono |
@@ -852,13 +1059,18 @@ modello delle cuffie. Ogni uso corrisponde a una modalità audio:
 
 1. Seleziona nell'elenco laterale l'uscita predefinita di Windows e le imposta quella modalità come se fosse scelta
    nella sua scheda (con i valori di bassi e 3D che la modalità copia).
-2. Lascia visibili solo Modalità audio, Rinforzo bassi, Compensazione loudness e Protezione dell'udito; in più Le tue
-   cuffie e Spazio tranne con Altoparlanti, Vibrazione con Cuffie con vibrazione, Chiarezza dei dialoghi e Microfono con
-   Voce e chiamate, e Chiarezza dei dialoghi con Film e serie. La vista passa a Schede.
+2. Lascia visibili solo Modalità audio, Bassi, Compensazione loudness e Protezione dell'udito; in più Le tue
+   cuffie, Spazio e Laboratorio tranne con Altoparlanti, Vibrazione con Cuffie con vibrazione, Chiarezza dei dialoghi
+   e Microfono con
+   Voce e chiamate, e Chiarezza dei dialoghi con Film e serie.
 3. Se è stato scritto un modello (e il dispositivo non è Altoparlanti), lo mette nella ricerca AutoEQ della scheda Le
    tue cuffie. Non applica nessuna correzione: il risultato si sceglie nella scheda.
 
-L'ultima pagina propone **Fai il tour** o **Non ora**.
+Segue la pagina delle viste, e l'ultima propone **Fai il tour** o **Non ora**.
+
+**Viste.** In entrambi i rami, le sei viste con il loro schizzo: un clic sceglie la predefinita e l'interruttore decide se
+compare nel selettore. Sono gli stessi controlli di **Impostazioni → Viste del pannello**: si applicano e si salvano subito, quindi
+**Salta l'assistente** non li annulla.
 
 **Tour.** Un livello sopra la finestra principale la oscura tranne un ritaglio con un anello attorno alla parte
 spiegata, e un fumetto accanto (a destra o a sinistra se c'è spazio, altrimenti sotto o sopra, sempre dentro la
@@ -897,16 +1109,17 @@ per ogni cambio di dispositivo.
 **Impostazioni → Rapporto di diagnostica → Crea rapporto** compone un testo con:
 
 - la versione di Lamek EQ, se è la copia installata o una portatile, l'architettura, la versione di Windows, la lingua,
-  il tema e il layout;
+  il tema, la vista attuale e quella con cui si apre;
 - Equalizer APO: se è installato, i suoi percorsi, se `config.txt` include Lamek EQ, se resta la vecchia riga di
   OpenAural, se `config.txt` ha altre impostazioni, se manca il collegamento, dimensione e data di `lamekeq.txt`, quali
-  copie del plugin sono distribuite e se il plugin è accanto all'app;
+  copie del plugin sono distribuite, se il plugin è accanto all'app e se HeSuVi è attivo;
 - l'uscita predefinita, lo stato del 7.1 reale (cavo trovato e i suoi canali) e l'avviso attuale di Spazio;
 - ogni uscita (anche le nascoste): i segni `[PLAYING]`, `[EDITING]` e `[hidden]`, gli ultimi caratteri del suo GUID, il
   formato (canali e Hz), se ha Equalizer APO e, per il profilo attivo: effetti, modalità, bassi, bande, AutoEQ, Spazio
   con i suoi valori, vibrazione, dialoghi, loudness e se richiede il plugin;
 - lo stato del microfono;
-- il contenuto di `lamekeq.txt` e `config.txt` (fino a 400 righe ciascuno, righe oltre 300 caratteri tagliate).
+- il contenuto di `lamekeq.txt` e `config.txt` (fino a 400 righe ciascuno, righe oltre 300 caratteri tagliate). Ogni
+  filtro dell'adattamento alle tue orecchie è sostituito da `(hearing fit: left out)`.
 
 Prima di salvare, il percorso della tua cartella utente viene sostituito con `%USERPROFILE%` e il tuo nome utente con
 `<user>`. Viene salvato sul desktop come `LamekEQ-diagnostico-YYYYMMDD-HHMM.txt` (o nella cartella dei dati se non c'è
@@ -934,7 +1147,8 @@ tu se inviarlo.
 10. **Niente scavalca Equalizer APO.** Un programma in modalità esclusiva o che usa ASIO non passa per il motore
     condiviso di Windows.
 11. **Altre impostazioni in `config.txt`.** Se lo stato dice che `config.txt` ha altre impostazioni, queste si sommano
-    a Lamek EQ su ogni uscita e possono mascherare o raddoppiare l'effetto.
+    a Lamek EQ su ogni uscita e possono mascherare o raddoppiare l'effetto. HeSuVi attivo ha un avviso proprio, con
+    **Disattiva HeSuVi**.
 12. **Differenze sottili per scelta.** Cambiare modalità cambia solo l'EQ della modalità e i valori di bassi e 3D. Il
     3D compensa la propria colorazione tonale e allinea il proprio volume percepito al suono senza 3D, e il
     preamplificatore abbassa il livello quando aggiungi rinforzi. Quindi tra una modalità e l'altra, con l'uscita in

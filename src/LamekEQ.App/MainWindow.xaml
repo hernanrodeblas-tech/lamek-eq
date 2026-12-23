@@ -9,8 +9,15 @@
         xmlns:services="clr-namespace:LamekEQ.App.Services"
         mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:MainViewModel}"
         Title="Lamek EQ" Icon="/Assets/LamekEQ.ico" Width="1200" Height="820" MinWidth="980" MinHeight="620"
-        Background="{DynamicResource Bg}" WindowStartupLocation="CenterScreen">
+        Background="{DynamicResource Bg}" WindowStartupLocation="CenterScreen"
+        FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 
+    <!-- In a text box these undo the typing first -->
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Control" Key="Z" Command="{Binding UndoCommand}"/>
+        <KeyBinding Modifiers="Control" Key="Y" Command="{Binding RedoCommand}"/>
+        <KeyBinding Modifiers="Control+Shift" Key="Z" Command="{Binding RedoCommand}"/>
+    </Window.InputBindings>
     <Window.Resources>
         <!-- Label + value row above a slider -->
         <Style x:Key="SliderLabel" TargetType="DockPanel">
@@ -33,10 +40,12 @@
                     <DockPanel Margin="0,-4,0,8" Visibility="{Binding Customizing, Converter={StaticResource BoolToVis}}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Style="{StaticResource Ghost}" ToolTip="{l:T MoveUpTip}" AutomationProperties.Name="{l:T MoveUpTip}"
+                                    Visibility="{Binding DataContext.Dashboard.CanReorder, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
                                     Command="{Binding DataContext.Dashboard.MoveUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
                                 <TextBlock Text="&#xE74A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
                             </Button>
                             <Button Style="{StaticResource Ghost}" ToolTip="{l:T MoveDownTip}" AutomationProperties.Name="{l:T MoveDownTip}"
+                                    Visibility="{Binding DataContext.Dashboard.CanReorder, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
                                     Command="{Binding DataContext.Dashboard.MoveDownCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
                                 <TextBlock Text="&#xE74B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
                             </Button>
@@ -50,11 +59,13 @@
                                 <TextBlock Text="&#xE7B3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource SubText}"/>
                             </Button>
                         </StackPanel>
-                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Accent}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Accent}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </DockPanel>
                     <ContentControl Content="{Binding Content}" IsEnabled="{Binding ContentEnabled}" Focusable="False"
                                     ContentTemplate="{Binding Id, Converter={x:Static vm:Converters.CardTemplate}}"
                                     Visibility="{Binding ShowsContent, Converter={StaticResource BoolToVis}}"/>
+                    <!-- Layout by zones: the function's drawing, to the edges of the card -->
+                    <controls:TileGraph Source="{Binding Graphic}" Height="56" Margin="-16,12,-16,-14" Visibility="{Binding Graphic, Converter={x:Static vm:Converters.NotNullToVisible}}"/>
                 </StackPanel>
             </Border>
             <!-- Help for this card: a small "?" in the corner's padding (clear of the cards' own switches). -->
@@ -63,6 +74,171 @@
                     CommandParameter="{Binding Id}" ToolTip="{l:T HelpCardTip}" AutomationProperties.Name="{l:T HelpCardTip}"
                     Visibility="{Binding Customizing, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
             </Grid>
+        </DataTemplate>
+        <!-- Chain layout -->
+        <ItemsPanelTemplate x:Key="ChainPanel"><controls:DashboardPanel/></ItemsPanelTemplate>
+        <Style x:Key="ChainCard" TargetType="ContentPresenter">
+            <Setter Property="controls:DashboardPanel.Wide" Value="{Binding WideInChain}"/>
+            <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"/>
+        </Style>
+        <Style x:Key="ChainStep" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="b" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="10" Padding="12,9">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Text}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ChainMore" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="b" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                            <DockPanel>
+                                <TextBlock x:Name="arrow" DockPanel.Dock="Left" Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="{DynamicResource SubText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="arrow" Property="Text" Value="&#xE70D;"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="IndexItem" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="b" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="9,4" MinHeight="28">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSoft}"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Profile buttons: in a narrow window, only their icon (the Tag of the button; that of the bar says so) -->
+        <DataTemplate x:Key="TagGlyph"><TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="-2,2"/></DataTemplate>
+        <Style x:Key="ProfileButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers><DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="narrow"><Setter Property="ContentTemplate" Value="{StaticResource TagGlyph}"/></DataTrigger></Style.Triggers>
+        </Style>
+        <Style x:Key="ProfileGhost" TargetType="Button" BasedOn="{StaticResource Ghost}">
+            <Style.Triggers><DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}" Value="narrow"><Setter Property="ContentTemplate" Value="{StaticResource TagGlyph}"/></DataTrigger></Style.Triggers>
+        </Style>
+        <!-- The eye shown while customizing, where there is no card to carry it -->
+        <Style x:Key="Eye" TargetType="Button" BasedOn="{StaticResource Ghost}">
+            <Setter Property="ContentTemplate">
+                <Setter.Value><DataTemplate><TextBlock Text="&#xE7B3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"/></DataTemplate></Setter.Value>
+            </Setter>
+            <Setter Property="Padding" Value="5,3"/>
+            <Setter Property="ToolTip" Value="{l:T VisibleTip}"/>
+            <Setter Property="AutomationProperties.Name" Value="{l:T VisibleTip}"/>
+            <Setter Property="Command" Value="{Binding DataContext.Dashboard.ToggleVisibleCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <Setter Property="Visibility" Value="{Binding DataContext.Dashboard.IsCustomizing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+        </Style>
+        <!-- Cockpit: a function with its drawing -->
+        <Style x:Key="Tile" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="b" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Text}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="TileFace" DataType="vm:TileViewModel">
+            <Grid Opacity="{Binding Card.ChromeOpacity}">
+                <RadioButton Style="{StaticResource Tile}" GroupName="CockpitPlace" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Card.Title}" AutomationProperties.HelpText="{Binding State}">
+                    <Grid>
+                        <controls:TileGraph Source="{Binding Graphic}" Top="40"/>
+                        <StackPanel Margin="10,6,8,0" VerticalAlignment="Top">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" Margin="4,0,0,0"
+                                           ToolTip="{Binding Item.Notice}" Visibility="{Binding Item.Notice, Converter={x:Static vm:Converters.NotNullToVisible}}"/>
+                                <TextBlock x:Name="Name" Text="{Binding Name}" ToolTip="{Binding Card.Title}" FontSize="12.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SubText}"/>
+                            </DockPanel>
+                            <TextBlock x:Name="State" Text="{Binding State}" ToolTip="{Binding State}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SubText}"/>
+                        </StackPanel>
+                    </Grid>
+                </RadioButton>
+                <Button Style="{StaticResource Eye}" CommandParameter="{Binding Card}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsOn}" Value="True">
+                    <Setter TargetName="Name" Property="Foreground" Value="{DynamicResource Text}"/>
+                    <Setter TargetName="State" Property="Foreground" Value="{DynamicResource Accent}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <!-- Layout by zones: a function that is off, in one line -->
+        <DataTemplate x:Key="FoldedFunction" DataType="vm:TileViewModel">
+            <Border x:Name="b" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="9" Margin="0,0,8,8" Padding="4,3">
+                <StackPanel Orientation="Horizontal">
+                    <ToggleButton IsChecked="{Binding IsOpen}" Cursor="Hand" ToolTip="{l:T ZoneOpenTip}" AutomationProperties.Name="{Binding Card.Title}" AutomationProperties.HelpText="{l:T ZoneOpenTip}">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="t" Background="Transparent" CornerRadius="6" Padding="8,3">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Card.Title}" VerticalAlignment="Center" Foreground="{DynamicResource SubText}"/>
+                                        <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="7,1,0,0" Foreground="{DynamicResource SubText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="t" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="Text" Value="&#xE70E;"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Switch}" IsEnabled="{Binding Card.ContentEnabled}" VerticalAlignment="Center" Margin="4,0,6,0" AutomationProperties.Name="{Binding Card.Title}"
+                              Visibility="{Binding CanSwitch, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
 
@@ -143,7 +319,7 @@
             <DockPanel Margin="18,20,18,16" Visibility="{Binding IsSidebarCollapsed, Converter={x:Static vm:Converters.InverseBoolToVis}}">
                 <StackPanel x:Name="SidebarHeader" DockPanel.Dock="Top" Margin="4,0,0,18">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource SortRowButton}" Content="&#xE76B;" FontSize="12" VerticalAlignment="Center"
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SortRowButton}" Content="&#xE76B;" FontSize="12.5" VerticalAlignment="Center"
                                 Margin="2,0,0,0" Command="{Binding ToggleSidebarCommand}" ToolTip="{l:T CollapseSidebar}" AutomationProperties.Name="{l:T CollapseSidebar}"/>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="⚙" FontSize="17" VerticalAlignment="Center"
                                 Command="{Binding OpenSettingsCommand}" ToolTip="{l:T SettingsTip}" AutomationProperties.Name="{l:T SettingsTip}"/>
@@ -191,7 +367,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock x:Name="i" Text="&#xE8CB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
                                                    Foreground="{DynamicResource SubText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                        <TextBlock x:Name="t" Text="{l:T DeviceSort}" FontSize="11.5" Foreground="{DynamicResource SubText}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="t" Text="{l:T DeviceSort}" FontSize="12" Foreground="{DynamicResource SubText}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -206,13 +382,13 @@
                             </ControlTemplate>
                         </ToggleButton.Template>
                     </ToggleButton>
-                    <TextBlock Text="{l:T Outputs}" Style="{StaticResource Sub}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                    <TextBlock Text="{l:T Outputs}" Style="{StaticResource Sub}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
                                ToolTip="{l:T DeviceListTip}" Background="Transparent"/>
                 </DockPanel>
                 <!-- In sort mode: how it works. Outside it: how many are hidden (a click opens sort mode). -->
-                <TextBlock DockPanel.Dock="Top" Text="{l:T DeviceSortHint}" Style="{StaticResource Sub}" FontSize="11" TextWrapping="Wrap" Margin="4,0,4,8"
+                <TextBlock DockPanel.Dock="Top" Text="{l:T DeviceSortHint}" Style="{StaticResource Sub}" FontSize="12" TextWrapping="Wrap" Margin="4,0,4,8"
                            Visibility="{Binding IsSortingDevices, Converter={StaticResource BoolToVis}}"/>
-                <Button DockPanel.Dock="Top" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,0,0,6" FontSize="11"
+                <Button DockPanel.Dock="Top" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,0,0,6" FontSize="12"
                         Command="{Binding ToggleSortDevicesCommand}" ToolTip="{l:T DeviceSortTip}"
                         Visibility="{Binding ShowHiddenDevicesHint, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
@@ -288,12 +464,12 @@
                                             </Style.Triggers>
                                         </Style>
                                     </StackPanel.Style>
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 <WrapPanel Margin="0,4,0,0">
                                     <Border Background="{DynamicResource AccentSoft}" CornerRadius="4" Padding="6,1" Margin="0,0,6,0"
                                             Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="{l:T BadgeInUse}" FontSize="10.5" Foreground="{DynamicResource Accent}"/>
+                                        <TextBlock Text="{l:T BadgeInUse}" FontSize="12" Foreground="{DynamicResource Accent}"/>
                                     </Border>
                                     <Border CornerRadius="4" Padding="6,1" Background="{DynamicResource WarnBadge}">
                                         <Border.Style>
@@ -306,7 +482,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{l:T BadgeNoApo}" FontSize="10.5" Foreground="{DynamicResource Warn}"
+                                        <TextBlock Text="{l:T BadgeNoApo}" FontSize="12" Foreground="{DynamicResource Warn}"
                                                    ToolTip="{l:T BadgeNoApoTip}"/>
                                     </Border>
                                 </WrapPanel>
@@ -320,33 +496,35 @@
         </Border>
 
         <!-- ───────────── Right: profile editor ───────────── -->
-        <DockPanel Grid.Column="1" Margin="24,20,24,0">
+        <DockPanel Grid.Column="1" Margin="24,20,24,0" MaxWidth="1560">
             <!-- Header -->
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-                <!-- Layout: free cards or a list of folding groups -->
-                <Border x:Name="LayoutSwitch" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Background="{DynamicResource Inset}" CornerRadius="8" Padding="3">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Segment}" GroupName="LayoutCards" IsChecked="{Binding Dashboard.IsCards}"
-                                     ToolTip="{l:T LayoutCardsTip}" AutomationProperties.Name="{l:T LayoutCardsTip}">
-                            <TextBlock Text="&#xE8A9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource Segment}" GroupName="LayoutGroups" IsChecked="{Binding Dashboard.IsGrouped}"
-                                     ToolTip="{l:T LayoutGroupsTip}" AutomationProperties.Name="{l:T LayoutGroupsTip}">
-                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                        </RadioButton>
-                    </StackPanel>
-                </Border>
+                <!-- The view: those chosen in Settings, by name -->
+                <ComboBox x:Name="LayoutSwitch" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Height="30" MinWidth="128"
+                          ItemsSource="{Binding Dashboard.ShownViews}" SelectedItem="{Binding Dashboard.CurrentView, Mode=TwoWay}"
+                          ToolTip="{l:T ViewSelector}" AutomationProperties.Name="{l:T ViewSelector}"
+                          Visibility="{Binding Dashboard.HasSeveralViews, Converter={StaticResource BoolToVis}}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="vm:ViewOption">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Width="22"/>
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" Margin="0,2,6,2"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
                 <ToggleButton x:Name="CustomizeToggle" DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center" Cursor="Hand"
-                              IsChecked="{Binding Dashboard.IsCustomizing}" AutomationProperties.Name="{l:T Customize}">
+                              IsChecked="{Binding Dashboard.IsCustomizing}" AutomationProperties.Name="{l:T Customize}" ToolTip="{l:T Customize}">
                     <ToggleButton.Template>
                         <ControlTemplate TargetType="ToggleButton">
                             <Border x:Name="b" Background="{DynamicResource CardHover}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="7" Padding="10,5">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE771;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="i" Text="&#xE771;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                     <TextBlock x:Name="t" Text="{l:T Customize}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="Tag" Value="narrow"><Setter TargetName="t" Property="Visibility" Value="Collapsed"/><Setter TargetName="i" Property="Margin" Value="0"/></Trigger>
                                 <Trigger Property="IsChecked" Value="True">
                                     <Setter TargetName="b" Property="Background" Value="{DynamicResource Accent}"/>
                                     <Setter TargetName="b" Property="TextElement.Foreground" Value="{DynamicResource OnAccent}"/>
@@ -357,11 +535,31 @@
                         </ControlTemplate>
                     </ToggleButton.Template>
                 </ToggleButton>
-                <CheckBox x:Name="EffectsSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Content="{l:T ProfileOn}" AutomationProperties.Name="{l:T ProfileOn}" VerticalAlignment="Center"
-                          IsChecked="{Binding Editor.Enabled}" IsEnabled="{Binding Editor, Converter={x:Static vm:Converters.NotNull}}"/>
-                <StackPanel>
-                    <TextBlock Text="{Binding SelectedDevice.Name, TargetNullValue=''}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding StatusMessage}" FontSize="12" Margin="0,2,0,0">
+                <!-- Undo, redo and earlier versions -->
+                <StackPanel x:Name="UndoBar" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,-6,0">
+                    <Button Style="{StaticResource Ghost}" Command="{Binding UndoCommand}" ToolTip="{Binding UndoTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{l:T Undo}" Padding="8,5" Foreground="{DynamicResource Text}">
+                        <TextBlock Text="&#xE7A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"/>
+                    </Button>
+                    <Button Style="{StaticResource Ghost}" Command="{Binding RedoCommand}" ToolTip="{Binding RedoTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{l:T Redo}" Padding="8,5" Foreground="{DynamicResource Text}">
+                        <TextBlock Text="&#xE7A6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"/>
+                    </Button>
+                    <Button Style="{StaticResource Ghost}" Command="{Binding OpenHistoryCommand}" ToolTip="{l:T HistoryTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{l:T HistoryTitle}" Padding="8,5" Foreground="{DynamicResource Text}">
+                        <TextBlock Text="&#xE81C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"/>
+                    </Button>
+                </StackPanel>
+                <CheckBox x:Name="EffectsSwitch" DockPanel.Dock="Right" AutomationProperties.Name="{l:T ProfileOn}" ToolTip="{l:T ProfileOn}" VerticalAlignment="Center"
+                          IsChecked="{Binding Editor.Enabled}" IsEnabled="{Binding Editor, Converter={x:Static vm:Converters.NotNull}}">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox" BasedOn="{StaticResource Switch}">
+                            <Setter Property="Content" Value="{l:T ProfileOn}"/>
+                            <!-- Narrow: the room is for the output's name -->
+                            <Style.Triggers><Trigger Property="Tag" Value="narrow"><Setter Property="Content" Value="{x:Null}"/></Trigger></Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{Binding SelectedDevice.Name, TargetNullValue=''}" ToolTip="{Binding SelectedDevice.Name}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Margin="0,2,0,0">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Sub}">
                                 <Style.Triggers>
@@ -379,21 +577,171 @@
             <Border x:Name="ProfileBar" DockPanel.Dock="Top" Style="{StaticResource CardBorder}" Padding="14,10">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="{l:T NewProfile}" Command="{Binding NewProfileCommand}" ToolTip="{l:T NewProfileTip}" Margin="8,0,0,0"/>
-                        <Button Content="{l:T DuplicateProfile}" Command="{Binding DuplicateProfileCommand}" Margin="8,0,0,0"/>
-                        <Button Content="{l:T ImportProfile}" Command="{Binding ImportProfileCommand}" ToolTip="{l:T ImportProfileTip}" Margin="8,0,0,0"/>
-                        <Button Content="{l:T ExportProfile}" Command="{Binding ExportProfileCommand}" ToolTip="{l:T ExportProfileTip}" Margin="8,0,0,0"/>
-                        <Button Content="{l:T DeleteProfile}" Style="{StaticResource Ghost}" Command="{Binding DeleteProfileCommand}" Margin="8,0,0,0"/>
+                        <Button Style="{StaticResource ProfileButton}" Tag="&#xE710;" Content="{l:T NewProfile}" Command="{Binding NewProfileCommand}" ToolTip="{l:T NewProfileTip}" Margin="8,0,0,0"/>
+                        <Button Style="{StaticResource ProfileButton}" Tag="&#xE8C8;" Content="{l:T DuplicateProfile}" ToolTip="{l:T DuplicateProfile}" AutomationProperties.Name="{l:T DuplicateProfile}" Command="{Binding DuplicateProfileCommand}" Margin="8,0,0,0"/>
+                        <Button Style="{StaticResource ProfileButton}" Tag="&#xE896;" Content="{l:T ImportProfile}" AutomationProperties.Name="{l:T ImportProfile}" Command="{Binding ImportProfileCommand}" ToolTip="{l:T ImportProfileTip}" Margin="8,0,0,0"/>
+                        <Button Style="{StaticResource ProfileButton}" Tag="&#xE898;" Content="{l:T ExportProfile}" AutomationProperties.Name="{l:T ExportProfile}" Command="{Binding ExportProfileCommand}" ToolTip="{l:T ExportProfileTip}" Margin="8,0,0,0"/>
+                        <Button Style="{StaticResource ProfileGhost}" Tag="&#xE74D;" Content="{l:T DeleteProfile}" ToolTip="{l:T DeleteProfile}" AutomationProperties.Name="{l:T DeleteProfile}" Command="{Binding DeleteProfileCommand}" Margin="8,0,0,0"/>
                     </StackPanel>
                     <TextBlock Text="{l:T Profile}" Style="{StaticResource H2}" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <ComboBox Width="200" Height="30" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
                               DisplayMemberPath="Name" AutomationProperties.Name="{l:T Profile}"/>
-                    <TextBox Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Editor.Name, UpdateSourceTrigger=PropertyChanged, Delay=400}"
+                    <Grid>
+                        <!-- As wide as it needs, beside the list also in a wide window -->
+                        <Grid.ColumnDefinitions><ColumnDefinition MaxWidth="330"/></Grid.ColumnDefinitions>
+                        <TextBox Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Editor.Name, UpdateSourceTrigger=PropertyChanged, Delay=400}"
                              ToolTip="{l:T ProfileName}" AutomationProperties.Name="{l:T ProfileName}"/>
+                    </Grid>
                 </DockPanel>
             </Border>
 
-            <ScrollViewer x:Name="DashboardScroll" VerticalScrollBarVisibility="Auto" Padding="0,0,6,16">
+            <!-- Chain layout: the sound's path, always in view; the tools, apart, under it -->
+            <StackPanel x:Name="ChainBar" DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="{Binding Dashboard.IsChain, Converter={StaticResource BoolToVis}}">
+                <ItemsControl ItemsSource="{Binding Dashboard.Chain.Steps}" Focusable="False" Margin="0,0,-18,0" AutomationProperties.Name="{l:T ChainPath}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:ChainStepViewModel">
+                            <DockPanel>
+                                <Border x:Name="Link" DockPanel.Dock="Right" Width="18" Height="2" Background="{DynamicResource Track}" VerticalAlignment="Center"/>
+                                <RadioButton Style="{StaticResource ChainStep}" GroupName="ChainPlace" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Spoken}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource Warn}"
+                                                       VerticalAlignment="Center" Margin="6,0,0,0" ToolTip="{Binding Notice}" Visibility="{Binding Notice, Converter={x:Static vm:Converters.NotNullToVisible}}"/>
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Foreground="{DynamicResource SubText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                        <TextBlock x:Name="State" Text="{Binding State}" ToolTip="{Binding State}" FontSize="12.5" Foreground="{DynamicResource SubText}"
+                                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Height="32" LineHeight="16" LineStackingStrategy="BlockLineHeight" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="State" Property="Foreground" Value="{DynamicResource Accent}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Number}" Value="4"><Setter TargetName="Link" Property="Background" Value="Transparent"/></DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="0,8,0,0">
+                    <TextBlock Text="{l:T ChainTools}" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="2,0,6,0"/>
+                    <ItemsControl ItemsSource="{Binding Dashboard.Chain.Tools}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Visibility" Value="{Binding HasShown, Converter={StaticResource BoolToVis}}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:ChainStepViewModel">
+                                <RadioButton Style="{StaticResource Segment}" GroupName="ChainPlace" Content="{Binding Title}" IsChecked="{Binding IsSelected}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </StackPanel>
+
+            <!-- Cockpit and cards by zone: what plays now, with the total response over it, always in view -->
+            <Border x:Name="LiveBar" DockPanel.Dock="Top" Margin="0,0,0,12" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="10" Padding="12,8,14,6">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions><Condition Binding="{Binding Dashboard.HasLive}" Value="True"/><Condition Binding="{Binding Dashboard.GraphCard.IsShown}" Value="True"/></MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Eye}" CommandParameter="{Binding Dashboard.GraphCard}"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding Dashboard.AnalyzerCard.IsShown, Converter={StaticResource BoolToVis}}" Opacity="{Binding Dashboard.AnalyzerCard.ChromeOpacity}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Analyzer.Enabled}" Content="{l:T LiveMusic}" FontSize="12.5" ToolTip="{Binding Analyzer.Status}" VerticalAlignment="Center"/>
+                            <Button Style="{StaticResource Eye}" CommandParameter="{Binding Dashboard.AnalyzerCard}" Margin="0,0,10,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{l:T LiveTitle}" Style="{StaticResource H2}" VerticalAlignment="Center" Opacity="{Binding Dashboard.GraphCard.ChromeOpacity}"/>
+                    </DockPanel>
+                    <Grid x:Name="LiveGraph" Height="136" Margin="0,4,0,0" Opacity="{Binding Dashboard.GraphCard.ChromeOpacity}">
+                        <controls:SpectrumView IsBackdrop="True" Frame="{Binding Analyzer.Frame}" Visibility="{Binding Dashboard.AnalyzerCard.ShowsContent, Converter={StaticResource BoolToVis}}"/>
+                        <controls:ResponseGraph Filled="True" Curve="{Binding Editor.TotalCurve}" SecondaryCurve="{Binding Editor.AutoEqCurve}" AutomationProperties.Name="{l:T GraphTitle}"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <!-- Index layout: everything by name, with a search; the chosen card opens beside it -->
+            <DockPanel x:Name="IndexBar" DockPanel.Dock="Left" Width="244" Margin="0,0,16,16" Visibility="{Binding Dashboard.IsIndex, Converter={StaticResource BoolToVis}}">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <TextBox x:Name="IndexSearch" Text="{Binding Dashboard.Index.SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="28,3,6,3" AutomationProperties.Name="{l:T IndexSearch}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding Dashboard.Index.ChooseFirstCommand}"/>
+                            <KeyBinding Key="Escape" Command="{Binding Dashboard.Index.ClearSearchCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource SubText}" IsHitTestVisible="False"
+                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    <TextBlock Text="{l:T IndexSearch}" Foreground="{DynamicResource SubText}" FontSize="12.5" IsHitTestVisible="False" VerticalAlignment="Center" Margin="31,0,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Dashboard.Index.SearchText}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <TextBlock DockPanel.Dock="Top" Text="{l:T IndexNothing}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="10,10,0,0"
+                           Visibility="{Binding Dashboard.Index.NothingFound, Converter={StaticResource BoolToVis}}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Dashboard.Index.Groups}" Focusable="False">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding HasShown, Converter={StaticResource BoolToVis}}"/></Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:IndexGroupViewModel">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Sub}" FontSize="12" Margin="10,9,0,2"/>
+                                    <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding IsListed, Converter={StaticResource BoolToVis}}"/></Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:IndexItemViewModel">
+                                                <RadioButton Style="{StaticResource IndexItem}" GroupName="IndexPlace" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Spoken}" Opacity="{Binding Card.ChromeOpacity}">
+                                                    <DockPanel>
+                                                        <Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="6" Height="6" Margin="0,0,8,0" Fill="{DynamicResource Track}" VerticalAlignment="Center"/>
+                                                        <TextBlock DockPanel.Dock="Right" Text="&#xE7BA;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11.5" Foreground="{DynamicResource Warn}"
+                                                                   VerticalAlignment="Center" Margin="5,0,0,0" ToolTip="{Binding Notice}" Visibility="{Binding Notice, Converter={x:Static vm:Converters.NotNullToVisible}}"/>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding State}" ToolTip="{Binding State}" MaxWidth="84" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource Accent}"
+                                                                   VerticalAlignment="Center" Margin="6,0,0,0" Visibility="{Binding State, Converter={x:Static vm:Converters.NotEmptyToVisible}}"/>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Card.Title}" ToolTip="{Binding Card.Title}" TextTrimming="CharacterEllipsis" FontSize="13"/>
+                                                            <TextBlock Text="{Binding Match}" Style="{StaticResource Sub}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                                                       Visibility="{Binding Match, Converter={x:Static vm:Converters.NotEmptyToVisible}}"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </RadioButton>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Accent}"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsActive}" Value="{x:Null}"><Setter TargetName="Dot" Property="Fill" Value="Transparent"/></DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <ScrollViewer x:Name="DashboardScroll" Style="{StaticResource GutterScroll}" Margin="0,0,-16,0" Padding="0,0,16,0">
                 <StackPanel>
                     <!-- Device without APO -->
                     <Border Style="{StaticResource Banner}">
@@ -430,9 +778,9 @@
                                        VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding AvailableText}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding Status}" Style="{StaticResource Sub}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource Sub}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"
                                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
-                                <TextBlock Text="{Binding Status}" Foreground="{DynamicResource Danger}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                                <TextBlock Text="{Binding Status}" Foreground="{DynamicResource Danger}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"
                                            Visibility="{Binding StatusIsError, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
                         </DockPanel>
@@ -442,12 +790,19 @@
                             Visibility="{Binding Dashboard.IsCustomizing, Converter={StaticResource BoolToVis}}">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="{l:T ResetLayout}" Command="{Binding Dashboard.ResetLayoutCommand}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                            <TextBlock Text="{l:T CustomizeHint}" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" FontSize="12.5" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Dashboard.CustomizeHint}" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" FontSize="12.5" VerticalAlignment="Center"/>
                         </DockPanel>
                     </Border>
 
                     <!-- Cards -->
                     <ItemsControl x:Name="CardsHost" ItemsSource="{Binding Dashboard.CardsShown}" Focusable="False" ItemTemplate="{StaticResource DashCard}">
+                        <ItemsControl.Style>
+                            <!-- Room below the last card, and none while another view is on -->
+                            <Style TargetType="ItemsControl">
+                                <Setter Property="Margin" Value="0,0,0,16"/>
+                                <Style.Triggers><Trigger Property="HasItems" Value="False"><Setter Property="Margin" Value="0"/></Trigger></Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><controls:DashboardPanel/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
@@ -494,7 +849,7 @@
                                                    Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Button>
@@ -525,6 +880,188 @@
                             </ItemsControl.ItemContainerStyle>
                         </ItemsControl>
                     </StackPanel>
+
+                    <!-- Or the cards of the chain's current step, the less used ones folded -->
+                    <StackPanel Visibility="{Binding Dashboard.IsChain, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl x:Name="ChainHost" ItemsSource="{Binding Dashboard.ChainCards}" ItemTemplate="{StaticResource DashCard}" Focusable="False"
+                                      ItemsPanel="{StaticResource ChainPanel}" ItemContainerStyle="{StaticResource ChainCard}"/>
+                        <TextBlock Text="{l:T ChainEmpty}" Style="{StaticResource Sub}" FontSize="13" TextWrapping="Wrap" Margin="4,8,0,0"
+                                   Visibility="{Binding Dashboard.Chain.Current.HasShown, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
+                        <ToggleButton IsChecked="{Binding Dashboard.Chain.MoreOpen}" Style="{StaticResource ChainMore}" Margin="0,14,0,0"
+                                      AutomationProperties.Name="{l:T ChainMore}" AutomationProperties.HelpText="{Binding Dashboard.Chain.Current.MoreText}"
+                                      Visibility="{Binding Dashboard.Chain.Current.MoreText, Converter={x:Static vm:Converters.NotEmptyToVisible}}">
+                            <TextBlock TextWrapping="Wrap"><Run Text="{l:T ChainMore}"/><Run Text="  "/><Run Text="{Binding Dashboard.Chain.Current.MoreText, Mode=OneWay}" Foreground="{DynamicResource SubText}" FontSize="12.5"/></TextBlock>
+                        </ToggleButton>
+                        <ItemsControl ItemsSource="{Binding Dashboard.ChainMoreCards}" ItemTemplate="{StaticResource DashCard}" Focusable="False" Margin="0,14,0,0"
+                                      ItemsPanel="{StaticResource ChainPanel}" ItemContainerStyle="{StaticResource ChainCard}"/>
+                    </StackPanel>
+
+                    <!-- Or the card chosen in the index, and the graph it changes -->
+                    <ItemsControl x:Name="IndexHost" ItemsSource="{Binding Dashboard.IndexCards}" ItemTemplate="{StaticResource DashCard}" Focusable="False">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Margin" Value="0,0,0,12"/>
+                                <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                    </ItemsControl>
+
+                    <!-- Or the cockpit: the mode, a tile per function by zone, the tools, and the chosen one's setting -->
+                    <StackPanel x:Name="CockpitRoot" Visibility="{Binding Dashboard.IsCockpit, Converter={StaticResource BoolToVis}}">
+                        <DockPanel Margin="0,0,0,12" Visibility="{Binding Dashboard.ModeCard.IsShown, Converter={StaticResource BoolToVis}}" Opacity="{Binding Dashboard.ModeCard.ChromeOpacity}">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Eye}" CommandParameter="{Binding Dashboard.ModeCard}"/>
+                            <ItemsControl x:Name="CockpitModes" ItemsSource="{Binding Editor.Modes}" IsEnabled="{Binding Editor.Enabled}" Focusable="False" Margin="-2,0" AutomationProperties.Name="{l:T ModeTitle}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:ModeOption">
+                                        <Button Margin="2,0" Padding="1,7" Command="{Binding DataContext.Dashboard.Panel.SelectModeCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                                ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Setter Property="Background" Value="{DynamicResource Card}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <!-- Narrow: the room is for the name -->
+                                                            <Style.Triggers><DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="narrow"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Setter Property="FontSize" Value="12.5"/>
+                                                            <Style.Triggers><DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="narrow"><Setter Property="FontSize" Value="12"/></DataTrigger></Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                        <ItemsControl x:Name="CockpitHost" ItemsSource="{Binding Dashboard.CockpitZones}" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><controls:ZonesPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding HasShown, Converter={StaticResource BoolToVis}}"/></Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:ZoneViewModel">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Top" Margin="2,0,0,6" FontSize="12.5" Foreground="{DynamicResource SubText}" TextTrimming="CharacterEllipsis"><Run Text="{Binding NumberText, Mode=OneWay}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/><Run Text="{Binding Title, Mode=OneWay}"/></TextBlock>
+                                        <ItemsControl ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource TileFace}" Focusable="False">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><controls:TilePanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemContainerStyle>
+                                                <Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding Card.IsShown, Converter={StaticResource BoolToVis}}"/></Style>
+                                            </ItemsControl.ItemContainerStyle>
+                                        </ItemsControl>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Margin="0,10,0,0" Visibility="{Binding Dashboard.Panel.Tools.HasShown, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{l:T ChainTools}" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="2,0,6,0"/>
+                            <ItemsControl ItemsSource="{Binding Dashboard.Panel.Tools.Tiles}" Focusable="False">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding Card.IsShown, Converter={StaticResource BoolToVis}}"/></Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:TileViewModel">
+                                        <StackPanel Orientation="Horizontal" Opacity="{Binding Card.ChromeOpacity}">
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="CockpitPlace" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Card.Title}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="6" Height="6" Margin="0,1,6,0" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Visibility="{Binding IsOn, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Text="{Binding Card.Title}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                                                </StackPanel>
+                                            </RadioButton>
+                                            <Button Style="{StaticResource Eye}" CommandParameter="{Binding Card}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                        <StackPanel x:Name="CockpitDetail" Margin="0,10,0,16">
+                            <!-- The main setting of the chosen function -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0" DataContext="{Binding Dashboard.Panel}" Visibility="{Binding ShowsQuick, Converter={StaticResource BoolToVis}}">
+                                <StackPanel IsEnabled="{Binding Current.Card.ContentEnabled}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MaxWidth="230"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Current.Switch, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{Binding Current.Card.Title}"
+                                                      Visibility="{Binding Current.CanSwitch, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Text="{Binding Current.Card.Title}" Style="{StaticResource H2}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="170"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="24,0,20,0" VerticalAlignment="Center">
+                                            <DockPanel Margin="0,0,0,2">
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding QuickText}" Style="{StaticResource Sub}"/>
+                                                <TextBlock Text="{Binding QuickLabel}"/>
+                                            </DockPanel>
+                                            <Slider TickFrequency="{Binding QuickStep}" Minimum="0" Maximum="1" SmallChange="{Binding QuickStep}" LargeChange="0.1" Value="{Binding QuickValue}" AutomationProperties.Name="{Binding QuickLabel}" AutomationProperties.HelpText="{Binding QuickText}"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Content="{l:T ChainMore}" Command="{Binding MoreCommand}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Current.Item.Notice}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0"
+                                               Visibility="{Binding Current.Item.Notice, Converter={x:Static vm:Converters.NotNullToVisible}}"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- The mode has its buttons above: here, what it does -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0" Padding="16,4,16,14" Visibility="{Binding Dashboard.Panel.IsMode, Converter={StaticResource BoolToVis}}">
+                                <ContentControl Content="{Binding Editor}" ContentTemplate="{StaticResource ModeDetail}" IsEnabled="{Binding Editor.Enabled}" Focusable="False"/>
+                            </Border>
+                            <Button Content="{l:T CockpitLess}" Style="{StaticResource Ghost}" Command="{Binding Dashboard.Panel.LessCommand}" HorizontalAlignment="Right" Margin="0,0,0,6"
+                                    Visibility="{Binding Dashboard.Panel.ShowsLess, Converter={StaticResource BoolToVis}}"/>
+                            <ItemsControl ItemsSource="{Binding Dashboard.CockpitCards}" ItemTemplate="{StaticResource DashCard}" Focusable="False">
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Margin" Value="0,0,0,12"/>
+                                        <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"/>
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Or the cards by zone: whole those that are on, in one line those that are off -->
+                    <StackPanel Visibility="{Binding Dashboard.IsZones, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding Dashboard.ZonesTop}" ItemTemplate="{StaticResource DashCard}" Focusable="False">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVis}}"/></Style>
+                            </ItemsControl.ItemContainerStyle>
+                        </ItemsControl>
+                        <ItemsControl x:Name="ZonesHost" ItemsSource="{Binding Dashboard.ZonesShown}" Focusable="False">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding HasShown, Converter={StaticResource BoolToVis}}"/></Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:ZoneViewModel">
+                                    <StackPanel Margin="0,18,0,0">
+                                        <TextBlock Margin="2,0,0,8" FontSize="15" FontWeight="SemiBold"><Run Text="{Binding NumberText, Mode=OneWay}" Foreground="{DynamicResource Accent}"/><Run Text="{Binding Title, Mode=OneWay}"/></TextBlock>
+                                        <ItemsControl ItemsSource="{Binding Open}" ItemTemplate="{StaticResource DashCard}" ItemsPanel="{StaticResource ChainPanel}" Focusable="False">
+                                            <ItemsControl.ItemContainerStyle>
+                                                <Style TargetType="ContentPresenter"><Setter Property="controls:DashboardPanel.Wide" Value="{Binding WideInZone}"/></Style>
+                                            </ItemsControl.ItemContainerStyle>
+                                        </ItemsControl>
+                                        <ItemsControl ItemsSource="{Binding Folded}" ItemTemplate="{StaticResource FoldedFunction}" Focusable="False" Margin="0,10,0,0"
+                                                      Visibility="{Binding HasFolded, Converter={StaticResource BoolToVis}}">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </DockPanel>
@@ -532,20 +1069,23 @@
         <Canvas x:Name="TourLayer" Grid.ColumnSpan="2" Visibility="Collapsed" Panel.ZIndex="100" Background="Transparent" Focusable="True">
             <Path x:Name="TourDim" Fill="#B8000000"/>
             <Border x:Name="TourRing" BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="10" IsHitTestVisible="False"/>
-            <Border x:Name="TourBubble" Width="360" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="1"
-                    CornerRadius="12" Padding="18,16">
-                <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.35"/></Border.Effect>
-                <StackPanel>
-                    <TextBlock x:Name="TourStep" Style="{StaticResource Sub}" FontSize="11.5"/>
-                    <TextBlock x:Name="TourTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    <TextBlock x:Name="TourBody" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="19"/>
-                    <DockPanel Margin="0,16,0,0">
-                        <Button x:Name="TourNext" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="OnTourNext" Padding="16,5"/>
-                        <Button x:Name="TourBack" DockPanel.Dock="Right" Click="OnTourBack" Margin="0,0,8,0"/>
-                        <Button x:Name="TourSkip" Style="{StaticResource Ghost}" Click="OnTourSkip" HorizontalAlignment="Left"/>
-                    </DockPanel>
-                </StackPanel>
-            </Border>
+            <Grid x:Name="TourBubble" Width="420">
+                <!-- The shadow apart: an effect turns the text inside it into a blurred picture -->
+                <Border Background="{DynamicResource Card}" CornerRadius="12"><Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="3" Opacity="0.4"/></Border.Effect></Border>
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="12" Padding="22,20">
+                    <StackPanel>
+                        <TextBlock x:Name="TourStep" Style="{StaticResource Sub}" FontSize="13"/>
+                        <TextBlock x:Name="TourTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="TourBody" FontSize="15" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="23"/>
+                        <DockPanel Margin="0,20,0,0">
+                            <!-- Always the one the keyboard is on to begin with: no focus line, its colour says it -->
+                            <Button x:Name="TourNext" DockPanel.Dock="Right" Style="{StaticResource Primary}" FocusVisualStyle="{x:Null}" Click="OnTourNext" Padding="18,7" FontSize="14"/>
+                            <Button x:Name="TourBack" DockPanel.Dock="Right" Click="OnTourBack" Margin="0,0,8,0" Padding="14,7" FontSize="14"/>
+                            <Button x:Name="TourSkip" Style="{StaticResource Ghost}" Click="OnTourSkip" HorizontalAlignment="Left" Margin="-6,0,0,0" FontSize="14"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Canvas>
     </Grid>
 </Window>

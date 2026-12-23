@@ -64,6 +64,18 @@ Cuando todo está listo, el recuadro dice **Conectado a Equalizer APO**.
 - **Ayuda**: el botón **?** de arriba abre esta guía dentro de la app, con índice y buscador. Cada tarjeta tiene además un
   **?** pequeño en su esquina que abre directamente la explicación de esa función.
 
+### Deshacer y versiones anteriores
+
+Los tres iconos de arriba sirven para volver atrás en la salida que estás editando:
+
+- **Deshacer** y **Rehacer** (Ctrl+Z y Ctrl+Y): paso a paso, cualquier cambio de un perfil. También recuperan un perfil
+  recién eliminado. Mover un control cuenta como un solo paso. En una casilla de texto, Ctrl+Z deshace primero lo escrito.
+- **Versiones anteriores**: Lamek EQ guarda el perfil tal como estaba antes de cada tanda de cambios, también de un día
+  para otro, y los perfiles eliminados. **Escuchar** prueba una versión sin guardar nada; **Recuperar** la trae de vuelta, y
+  lo que tenías pasa a la lista. **Olvidar estas versiones** las borra todas en esa salida.
+
+Lo que cambia el modo automático por app no cuenta como paso.
+
 ## 3. Corregir tus auriculares
 
 <img src="media/es/cards/Headphones-search-dark.png" alt="Búsqueda de auriculares" width="450">
@@ -73,18 +85,88 @@ Escribe la marca y el modelo en **Tus auriculares** y elige un resultado. Hay do
 - **AutoEQ**: correcciones ya calculadas a partir de mediciones de laboratorio, para unos 8.800 modelos. Es lo más
   rápido. La búsqueda no distingue mayúsculas ni espacios: «hd600» encuentra «HD 600».
 - **squig.link**: más de 40.000 mediciones de reseñadores, sobre todo de IEM. Lamek EQ calcula la corrección hacia la
-  **curva objetivo** que elijas (Harman IE 2019, Super 22, campo difuso 5128, Harman 2015). Además permite:
+  **curva objetivo** que elijas entre 15: siete para IEM y earbuds (Harman IE 2019, Super 22, Crinacle Neutral 2023…),
+  cuatro para mediciones con B&K 5128 (campo difuso, Harman MoA 2025, JM-1…) y cuatro para auriculares de diadema
+  (Harman 2015, KEMAR DF, Super OE, Sennheiser HD 600). Si no sabes cuál, deja la que sale. Además permite:
   - **Promediar** con las mediciones de otros reseñadores del mismo modelo, para depender menos de una sola unidad.
-  - **Corregir cada oído por separado**, con los filtros y el nivel de cada lado.
+  - **Corregir cada oído por separado**, con los filtros y el nivel de cada lado. La opción aparece con una sola
+    medición y con la corrección activada.
 
 El interruptor de la corrección la activa o desactiva sin perderla; **Quitar** la elimina del perfil.
+
+### Laboratorio
+
+La tarjeta **Laboratorio** (grupo Fidelidad) reúne cuatro herramientas que te escuchan a ti. Cada una se abre en su
+ventana con **Abrir** y trabaja con la salida que estás editando. Tu perfil guardado no cambia hasta que aplicas un
+resultado, y al cerrar la ventana todo vuelve a sonar como antes. Si usas el 7.1 real en esos auriculares, apágalo
+primero.
+
+**Ajuste a tu oído.** Una prueba de unos cuatro minutos busca el tono más flojo que oye cada oído y prepara con ello
+una ecualización suave hecha para ti.
+
+1. Aplica antes la corrección de tus auriculares. Sin ella, la prueba no distingue tus oídos de tus auriculares.
+2. Ponte en un sitio silencioso, con cada lado en su oído. Pulsa **Oír una muestra** y ajusta el volumen de Windows
+   para que suene suave pero clara. No lo toques más: si cambia, la prueba se para hasta que lo devuelvas a su sitio.
+3. Pulsa **Lo oigo** o la barra espaciadora cada vez que oigas un tono, por débil que sea. No adivines: a veces no
+   suena nada a propósito, para comprobar que el resultado es fiable.
+4. Al final ves una curva por oído y la diferencia entre los dos. Si algo falló (volumen muy alto o muy bajo,
+   demasiadas respuestas en silencio), un aviso te dice cómo repetirla. **Intensidad** decide cuánto se aplica y
+   **Usar en este perfil** lo guarda.
+
+Una curva casi plana es buena noticia: no hay nada que compensar. En la tarjeta puedes apagar el ajuste, cambiar su
+intensidad o quitarlo; si cambias la corrección de los auriculares, repite la prueba.
+
+**No es una prueba médica**: si algo te preocupa, consulta a un especialista en audición. El ajuste es privado: se
+queda en tu equipo, no va en los perfiles que exportas y no aparece en el informe de diagnóstico.
+
+**Afinador a tu gusto.** Encuentra cuántos graves, voces y agudos te gustan, con tu propia música.
+
+1. Pon música que conozcas bien y pulsa **Empezar**.
+2. En cada una de las 12 rondas suenan dos versiones, «1» y «2», al mismo volumen. Di cuál prefieres o **No noto
+   diferencia**. No se dice qué cambia, para que decida solo tu oído.
+3. Al final compara **Con tu tono** y **Como estaba**. **Usar en este perfil** lo pone en el modo **A tu gusto**, donde
+   puedes retocarlo a mano.
+
+**Comparación a ciegas.** Descubre cuál de dos perfiles te gusta más de verdad, sin saber cuál suena. También puedes
+comparar con **Sin efectos** o **Solo corrección de auriculares**.
+
+1. Pon música que conozcas bien, elige los dos y pulsa **Empezar**. Lamek EQ iguala su volumen, porque lo que suena
+   más fuerte siempre parece mejor.
+2. Son 10 rondas. En cada una se esconden al azar tras «1» y «2»: cambia cuanto quieras (teclas 1 y 2) y, cuando hayas
+   oído los dos, di cuál prefieres o **No noto diferencia**.
+3. Si hay un ganador claro, puedes activarlo desde ahí. **Sin ganador claro** quiere decir que ese resultado podría
+   salir adivinando: quédate con el más sencillo.
+
+**Escenario 3D.** Mueve un sonido alrededor de tu cabeza y busca la cabeza del 3D que mejor encaja con tus oídos.
+
+- Pulsa **Reproducir**, arrastra el altavoz por el círculo y cierra los ojos: debería sonar ahí fuera, no dentro
+  de tu cabeza. Con **Sin 3D (comparar)** notas la diferencia.
+- **Reto: ¿de dónde viene?** toca el sonido desde ocho direcciones escondidas y tú señalas cada una. Da tu error medio
+  y cuántas veces cambiaste delante y detrás, algo que pasa mucho.
+- Juega con al menos dos cabezas: la de menos error y menos cambios lleva la marca **Tu mejor cabeza**. **Usar «…» en
+  mi perfil** la pone en el 3D.
+
+### Sonar como otro modelo
+
+Con unos auriculares de **squig.link**, **A qué debe sonar** ofrece dos caminos, y se elige uno:
+
+- **Curva objetivo**: una referencia neutra con más o menos graves. Es lo habitual.
+- **Otro modelo**: busca unos auriculares que te gusten y Lamek EQ da a los tuyos su equilibrio tonal.
+
+Cada resultado dice cuánto fiarse: **mismo reseñador** que los tuyos, comparación fiable; **otro reseñador**, aproximado;
+**otro tipo de medición**, solo orientativo. Elige el primero siempre que puedas.
+
+Solo imita el equilibrio entre graves, medios y agudos. La amplitud de la escena, el detalle o la comodidad dependen de
+cómo está hecho cada auricular. Tampoco inventa graves que el tuyo no puede dar. Si el modo o los efectos colorean el
+sonido por encima, un aviso lo dice y **Dejar solo la corrección** los apaga.
 
 ## 4. Leer las gráficas
 
 <img src="media/es/cards/EqGraph-dark.png" alt="Respuesta del ecualizador" width="900">
 
-**Respuesta del ecualizador** muestra lo que hace tu EQ: la línea continua es el total (corrección, modo, graves y
-bandas) y la discontinua solo la corrección de los auriculares.
+**Respuesta del ecualizador** muestra lo que hace tu EQ: la línea continua es el total (corrección, ajuste a tu oído,
+modo, graves y bandas; la media de los dos oídos si son distintos) y la discontinua solo la corrección de los
+auriculares.
 
 <img src="media/es/cards/Measurement-dark.png" alt="Medición frente a la curva objetivo" width="900">
 
@@ -103,11 +185,33 @@ baja, más cerca del objetivo.
 | **Cine** | 7.1 virtual en una sala, diálogos al frente y más claros, graves de cine. |
 | **Juego** | 7.1 virtual amplio y casi seco para ubicar sonidos, más presencia para pasos y avisos. |
 | **Voz** | Pódcast, llamadas y vídeos: fuera el retumbe, voces al frente, sibilancia suavizada. |
+| **A tu gusto** | Tu propio equilibrio de graves, voces y agudos, puesto a mano o con el afinador del Laboratorio. |
 | **Personalizado** | Sin capa de modo: solo tus ajustes. |
 
 Elegir un modo cambia también los graves y el 3D, que después puedes retocar libremente.
 
 <img src="media/es/gif/modes.gif" alt="Cambio entre modos" width="600">
+
+### ¿Cuál uso? Funciones que se parecen
+
+| Quiero… | Usa | No es lo mismo que |
+|---|---|---|
+| Que mis auriculares suenen neutros | **Tus auriculares** (curva objetivo) | El modo **Fidelidad**, que no corrige: solo deja de añadir cosas. |
+| Que suenen como otros | **Tus auriculares** (otro modelo) | Una curva objetivo, que es una referencia y no un modelo concreto. |
+| Compensar lo que oigo peor | **Ajuste a tu oído** | El **Afinador**, que busca lo que te gusta, no lo que oyes. |
+| Encontrar mi tono | **Afinador** y modo **A tu gusto** | El **Ecualizador paramétrico**, para retoques finos a mano. |
+| Decidir entre dos perfiles | **Comparación a ciegas** | El **Afinador**, que crea un tono nuevo. |
+| Más graves | **Graves › Refuerzo** | **Vibración**, para sentirlos en cascos que vibran. |
+| Graves en auriculares pequeños | **Graves › Psicoacústicos** | **Refuerzo**, que les pide más y puede distorsionar. |
+| Más volumen | **Nivel › Volumen+** | **Compensación de sonoridad**, que cuida graves y agudos a volumen bajo. |
+| Sin sustos de noche | **Nivel › Modo noche** | **Protección auditiva**, que mide y avisa. |
+| Entender los diálogos | **Claridad de diálogo** | El modo **Voz**, para pódcast y llamadas: cambia todo el tono. |
+| Sonido fuera de la cabeza | **Espacio › 3D** | **Crossfeed**, que solo suaviza la separación entre oídos. |
+
+**Lo que se pisa no se puede encender a la vez.** Hay un solo modo, un solo efecto de graves, un solo ajuste de nivel, un
+solo espacio y un solo destino para la corrección. Lo que sí se puede sumar pero conviene saber (por ejemplo, refuerzo de
+graves y vibración) lo avisa la propia tarjeta. Un perfil antiguo con dos efectos encendidos sigue sonando igual, con un
+botón para quedarte con uno.
 
 ## 6. Ecualizador paramétrico
 
@@ -126,10 +230,13 @@ El preamplificador se ajusta solo para que nunca sature.
 </tr>
 </table>
 
-- **Potenciador de graves**: **Intensidad** (hasta +15 dB) y **Hasta qué frecuencia** (40–200 Hz).
+La tarjeta **Graves** tiene tres posiciones: **Apagado**, **Refuerzo** y **Psicoacústicos**. Hacen el mismo trabajo de dos
+maneras, así que se elige una.
+
+- **Refuerzo**: sube los graves de verdad. **Intensidad** (hasta +15 dB) y **Hasta qué frecuencia** (40–200 Hz).
   Con **Dinámico** refuerza menos cuando la canción ya trae mucho grave: los temas flojos ganan pegada y los cargados no
   retumban ni saturan.
-- **Graves psicoacústicos**: añade armónicos de los graves profundos. El oído los interpreta como el grave original, así
+- **Psicoacústicos**: añade armónicos de los graves profundos. El oído los interpreta como el grave original, así
   que suena más hondo sin pedirle más al auricular. Útil a volumen bajo. Empieza con una intensidad entre el 30 y el 60 %.
 
 <img src="media/es/gif/bass.gif" alt="La gráfica sigue al control de graves" width="600">
@@ -160,7 +267,7 @@ El preamplificador se ajusta solo para que nunca sature.
 60 % suele bastar.
 
 **Qué no hace:** no sube el volumen de los graves como el potenciador, así que no satura ni hace que el auricular
-distorsione. Se pueden usar los dos a la vez.
+distorsione. Es una cosa u otra: la tarjeta **Graves** deja elegir solo una.
 
 ### Vibración (cascos hápticos)
 
@@ -183,7 +290,7 @@ regulador físico sigue mandando; Lamek EQ controla qué señal les llega.
   así el casco vibra también con ella.
 - **Solo golpes**: a 0 % vibran todos los graves. Cuanto más alto, más se queda en los golpes (bombo, disparos,
   explosiones) y menos en las notas graves largas. Útil en juegos y películas de acción.
-- **Seguir el modo de sonido**: completa en Cine, Juego y Personalizado, al 70 % en Música y nada en Voz y Fidelidad.
+- **Seguir el modo de sonido**: completa en Cine, Juego y Personalizado, al 70 % en Música y A tu gusto, y nada en Voz y Fidelidad.
   Desactívalo para que la fuerza sea siempre la misma.
 
 **Test de vibración**: pulsa **Test de vibración…** en la tarjeta.
@@ -199,8 +306,11 @@ regulador físico sigue mandando; Lamek EQ controla qué señal les llega.
 
 <img src="media/es/cards/Surround-dark.png" alt="Espacio" width="450">
 
-Todo lo que cambia **dónde suena** la música con auriculares está en la tarjeta **Espacio**. Arriba eliges una sola
-opción, porque se excluyen entre sí:
+Todo lo que cambia **dónde suena** la música con auriculares está en la tarjeta **Espacio**. La línea **Con efecto
+ahora: …** dice qué programas están sonando por esa salida en este momento. El efecto llega a todo lo que suena por
+ella, salvo a los programas en modo exclusivo o ASIO.
+
+Arriba eliges una sola opción, porque se excluyen entre sí:
 
 - **Apagado**: estéreo normal, la izquierda en el oído izquierdo y la derecha en el derecho. Con auriculares el sonido
   se oye «dentro de la cabeza».
@@ -240,7 +350,8 @@ primero del HeSuVi instalado); si no hay ninguno, se abre el diálogo para elegi
 1. Descarga **HeSuVi** (gratis) desde [sourceforge.net/projects/hesuvi](https://sourceforge.net/projects/hesuvi/) e
    instálalo. Su instalador solo desempaqueta archivos dentro de la carpeta de Equalizer APO (`config\HeSuVi`).
 2. **No hace falta abrir HeSuVi.** Si lo abres, no actives su virtualización: se sumaría a la de Lamek EQ y oirías el
-   3D dos veces. Si Equalizer APO tiene ajustes de otro programa, Lamek EQ lo avisa en el panel de Equalizer APO.
+   3D dos veces. Si está activada, Lamek EQ lo avisa arriba en el panel: pulsa **Desactivar HeSuVi**. Sus archivos
+   siguen disponibles aquí.
 3. Cierra y abre Lamek EQ. En **Cabeza**, pulsa **HeSuVi**: la lista incluye los archivos del HeSuVi instalado; elige
    uno y suena al momento. (Si tus archivos están en otro sitio, usa **Importar HeSuVi…**.)
 4. Ve probando: cada archivo es un virtualizador o una sala distinta. Con **5.1** o **7.1** se oye todo su juego de
@@ -248,6 +359,9 @@ primero del HeSuVi instalado); si no hay ninguno, se abre el diálogo para elegi
 
 Para volver a una cabeza incluida, elige **Modelo** o **KU 100**. Los archivos SOFA y HeSuVi importados siguen en sus
 listas para la próxima vez.
+
+¿No sabes cuál elegir? El enlace **Pruébalo: mueve un sonido a tu alrededor →** abre el Escenario 3D del
+[Laboratorio](#laboratorio), con un reto que te dice con qué cabeza sitúas mejor los sonidos.
 
 ### Altavoces virtuales
 
@@ -313,6 +427,10 @@ reales.
 - **Compensación de sonoridad**: a volumen bajo el oído percibe menos graves y agudos. Lamek EQ sigue el volumen de
   Windows y los mantiene. **Plano con el volumen de Windows en** es el volumen al que suena sin cambios (tu volumen
   habitual); **Usar el volumen actual** lo toma del volumen que tienes ahora.
+
+La tarjeta **Nivel** tiene tres posiciones y se elige una, porque Volumen+ y el modo noche tiran en sentidos distintos:
+
+- **Normal**: el nivel no se toca.
 - **Volumen+**: hasta +12 dB por encima del 100 % de Windows, con un limitador que impide que distorsione.
 - **Modo noche**: iguala el volumen. Baja las explosiones y sube los diálogos, ideal para películas a horas tardías.
 
@@ -334,7 +452,8 @@ sube ninguno, así que no satura.
 
 - **Claridad de diálogo**: en pelis y series los diálogos van en el centro. Esta tarjeta realza la banda de la voz en el
   centro y la baja un poco en el ambiente. Al realzar el centro la imagen estéreo se estrecha algo en esa banda, por eso el
-  máximo es moderado. Combina bien con el **Modo noche**.
+  máximo es moderado. Combina bien con el **Modo noche**. En el modo **Voz** queda en
+  reposo, porque ese modo ya adelanta las voces.
 - **Micrófono**: procesa tu micro para cualquier programa que grabe de él (Discord, Teams, OBS…).
   1. Elige el micrófono en la lista y activa la tarjeta.
   2. Si aparece el aviso de que Equalizer APO no está activado en ese micro, pulsa **Abrir selector**, marca el micro en la
@@ -403,13 +522,51 @@ Es una **estimación**, no una medida médica. Sirve para saber si escuchas muy 
 Pulsa **Personalizar panel**. Cada tarjeta muestra unas flechas para moverla, un botón para alternar entre ancho
 completo y media columna, y otro para ocultarla. **Restablecer diseño** vuelve al orden original y **Listo** termina.
 
-Los dos iconos junto a **Personalizar panel** cambian la vista: **tarjetas** (libres, una al lado de otra) o **lista**.
+El **selector** junto a **Personalizar panel** cambia la vista. Todas muestran lo mismo; elige la que te resulte más cómoda:
+
+| Vista | Para quién |
+|---|---|
+| **Cabina** | Cada función con su gráfica, casi todo en una pantalla. |
+| **Tarjetas** | Todo a la vista, en el orden que tú pongas. |
+| **Por zonas** | Tarjetas en orden, con lo apagado plegado. |
+| **Lista** | Cuatro grupos plegados; abres el que necesitas. |
+| **Cadena** | El camino del sonido, paso a paso. |
+| **Índice** | Todo por su nombre, con buscador. |
+
+En **Ajustes → Vistas del panel** eliges con cuál se abre Lamek EQ (la **predeterminada**) y cuáles ofrece el selector.
+Lo que elijas en el selector dura hasta que cierres la app; al volver a abrirla, sale la predeterminada. Si dejas solo
+una, el selector desaparece. En una instalación nueva es la cabina; al actualizar se conserva la que tenías.
+
 La lista muestra los cuatro grupos, uno por fila y con los nombres de las tarjetas que contienen: **Personalización**
 (modo, ecualizador, graves, agudos, sonoridad…), **Extras** (espectro, protección auditiva, micrófono, mezclador,
-automatización), **Fidelidad** (tus auriculares y su medición) y **Efectos** (vibración y espacio 3D). Haz clic en un
+automatización), **Fidelidad** (tus auriculares, su medición y el laboratorio) y **Efectos** (vibración y espacio 3D).
+Haz clic en un
 grupo para entrar en él: verás solo sus tarjetas, a todo el ancho y en tu orden; **← Grupos** vuelve a la lista. Al
-cambiar a la lista o al abrir la app, los grupos siempre empiezan plegados: Lamek EQ solo recuerda qué vista elegiste.
+cambiar a la lista o al abrir la app, los grupos siempre empiezan plegados.
 Un grupo con todas sus tarjetas ocultas no aparece.
+
+La **cadena** ordena el panel según el camino del sonido: **1 Auriculares → 2 Tono → 3 Espacio → 4 Nivel**. Cada paso dice
+cómo está ahora y abre sus tarjetas debajo; un triángulo avisa de que hay algo que mirar en él, por ejemplo dos ajustes que
+se suman. Lo que se toca menos queda plegado en **Más ajustes**, y las herramientas (laboratorio, analizador, mezclador,
+micrófono y automático) van aparte. La cadena tiene su propio orden, así que en ella solo puedes ocultar tarjetas, no moverlas.
+
+El **índice** pone todas las funciones en una columna, por su nombre y en el orden de la cadena. El punto de color dice cuáles
+están haciendo algo y, a su derecha, qué. Al elegir una, sus ajustes se abren al lado, con la gráfica que cambian debajo. El
+**buscador** encuentra también lo que hay dentro de cada tarjeta: escribe «crossfeed» y aparece Espacio. **Intro** abre la primera
+y **Esc** borra la búsqueda. Como en la cadena, aquí las tarjetas se ocultan, pero no se mueven.
+
+La **cabina** y las tarjetas **por zonas** comparten el orden de la cadena (Auriculares, Tono, Espacio, Nivel) y dejan
+siempre arriba **Lo que suena ahora**: la respuesta total de tus ajustes sobre la música que suena en ese momento.
+**Música en vivo** enciende o apaga las barras.
+
+En la **cabina** cada función es un recuadro con un dibujo de lo que hace con sus valores actuales: en color si está
+encendida, en gris si no. Haz clic en uno y su ajuste principal aparece abajo, con su interruptor; mover el control la
+enciende. **Más ajustes** abre la tarjeta entera. Encima de los recuadros están los modos de sonido y debajo, las
+herramientas, con un punto de color en las que están activas.
+
+**Por zonas** muestra enteras, con su dibujo al pie, las tarjetas de lo que está encendido; lo apagado queda en una línea
+con su interruptor. Haz clic en un nombre para ver sus ajustes sin encenderlo, y otra vez para plegarlo. En las dos
+vistas las tarjetas se ocultan, pero no se mueven.
 
 ## 15. Temas y ajustes
 
@@ -424,6 +581,7 @@ El engranaje junto al nombre de la app abre los **Ajustes**:
   - **Oscuro** o **Claro**.
   - **Negro puro (OLED)**: ahorra energía y evita brillos en pantallas OLED.
 - **Color de acento**: siete colores o el **color de acento de Windows** (el círculo con el icono de pantalla).
+- **Vistas del panel**: con cuál se abre Lamek EQ y cuáles ofrece el selector de encima del panel (ver sección 14).
 - **Iniciar con Windows** y **Al cerrar la ventana, Lamek EQ sigue junto al reloj**.
 
 <img src="media/es/themes.png" alt="Temas" width="900">
@@ -451,19 +609,24 @@ Si actualizas desde una versión anterior no aparece solo, pero puedes abrirlo c
    **Volver a comprobar** repite la revisión. Puedes **Continuar** aunque falte algo.
 3. **¿Qué tipo de usuario eres?**
    - **Sé lo que hago**: marcas **qué usas** (auriculares, IEMs, cascos con vibración, altavoces), **qué te interesa**
-     (corrección de auriculares, ecualizador y tono, espacio, micrófono, protección auditiva, utilidades) y la **vista**
-     (tarjetas o lista por grupos). **Aplicar** deja visibles solo las tarjetas que encajan y te enseña un resumen de lo
-     que tendrás, grupo a grupo, y dónde cambiarlo. Desde ahí, **Terminar** o **Hacer el tour**.
+     (corrección de auriculares, ecualizador y tono, espacio, micrófono, protección auditiva,
+     utilidades). **Aplicar** deja visibles solo las tarjetas que encajan. Después eliges cómo ver el panel (ver abajo) y te
+     enseña un resumen de lo que tendrás, grupo a grupo, y dónde cambiarlo. Desde ahí, **Terminar** o **Hacer el tour**.
    - **Guíame**: eliges para qué lo vas a usar sobre todo (**Música**, **Juegos**, **Películas y series**, **Voz y
      llamadas** o **Un poco de todo**), qué tienes conectado y, si quieres, el modelo de tus auriculares. Lamek EQ pone
      el modo de sonido que corresponde (Música, Juego, Cine, Voz o Fidelidad) en la salida que está sonando, deja un
      panel corto con lo esencial y busca tu modelo en AutoEQ: elige el resultado en la tarjeta **Tus auriculares**.
-     Luego te ofrece el tour (**Hacer el tour** o **Ahora no**).
+     Luego eliges cómo ver el panel y te ofrece el tour (**Hacer el tour** o **Ahora no**).
+
+**¿Cómo quieres ver el panel?** Los dos caminos pasan por esta página. Cada vista tiene su dibujo: pulsa la que más te
+guste y Lamek EQ se abrirá con ella, y apaga las que no quieras ver en el selector. Se cambia luego en **Ajustes →
+Vistas del panel** (sección 14).
 
 El **tour** oscurece la ventana salvo la parte que explica y la recorre paso a paso: la cabecera de la barra lateral
 (nombre, ayuda, ajustes), tus salidas, el motor (Equalizer APO), los perfiles, **Efectos activados**, las tarjetas,
 **Personalizar panel** y el icono de la bandeja. Usa **Siguiente**, **Atrás** o **Saltar el tour**; Esc lo cierra y
 las flechas avanzan o retroceden.
+Mientras dura, Lamek EQ ocupa toda la pantalla; al acabar, la ventana vuelve a su tamaño.
 
 Lo que eliges solo fija cómo empiezas: las tarjetas ocultas siguen en **Personalizar panel** y todo se puede cambiar
 después. Cerrar el asistente o pulsar **Saltar el asistente** cuenta como hecho, y ya no vuelve a salir solo. Para

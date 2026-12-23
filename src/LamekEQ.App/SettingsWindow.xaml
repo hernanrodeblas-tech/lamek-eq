@@ -8,7 +8,8 @@
         mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:MainViewModel}"
         Title="{l:T SettingsTitle}" Icon="/Assets/LamekEQ.ico" Width="520" SizeToContent="Height" ResizeMode="NoResize"
         MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
-        Background="{DynamicResource Bg}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+        Background="{DynamicResource Bg}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="24,20,24,20">
         <TextBlock Text="{l:T SettingsTitle}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
@@ -66,6 +67,17 @@
                         </Style>
                     </ListBox.ItemContainerStyle>
                 </ListBox>
+            </StackPanel>
+        </Border>
+
+        <!-- Views of the panel: the one it opens with, and those offered above it -->
+        <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+                <TextBlock Text="{l:T ViewsTitle}" Style="{StaticResource H2}"/>
+                <TextBlock Text="{l:T ViewsDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,3,0,6"/>
+                <ItemsControl ItemsSource="{Binding Dashboard.Views}" ItemTemplate="{StaticResource ViewChoice}" Focusable="False" Margin="-4,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
             </StackPanel>
         </Border>
 
@@ -153,7 +165,7 @@
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding CurrentVersionText}"/>
-                        <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0">
+                        <TextBlock Text="{Binding Status}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Sub}">
                                     <Style.Triggers>
@@ -188,7 +200,7 @@
                 <StackPanel>
                     <TextBlock Text="{l:T DiagTitle}" Style="{StaticResource H2}"/>
                     <TextBlock Text="{l:T DiagDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                    <TextBlock Text="{Binding DiagnosticsStatus}" Foreground="{DynamicResource Accent}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding DiagnosticsStatus}" Foreground="{DynamicResource Accent}" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
             </DockPanel>
         </Border>

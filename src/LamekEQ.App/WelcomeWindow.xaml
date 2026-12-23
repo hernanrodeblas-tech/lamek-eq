@@ -9,7 +9,8 @@
         mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:WelcomeViewModel}"
         Title="Lamek EQ" Icon="/Assets/LamekEQ.ico" Width="700" Height="640" ResizeMode="NoResize" WindowStyle="None"
         Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="True">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="True"
+        FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 
     <Window.Resources>
         <!-- A big choice: a tile that lights up when picked -->
@@ -48,13 +49,16 @@
             <Setter Property="Margin" Value="0,6,0,0"/>
         </Style>
         <DataTemplate x:Key="ChoiceTile" DataType="vm:WelcomeChoice">
-            <Button Style="{StaticResource Tile}" Width="190" Margin="0,0,8,8"
+            <Button Style="{StaticResource Tile}" Margin="0,0,8,8"
                     Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                     AutomationProperties.Name="{Binding Title}">
                 <StackPanel>
-                    <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource Accent}"/>
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,8,0,0"/>
-                    <TextBlock Text="{Binding Text}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    <!-- Beside the icon: both questions fit on the page -->
+                    <DockPanel>
+                        <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Text}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                 </StackPanel>
             </Button>
         </DataTemplate>
@@ -111,7 +115,7 @@
                         </TextBlock.Style>
                     </TextBlock>
                 </DockPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Style="{StaticResource GutterScroll}" Margin="0,0,-16,0" Padding="0,0,16,0">
                     <ItemsControl ItemsSource="{Binding Checks}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="vm:SetupCheck">
@@ -185,8 +189,8 @@
                     <Button DockPanel.Dock="Right" Content="{l:T WelcomeApply}" Style="{StaticResource Primary}" Command="{Binding ApplyAdvancedCommand}" Padding="20,7"/>
                     <Button Content="{l:T WelcomeBack}" Command="{Binding BackCommand}" HorizontalAlignment="Left"/>
                 </DockPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,8,0">
+                <ScrollViewer Style="{StaticResource GutterScroll}" Margin="0,0,-16,0" Padding="0,0,16,0">
+                    <StackPanel>
                         <TextBlock Text="{l:T WelcomeSetupGear}" Style="{StaticResource SectionHead}"/>
                         <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding HasHeadphones}" AutomationProperties.Name="{l:T WelcomeGearHeadphones}"/><TextBlock Text="{l:T WelcomeGearHeadphones}" VerticalAlignment="Center"/></DockPanel>
                         <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding HasIems}" AutomationProperties.Name="{l:T WelcomeGearIems}"/><TextBlock Text="{l:T WelcomeGearIems}" VerticalAlignment="Center"/></DockPanel>
@@ -201,15 +205,24 @@
                         <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding WantHearing}" AutomationProperties.Name="{l:T WelcomeWantHearing}"/><TextBlock Text="{l:T WelcomeWantHearing}" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel>
                         <DockPanel Style="{StaticResource Row}"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding WantTools}" AutomationProperties.Name="{l:T WelcomeWantTools}"/><TextBlock Text="{l:T WelcomeWantTools}" VerticalAlignment="Center" TextWrapping="Wrap"/></DockPanel>
 
-                        <TextBlock Text="{l:T WelcomeSetupLayout}" Style="{StaticResource SectionHead}"/>
-                        <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton Style="{StaticResource Segment}" GroupName="WelcomeLayout" Content="{l:T WelcomeLayoutCards}"
-                                             IsChecked="{Binding ListLayout, Converter={x:Static vm:Converters.InverseBool}}"/>
-                                <RadioButton Style="{StaticResource Segment}" GroupName="WelcomeLayout" Content="{l:T WelcomeLayoutList}" IsChecked="{Binding ListLayout}"/>
-                            </StackPanel>
-                        </Border>
                     </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Both: how to see the panel -->
+            <DockPanel Visibility="{Binding IsViews, Converter={StaticResource BoolToVis}}">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="{l:T WelcomeViewsTitle}" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="{l:T WelcomeViewsText}" Style="{StaticResource Sub}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                </StackPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Content="{l:T WelcomeContinue}" Style="{StaticResource Primary}" Command="{Binding ViewsChosenCommand}" Padding="20,7"/>
+                    <Button Content="{l:T WelcomeBack}" Command="{Binding BackCommand}" HorizontalAlignment="Left"/>
+                </DockPanel>
+                <ScrollViewer Style="{StaticResource GutterScroll}" Margin="0,0,-16,0" Padding="0,0,16,0">
+                    <ItemsControl ItemsSource="{Binding Dashboard.Views}" ItemTemplate="{StaticResource ViewChoice}" Focusable="False" Margin="-4,0">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    </ItemsControl>
                 </ScrollViewer>
             </DockPanel>
 
@@ -223,8 +236,8 @@
                     <Button DockPanel.Dock="Right" Content="{l:T WelcomeTour}" Command="{Binding StartTourCommand}" Margin="0,0,10,0"/>
                     <Button Content="{l:T WelcomeBack}" Command="{Binding BackCommand}" HorizontalAlignment="Left"/>
                 </DockPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,12,8,0">
+                <ScrollViewer Style="{StaticResource GutterScroll}" Margin="0,0,-16,0" Padding="0,0,16,0">
+                    <StackPanel Margin="0,12,0,0">
                         <ItemsControl ItemsSource="{Binding SummaryLines}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -252,15 +265,15 @@
                     <Button DockPanel.Dock="Right" Content="{l:T WelcomeContinue}" Style="{StaticResource Primary}" Command="{Binding ApplyGuidedCommand}" Padding="20,7"/>
                     <Button Content="{l:T WelcomeBack}" Command="{Binding BackCommand}" HorizontalAlignment="Left"/>
                 </DockPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,4,0">
+                <ScrollViewer Style="{StaticResource GutterScroll}" Margin="0,0,-16,0" Padding="0,0,16,0">
+                    <StackPanel>
                         <TextBlock Text="{l:T WelcomeUseTitle}" Style="{StaticResource PageTitle}"/>
-                        <ItemsControl ItemsSource="{Binding Uses}" ItemTemplate="{StaticResource ChoiceTile}" Focusable="False" Margin="0,12,0,0">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl ItemsSource="{Binding Uses}" ItemTemplate="{StaticResource ChoiceTile}" Focusable="False" Margin="0,12,-8,0">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         </ItemsControl>
                         <TextBlock Text="{l:T WelcomeGearTitle}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
-                        <ItemsControl ItemsSource="{Binding Gear}" ItemTemplate="{StaticResource ChoiceTile}" Focusable="False" Margin="0,10,0,0">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl ItemsSource="{Binding Gear}" ItemTemplate="{StaticResource ChoiceTile}" Focusable="False" Margin="0,10,-8,0">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         </ItemsControl>
                         <TextBlock Text="{l:T WelcomeModelTitle}" FontWeight="SemiBold" Margin="0,6,0,0"/>
                         <TextBox Text="{Binding HeadphonesModel, UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,0" Height="30"

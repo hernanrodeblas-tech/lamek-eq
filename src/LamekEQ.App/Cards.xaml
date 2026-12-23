@@ -19,24 +19,118 @@
 
     <!-- Small heading inside a card, to order its groups of options -->
     <Style x:Key="SectionHead" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
         <Setter Property="Typography.Capitals" Value="AllSmallCaps"/>
         <Setter Property="Margin" Value="0,18,0,6"/>
     </Style>
 
+    <!-- Two features acting on the same thing: said where it happens (ProfileEditorViewModel.Order) -->
+    <Style x:Key="Notice" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource WarnSoftStroke}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Margin" Value="0,12,0,0"/>
+    </Style>
+
     <!-- ───────── Sound mode ───────── -->
+    <!-- What the chosen mode does, and the listener's own tone (the mode card, and the cockpit under its buttons) -->
+    <DataTemplate x:Key="ModeDetail" DataType="vm:ProfileEditorViewModel">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Sub}" Margin="0,10,0,0">
+                <Run Text="{Binding ModeDescription, Mode=OneWay}"/>
+                <Run Text="{l:T ModeTweakedNote}"/>
+            </TextBlock>
+
+            <!-- "Taste": the listener's own tone, by hand or from the tuner -->
+            <StackPanel Visibility="{Binding IsTaste, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                <DockPanel Style="{StaticResource SliderLabel}">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding TasteBassDb, StringFormat={}{0:+0.0;−0.0;0} dB}" Style="{StaticResource Sub}"/>
+                    <TextBlock Text="{l:T TasteBass}"/>
+                </DockPanel>
+                <Slider TickFrequency="0.1" Minimum="-6" Maximum="12" SmallChange="0.5" LargeChange="1" Value="{Binding TasteBassDb}" AutomationProperties.Name="{l:T TasteBass}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                <DockPanel Style="{StaticResource SliderLabel}">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding TasteVoiceDb, StringFormat={}{0:+0.0;−0.0;0} dB}" Style="{StaticResource Sub}"/>
+                    <TextBlock Text="{l:T TasteVoice}"/>
+                </DockPanel>
+                <Slider TickFrequency="0.1" Minimum="-6" Maximum="6" SmallChange="0.5" LargeChange="1" Value="{Binding TasteVoiceDb}" AutomationProperties.Name="{l:T TasteVoice}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                <DockPanel Style="{StaticResource SliderLabel}">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding TasteTrebleDb, StringFormat={}{0:+0.0;−0.0;0} dB}" Style="{StaticResource Sub}"/>
+                    <TextBlock Text="{l:T TasteTreble}"/>
+                </DockPanel>
+                <Slider TickFrequency="0.1" Minimum="-8" Maximum="8" SmallChange="0.5" LargeChange="1" Value="{Binding TasteTrebleDb}" AutomationProperties.Name="{l:T TasteTreble}"/>
+                    </StackPanel>
+                </Grid>
+                <DockPanel Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Content="{l:T TasteTune}" VerticalAlignment="Center" Margin="12,0,0,0"
+                            Command="{Binding DataContext.OpenTasteCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="{l:T TasteReset}" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding ResetTasteCommand}"/>
+                    <TextBlock Text="{Binding TasteText}" Style="{StaticResource Sub}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+            </StackPanel>
+            <Border Style="{StaticResource Notice}" Visibility="{Binding FidelityNotice, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding FidelityNotice}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
+                    <Button Content="{l:T OnlyCorrection}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding OnlyCorrectionCommand}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- A way of seeing the panel, chosen by its sketch (start assistant and Settings) -->
+    <DataTemplate x:Key="ViewChoice" DataType="vm:ViewOption">
+        <!-- The button is the whole card, behind what it shows: hover, focus and the chosen edge all take its full shape -->
+        <Grid Margin="4">
+            <RadioButton GroupName="DefaultView" IsChecked="{Binding IsDefault}" Cursor="Hand" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Description}">
+                <RadioButton.Template>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="b" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="10"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </RadioButton.Template>
+            </RadioButton>
+            <DockPanel Margin="12,11,12,10">
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding IsShown}" IsEnabled="{Binding CanHide}" VerticalAlignment="Center" AutomationProperties.Name="{l:T ViewShow}" AutomationProperties.HelpText="{Binding Title}"/>
+                    <TextBlock Text="{l:T ViewShow}" Style="{StaticResource Sub}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                </DockPanel>
+                <StackPanel IsHitTestVisible="False">
+                    <controls:ViewSketch View="{Binding Layout}" Height="66"/>
+                    <DockPanel Margin="0,9,0,0">
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoft}" CornerRadius="5" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{l:T ViewDefault}" FontSize="12.5" Foreground="{DynamicResource Accent}"/>
+                        </Border>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,0" MinHeight="33"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </DataTemplate>
+
     <DataTemplate x:Key="Card.Mode" DataType="vm:ProfileEditorViewModel">
         <StackPanel>
             <TextBlock Text="{l:T ModeTitle}" Style="{StaticResource H2}"/>
             <ItemsControl ItemsSource="{Binding Modes}" Margin="-4,10,-4,0">
                 <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><controls:ModesPanel/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:ModeOption">
-                        <Button Margin="4,0" Padding="6,10" Command="{Binding DataContext.SelectModeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        <Button Margin="4,0" Padding="2,10" Command="{Binding DataContext.SelectModeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding Mode}" AutomationProperties.Name="{Binding Name}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -69,10 +163,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Style="{StaticResource Sub}" Margin="0,10,0,0">
-                <Run Text="{Binding ModeDescription, Mode=OneWay}"/>
-                <Run Text="{l:T ModeTweakedNote}"/>
-            </TextBlock>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ModeDetail}" Focusable="False"/>
         </StackPanel>
     </DataTemplate>
 
@@ -82,11 +173,16 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Rectangle Width="14" Height="3" Fill="{DynamicResource Accent}" Margin="0,0,6,0"/>
-                    <TextBlock Text="{l:T GraphTotal}" Style="{StaticResource Sub}" Margin="0,0,14,0"/>
-                    <Rectangle Width="14" Height="2" Fill="{DynamicResource Muted}" Opacity="0.6" Margin="0,0,6,0"/>
-                    <TextBlock Text="{l:T GraphAutoEq}" Style="{StaticResource Sub}"/>
+                    <TextBlock Text="{l:T GraphTotal}" Style="{StaticResource Sub}"/>
+                    <StackPanel Orientation="Horizontal" Margin="14,0,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding AutoEqCurve.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style>
+                        </StackPanel.Style>
+                        <Rectangle Width="14" Height="2" Fill="{DynamicResource Muted}" Opacity="0.6" Margin="0,0,6,0"/>
+                        <TextBlock Text="{l:T GraphAutoEq}" Style="{StaticResource Sub}"/>
+                    </StackPanel>
                 </StackPanel>
-                <TextBlock Text="{l:T GraphTitle}" Style="{StaticResource H2}"/>
+                <TextBlock Text="{l:T GraphTitle}" Style="{StaticResource H2}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
             </DockPanel>
             <controls:ResponseGraph Height="170" Margin="0,10,0,0" Curve="{Binding TotalCurve}" SecondaryCurve="{Binding AutoEqCurve}"/>
         </StackPanel>
@@ -104,7 +200,7 @@
                     <Rectangle Width="14" Height="3" Fill="{DynamicResource Accent}" Margin="0,0,6,0"/>
                     <TextBlock Text="{l:T LegendCorrected}" Style="{StaticResource Sub}"/>
                 </StackPanel>
-                <TextBlock Text="{l:T MeasurementTitle}" Style="{StaticResource H2}"/>
+                <TextBlock Text="{l:T MeasurementTitle}" Style="{StaticResource H2}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
             </DockPanel>
             <controls:ResponseGraph Height="200" Margin="0,10,0,0" Series="{Binding MeasurementSeries}" MaxRangeDb="18"/>
             <TextBlock Text="{Binding MeasurementInfo}" Style="{StaticResource Sub}" Margin="0,8,0,0"/>
@@ -126,18 +222,13 @@
                 <TextBlock Text="{l:T AutoEqTitle}" Style="{StaticResource H2}" VerticalAlignment="Center"/>
             </DockPanel>
             <TextBlock Style="{StaticResource Sub}" Margin="0,6,0,10" Text="{Binding SourceDescription}"/>
-            <DockPanel Margin="0,0,0,10" Visibility="{Binding UseSquig, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="{l:T Target}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox Height="30" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberPath="Name"
-                          AutomationProperties.Name="{l:T Target}"/>
-            </DockPanel>
 
             <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="12,10" Margin="0,0,0,10"
                     Visibility="{Binding HasAutoEq, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="{l:T Remove}" Command="{Binding ClearAutoEqCommand}" VerticalAlignment="Center"/>
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoEqEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="{l:T ApplyAutoEq}"/>
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoEqEnabled}" VerticalAlignment="Center" Margin="10,0,8,0" AutomationProperties.Name="{l:T ApplyAutoEq}"/>
                         <StackPanel>
                             <TextBlock Text="{Binding AutoEqTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding AutoEqSubtitle}" Style="{StaticResource Sub}"/>
@@ -169,7 +260,13 @@
                            VerticalAlignment="Center" IsHitTestVisible="False"
                            Visibility="{Binding Text.IsEmpty, ElementName=SearchBox, Converter={StaticResource BoolToVis}}"/>
             </Grid>
-            <TextBlock Text="{Binding SearchStatus}" Style="{StaticResource Sub}" Margin="2,6,0,0"/>
+            <TextBlock Text="{Binding SearchStatus}" Margin="2,6,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Sub}">
+                        <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
             <ItemsControl ItemsSource="{Binding SearchResults}" Margin="0,6,0,0" MaxHeight="260">
                 <ItemsControl.Template>
                     <ControlTemplate TargetType="ItemsControl">
@@ -189,19 +286,143 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- What the correction aims at: one choice, a target curve or another model -->
+            <StackPanel Visibility="{Binding UseSquig, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{l:T AimTitle}" Style="{StaticResource SectionHead}"/>
+                <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" GroupName="Aim" Content="{l:T Target}" IsChecked="{Binding UseCurve}"/>
+                        <RadioButton Style="{StaticResource Segment}" GroupName="Aim" Content="{l:T AimLike}" IsChecked="{Binding UseModel}"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Visibility="{Binding UseCurve, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{l:T AimCurveDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+                    <ComboBox Height="30" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberPath="Name"
+                              AutomationProperties.Name="{l:T Target}"/>
+                </StackPanel>
+                <StackPanel Visibility="{Binding UseLike, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{l:T AimLikeDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+                    <TextBlock Text="{l:T AimLikeFirst}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"
+                               Visibility="{Binding CanImitate, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
+                    <StackPanel Visibility="{Binding CanImitate, Converter={StaticResource BoolToVis}}">
+                        <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="12,10" Margin="0,0,0,10" Visibility="{Binding HasLike, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding LikeText}" TextWrapping="Wrap"/>
+                        </Border>
+                        <Grid>
+                            <TextBox x:Name="LikeBox" AutomationProperties.Name="{l:T AimLike}" Text="{Binding LikeSearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{l:T AimLikeSearch}" Style="{StaticResource Sub}" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                       Visibility="{Binding Text.IsEmpty, ElementName=LikeBox, Converter={StaticResource BoolToVis}}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding LikeStatus}" Style="{StaticResource Sub}" Margin="2,6,0,0"/>
+                    <ItemsControl ItemsSource="{Binding LikeResults}" Margin="0,6,0,0" MaxHeight="260">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.ChooseLikeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" HorizontalContentAlignment="Stretch"
+                                        Background="Transparent" BorderBrush="Transparent" Padding="8,6" Margin="0,0,0,2">
+                                    <StackPanel HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Sub}"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+                <Border Style="{StaticResource Notice}" Visibility="{Binding LikeNotice, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding LikeNotice}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
+                        <Button Content="{l:T OnlyCorrection}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding OnlyCorrectionCommand}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </StackPanel>
     </DataTemplate>
 
+    <!-- ───────── Lab: hearing fit, blind comparison, 3D stage ───────── -->
+    <DataTemplate x:Key="Card.Lab" DataType="vm:ProfileEditorViewModel">
+        <StackPanel>
+            <TextBlock Text="{l:T LabTitle}" Style="{StaticResource H2}"/>
+            <TextBlock Text="{l:T LabDesc}" Style="{StaticResource Sub}"/>
+
+            <!-- Fit to your ears -->
+            <DockPanel Margin="0,16,0,0">
+                <TextBlock Text="&#xE767;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,2,14,0" VerticalAlignment="Top"/>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0" MinWidth="86" Content="{l:T LabOpen}"
+                        Command="{Binding DataContext.OpenEarFitCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <StackPanel>
+                    <TextBlock Text="{l:T EarFitTitle}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:T EarFitDesc}" Style="{StaticResource Sub}"/>
+                </StackPanel>
+            </DockPanel>
+            <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="12,10" Margin="0,10,0,0" Visibility="{Binding HasFit, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="{l:T Remove}" Command="{Binding RemoveFitCommand}" VerticalAlignment="Center"/>
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding FitEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="{l:T EarFitTitle}"/>
+                        <TextBlock Text="{Binding FitText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SliderLabel}">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding FitStrength, StringFormat=P0}" Style="{StaticResource Sub}"/>
+                        <TextBlock Text="{l:T Intensity}"/>
+                    </DockPanel>
+                    <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding FitStrength}" IsEnabled="{Binding FitEnabled}" AutomationProperties.Name="{l:T Intensity}"/>
+                    <TextBlock Text="{l:T FitOutdated}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Visibility="{Binding FitOutdated, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Tone tuner -->
+            <DockPanel Margin="0,18,0,0">
+                <TextBlock Text="&#xEB52;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,2,14,0" VerticalAlignment="Top"/>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0" MinWidth="86" Content="{l:T LabOpen}"
+                        Command="{Binding DataContext.OpenTasteCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <StackPanel>
+                    <TextBlock Text="{l:T TasteTitle}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:T TasteDesc}" Style="{StaticResource Sub}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Blind comparison -->
+            <DockPanel Margin="0,18,0,0">
+                <TextBlock Text="&#xE8CB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,2,14,0" VerticalAlignment="Top"/>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0" MinWidth="86" Content="{l:T LabOpen}"
+                        Command="{Binding DataContext.OpenBlindTestCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <StackPanel>
+                    <TextBlock Text="{l:T BlindTitle}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:T BlindDesc}" Style="{StaticResource Sub}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 3D stage -->
+            <DockPanel Margin="0,18,0,0">
+                <TextBlock Text="&#xE7F6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,2,14,0" VerticalAlignment="Top"/>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0" MinWidth="86" Content="{l:T LabOpen}"
+                        Command="{Binding DataContext.OpenStageCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <StackPanel>
+                    <TextBlock Text="{l:T StageTitle}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:T StageDesc}" Style="{StaticResource Sub}"/>
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </DataTemplate>
     <!-- ───────── Parametric EQ ───────── -->
     <DataTemplate x:Key="Card.ParametricEq" DataType="vm:ProfileEditorViewModel">
         <StackPanel>
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Style="{StaticResource Ghost}" Content="{l:T Clear}" Command="{Binding ResetBandsCommand}" Margin="0,0,6,0" VerticalAlignment="Top"/>
-                    <Button Content="{l:T AddBand}" Command="{Binding AddCustomBandCommand}" VerticalAlignment="Top"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                    <Button Style="{StaticResource Ghost}" Content="{l:T Clear}" Command="{Binding ResetBandsCommand}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <Button Content="{l:T AddBand}" Command="{Binding AddCustomBandCommand}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock Text="{l:T EqTitle}" Style="{StaticResource H2}"/>
+                    <TextBlock Text="{l:T EqTitle}" Style="{StaticResource H2}" TextWrapping="Wrap"/>
                     <TextBlock Text="{l:T EqDesc}" Style="{StaticResource Sub}"/>
                 </StackPanel>
             </DockPanel>
@@ -209,15 +430,15 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="46"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="78"/>
+                    <ColumnDefinition Width="74"/>
                     <ColumnDefinition Width="64"/>
                     <ColumnDefinition Width="60"/>
                     <ColumnDefinition Width="28"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="1" Text="{l:T ColType}" Style="{StaticResource Sub}"/>
-                <TextBlock Grid.Column="2" Text="Hz" Style="{StaticResource Sub}" Margin="4,0"/>
-                <TextBlock Grid.Column="3" Text="dB" Style="{StaticResource Sub}" Margin="4,0"/>
-                <TextBlock Grid.Column="4" Text="Q" Style="{StaticResource Sub}" Margin="4,0"/>
+                <TextBlock Grid.Column="2" Text="Hz" Style="{StaticResource Sub}" TextAlignment="Center"/>
+                <TextBlock Grid.Column="3" Text="dB" Style="{StaticResource Sub}" TextAlignment="Center"/>
+                <TextBlock Grid.Column="4" Text="Q" Style="{StaticResource Sub}" TextAlignment="Center"/>
             </Grid>
             <ItemsControl ItemsSource="{Binding Bands}">
                 <ItemsControl.ItemTemplate>
@@ -226,7 +447,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="46"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="78"/>
+                                <ColumnDefinition Width="74"/>
                                 <ColumnDefinition Width="64"/>
                                 <ColumnDefinition Width="60"/>
                                 <ColumnDefinition Width="28"/>
@@ -234,9 +455,9 @@
                             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Enabled}" VerticalAlignment="Center" AutomationProperties.Name="{l:T BandActive}"/>
                             <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:BandViewModel.Types}" SelectedValuePath="Type" DisplayMemberPath="Name"
                                       SelectedValue="{Binding Type}" Height="30"/>
-                            <TextBox Grid.Column="2" Margin="3,0" Padding="4,5" TextAlignment="Center" Text="{Binding FrequencyHz, StringFormat=0.#}"/>
-                            <TextBox Grid.Column="3" Margin="3,0" Padding="4,5" TextAlignment="Center" Text="{Binding GainDb, StringFormat=0.0#}"/>
-                            <TextBox Grid.Column="4" Margin="3,0" Padding="4,5" TextAlignment="Center" Text="{Binding Q, StringFormat=0.0##}"/>
+                            <TextBox Grid.Column="2" Margin="3,0" Padding="4,3" TextAlignment="Center" Text="{Binding FrequencyHz, StringFormat=0.#}"/>
+                            <TextBox Grid.Column="3" Margin="3,0" Padding="4,3" TextAlignment="Center" Text="{Binding GainDb, StringFormat=0.0#}"/>
+                            <TextBox Grid.Column="4" Margin="3,0" Padding="4,3" TextAlignment="Center" Text="{Binding Q, StringFormat=0.0##}"/>
                             <Button Grid.Column="5" Style="{StaticResource Ghost}" Content="✕" ToolTip="{l:T RemoveBand}"
                                     Command="{Binding DataContext.RemoveBandCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"/>
@@ -248,43 +469,41 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ───────── Bass ───────── -->
+    <!-- ───────── Bass: boost or psychoacoustic, one at a time ───────── -->
     <DataTemplate x:Key="Card.Bass" DataType="vm:ProfileEditorViewModel">
         <StackPanel>
-            <DockPanel>
-                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BassEnabled}" VerticalAlignment="Center" AutomationProperties.Name="{l:T BassTitle}"/>
-                <TextBlock Text="{l:T BassTitle}" Style="{StaticResource H2}"/>
-            </DockPanel>
-            <StackPanel IsEnabled="{Binding BassEnabled}">
+            <TextBlock Text="{l:T BassTitle}" Style="{StaticResource H2}"/>
+            <TextBlock Text="{l:T BassDesc}" Style="{StaticResource Sub}"/>
+            <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left" Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Bass" Content="{l:T SpaceOffLabel}" IsChecked="{Binding BassOff}"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Bass" Content="{l:T BassBoostLabel}" IsChecked="{Binding BassBoost}"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Bass" Content="{l:T BassHarmonicsLabel}" IsChecked="{Binding BassHarmonics}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Notice}" Visibility="{Binding BassNotice, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding BassNotice}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
+                    <Button Content="{l:T KeepOneBass}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding KeepOneBassCommand}" Visibility="{Binding BassTwice, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+            <StackPanel Visibility="{Binding BassBoost, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{l:T BassBoostDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <DockPanel Style="{StaticResource SliderLabel}">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding BassGainDb, StringFormat=+0.0 dB}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T BassAmount}"/>
                 </DockPanel>
-                <Slider Minimum="0" Maximum="15" SmallChange="0.5" LargeChange="1" Value="{Binding BassGainDb}"/>
+                <Slider TickFrequency="0.1" Minimum="0" Maximum="15" SmallChange="0.5" LargeChange="1" Value="{Binding BassGainDb}"/>
                 <DockPanel Style="{StaticResource SliderLabel}">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding BassFrequencyHz, StringFormat=0 Hz}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T BassUpTo}"/>
                 </DockPanel>
-                <Slider Minimum="40" Maximum="200" SmallChange="5" LargeChange="10" Value="{Binding BassFrequencyHz}"/>
+                <Slider TickFrequency="1" Minimum="40" Maximum="200" SmallChange="5" LargeChange="10" Value="{Binding BassFrequencyHz}"/>
                 <CheckBox Style="{StaticResource Switch}" Content="{l:T BassDynamic}" IsChecked="{Binding BassDynamic}" Margin="0,14,0,0"/>
                 <TextBlock Text="{l:T BassDynamicDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
-            <TextBlock Text="{l:T PluginMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,10,0,0"
-                       Visibility="{Binding BassPluginMissing, Converter={StaticResource BoolToVis}}"/>
-        </StackPanel>
-    </DataTemplate>
-
-    <!-- ───────── Psychoacoustic bass ───────── -->
-    <DataTemplate x:Key="Card.VirtualBass" DataType="vm:ProfileEditorViewModel">
-        <StackPanel>
-            <DockPanel>
-                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding VirtualBassEnabled}" VerticalAlignment="Top" AutomationProperties.Name="{l:T VirtualBassTitle}"/>
-                <StackPanel Margin="0,0,12,0">
-                    <TextBlock Text="{l:T VirtualBassTitle}" Style="{StaticResource H2}"/>
-                    <TextBlock Text="{l:T VirtualBassDesc}" Style="{StaticResource Sub}"/>
-                </StackPanel>
-            </DockPanel>
-            <StackPanel IsEnabled="{Binding VirtualBassEnabled}">
+            <StackPanel Visibility="{Binding VirtualBassEnabled, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{l:T VirtualBassDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <DockPanel Style="{StaticResource SliderLabel}">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding VirtualBassAmount, StringFormat=P0}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T Intensity}"/>
@@ -295,12 +514,12 @@
                     <TextBlock DockPanel.Dock="Right" Text="{Binding VirtualBassFrequencyHz, StringFormat=0 Hz}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T VirtualBassBelow}"/>
                 </DockPanel>
-                <Slider Minimum="40" Maximum="160" SmallChange="5" LargeChange="10" Value="{Binding VirtualBassFrequencyHz}"/>
+                <Slider TickFrequency="1" Minimum="40" Maximum="160" SmallChange="5" LargeChange="10" Value="{Binding VirtualBassFrequencyHz}"/>
                 <TextBlock Text="{l:T VirtualBassBelowHint}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 <TextBlock Text="{l:T VirtualBassNote}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,10,0,0" FontStyle="Italic"/>
             </StackPanel>
             <TextBlock Text="{l:T PluginMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,10,0,0"
-                       Visibility="{Binding PluginMissing, Converter={StaticResource BoolToVis}}"/>
+                       Visibility="{Binding BassPluginMissing, Converter={StaticResource BoolToVis}}"/>
         </StackPanel>
     </DataTemplate>
 
@@ -369,6 +588,8 @@
                 </Border>
                 <TextBlock Text="{Binding HrtfText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <TextBlock Text="{l:T HeadOneAtATime}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                <Button Style="{StaticResource Ghost}" Content="{l:T StageOpenFromSpace}" Foreground="{DynamicResource Accent}" Padding="0,2" Margin="0,6,0,0" HorizontalAlignment="Left"
+                        Command="{Binding DataContext.OpenStageCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
                 <!-- SOFA: the files imported so far, and another -->
                 <DockPanel Margin="0,8,0,0" Visibility="{Binding HeadSofa, Converter={StaticResource BoolToVis}}">
                     <Button DockPanel.Dock="Right" Content="{l:T HrtfImport}" Command="{Binding ImportHrtfCommand}" ToolTip="{l:T HrtfImportTip}" Margin="8,0,0,0"/>
@@ -386,7 +607,7 @@
                 </StackPanel>
                 <TextBlock Text="{l:T HrtfImporting}" Style="{StaticResource Sub}" Margin="0,6,0,0"
                            Visibility="{Binding HrtfImporting, Converter={StaticResource BoolToVis}}"/>
-                <TextBlock Text="{Binding HrtfError}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"
+                <TextBlock Text="{Binding HrtfError}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" FontSize="12.5" Margin="0,6,0,0"
                            Visibility="{Binding HrtfError, Converter={x:Static vm:Converters.NotNullToVisible}}"/>
 
                 <!-- 2. Virtual speakers -->
@@ -402,7 +623,7 @@
                     <TextBlock Text="{l:T SpeakerLayout}" VerticalAlignment="Center"/>
                 </DockPanel>
                 <TextBlock Text="{l:T SpeakerLayoutDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                <TextBlock Text="{l:T SpeakerLayoutBridge}" Foreground="{DynamicResource Accent}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                <TextBlock Text="{l:T SpeakerLayoutBridge}" Foreground="{DynamicResource Accent}" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0"
                            Visibility="{Binding BridgeActive, Converter={StaticResource BoolToVis}}"/>
                 <StackPanel Visibility="{Binding Upmix51, Converter={StaticResource BoolToVis}}">
                     <DockPanel Style="{StaticResource SliderLabel}">
@@ -527,39 +748,34 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ───────── Volume boost (DSP plugin) ───────── -->
-    <DataTemplate x:Key="Card.Boost" DataType="vm:ProfileEditorViewModel">
+    <!-- ───────── Level: louder or evened out, one at a time (DSP plugin) ───────── -->
+    <DataTemplate x:Key="Card.Level" DataType="vm:ProfileEditorViewModel">
         <StackPanel>
-            <DockPanel>
-                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding BoostEnabled}" VerticalAlignment="Top" AutomationProperties.Name="{l:T BoostTitle}"/>
-                <StackPanel Margin="0,0,12,0">
-                    <TextBlock Text="{l:T BoostTitle}" Style="{StaticResource H2}"/>
-                    <TextBlock Text="{l:T BoostDesc}" Style="{StaticResource Sub}"/>
+            <TextBlock Text="{l:T LevelTitle}" Style="{StaticResource H2}"/>
+            <TextBlock Text="{l:T LevelDesc}" Style="{StaticResource Sub}"/>
+            <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left" Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Level" Content="{l:T LevelNormal}" IsChecked="{Binding LevelNormal}"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Level" Content="{l:T BoostTitle}" IsChecked="{Binding LevelBoost}"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Level" Content="{l:T NightTitle}" IsChecked="{Binding LevelNight}"/>
                 </StackPanel>
-            </DockPanel>
-            <StackPanel IsEnabled="{Binding BoostEnabled}">
+            </Border>
+            <Border Style="{StaticResource Notice}" Visibility="{Binding LevelNotice, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding LevelNotice}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
+                    <Button Content="{l:T KeepOneLevel}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding KeepOneLevelCommand}"/>
+                </StackPanel>
+            </Border>
+            <StackPanel Visibility="{Binding LevelBoost, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{l:T BoostDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <DockPanel Style="{StaticResource SliderLabel}">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding BoostGainDb, StringFormat=+0.0 dB}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T BoostAmount}"/>
                 </DockPanel>
-                <Slider Minimum="0" Maximum="12" SmallChange="0.5" LargeChange="1" Value="{Binding BoostGainDb}" AutomationProperties.Name="{l:T BoostAmount}"/>
+                <Slider TickFrequency="0.1" Minimum="0" Maximum="12" SmallChange="0.5" LargeChange="1" Value="{Binding BoostGainDb}" AutomationProperties.Name="{l:T BoostAmount}"/>
             </StackPanel>
-            <TextBlock Text="{l:T PluginMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,10,0,0"
-                       Visibility="{Binding PluginMissing, Converter={StaticResource BoolToVis}}"/>
-        </StackPanel>
-    </DataTemplate>
-
-    <!-- ───────── Night mode (DSP plugin) ───────── -->
-    <DataTemplate x:Key="Card.Night" DataType="vm:ProfileEditorViewModel">
-        <StackPanel>
-            <DockPanel>
-                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding NightEnabled}" VerticalAlignment="Top" AutomationProperties.Name="{l:T NightTitle}"/>
-                <StackPanel Margin="0,0,12,0">
-                    <TextBlock Text="{l:T NightTitle}" Style="{StaticResource H2}"/>
-                    <TextBlock Text="{l:T NightDesc}" Style="{StaticResource Sub}"/>
-                </StackPanel>
-            </DockPanel>
-            <StackPanel IsEnabled="{Binding NightEnabled}">
+            <StackPanel Visibility="{Binding NightEnabled, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{l:T NightDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <DockPanel Style="{StaticResource SliderLabel}">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding NightAmount, StringFormat=P0}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T Intensity}"/>
@@ -591,7 +807,7 @@
                     <TextBlock DockPanel.Dock="Right" Text="{Binding ExciterFrequencyHz, StringFormat=0 Hz}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T ExciterAbove}"/>
                 </DockPanel>
-                <Slider Minimum="2000" Maximum="8000" SmallChange="100" LargeChange="500" Value="{Binding ExciterFrequencyHz}"/>
+                <Slider TickFrequency="100" Minimum="2000" Maximum="8000" SmallChange="100" LargeChange="500" Value="{Binding ExciterFrequencyHz}"/>
             </StackPanel>
             <TextBlock Text="{l:T PluginMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,10,0,0"
                        Visibility="{Binding PluginMissing, Converter={StaticResource BoolToVis}}"/>
@@ -643,6 +859,11 @@
                 <CheckBox Style="{StaticResource Switch}" Content="{l:T HapticFollowMode}" IsChecked="{Binding HapticFollowMode}" Margin="0,14,0,0"/>
                 <TextBlock Text="{l:T HapticFollowHint}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
+            <Border Style="{StaticResource Notice}" Visibility="{Binding HapticNotice, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding HapticNotice}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
             <!-- Outside the panel above: the test is useful before switching the vibration on (Use … Hz switches it on). -->
             <Button Content="{l:T HapticTestButton}" Command="{Binding OpenHapticTestCommand}" HorizontalAlignment="Left" Margin="0,14,0,0"/>
             <TextBlock Text="{l:T PluginMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,10,0,0"
@@ -654,13 +875,18 @@
     <DataTemplate x:Key="Card.Dialogue" DataType="vm:ProfileEditorViewModel">
         <StackPanel>
             <DockPanel>
-                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DialogueEnabled}" VerticalAlignment="Top" AutomationProperties.Name="{l:T DialogueTitle}"/>
+                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DialogueEnabled}" IsEnabled="{Binding DialogueAllowed}" VerticalAlignment="Top" AutomationProperties.Name="{l:T DialogueTitle}"/>
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Text="{l:T DialogueTitle}" Style="{StaticResource H2}"/>
                     <TextBlock Text="{l:T DialogueDesc}" Style="{StaticResource Sub}"/>
                 </StackPanel>
             </DockPanel>
-            <StackPanel IsEnabled="{Binding DialogueEnabled}">
+            <Border Style="{StaticResource Notice}" Visibility="{Binding DialogueNotice, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding DialogueNotice}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <StackPanel IsEnabled="{Binding DialogueEnabled}" Visibility="{Binding DialogueAllowed, Converter={StaticResource BoolToVis}}">
                 <DockPanel Style="{StaticResource SliderLabel}">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding DialogueAmount, StringFormat=P0}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T Intensity}"/>
@@ -687,7 +913,7 @@
                         Visibility="{Binding ApoMissing, Converter={StaticResource BoolToVis}}">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Content="{l:T OpenDeviceSelector}" Command="{Binding OpenDeviceSelector}" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                        <TextBlock Text="{l:T MicApoMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" FontSize="12"/>
+                        <TextBlock Text="{l:T MicApoMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" FontSize="12.5"/>
                     </DockPanel>
                 </Border>
                 <CheckBox Style="{StaticResource Switch}" Content="{l:T MicLowCut}" IsChecked="{Binding LowCut}" Margin="0,14,0,0"/>
@@ -705,7 +931,7 @@
                     <TextBlock DockPanel.Dock="Right" Text="{Binding GainDb, StringFormat=+0.0 dB}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T MicGain}"/>
                 </DockPanel>
-                <Slider Minimum="0" Maximum="12" SmallChange="0.5" LargeChange="1" Value="{Binding GainDb}" AutomationProperties.Name="{l:T MicGain}"/>
+                <Slider TickFrequency="0.1" Minimum="0" Maximum="12" SmallChange="0.5" LargeChange="1" Value="{Binding GainDb}" AutomationProperties.Name="{l:T MicGain}"/>
             </StackPanel>
             <TextBlock Text="{l:T PluginMissing}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,10,0,0"
                        Visibility="{Binding PluginMissing, Converter={StaticResource BoolToVis}}"/>
@@ -723,7 +949,7 @@
                 </StackPanel>
             </DockPanel>
             <StackPanel IsEnabled="{Binding Enabled}">
-                <TextBlock Text="{Binding LevelText}" FontSize="15" FontWeight="SemiBold" Margin="0,14,0,0"/>
+                <TextBlock Text="{Binding LevelText}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,14,0,0"/>
                 <DockPanel Margin="0,12,0,4">
                     <TextBlock DockPanel.Dock="Right" Text="{Binding TodayText}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{Binding WeekText}"/>
@@ -744,7 +970,7 @@
                     <TextBlock DockPanel.Dock="Right" Text="{Binding HeadphoneSpl, StringFormat=0 dB SPL}" Style="{StaticResource Sub}"/>
                     <TextBlock Text="{l:T HearingSpl}"/>
                 </DockPanel>
-                <Slider Minimum="85" Maximum="125" SmallChange="1" LargeChange="5" Value="{Binding HeadphoneSpl}" AutomationProperties.Name="{l:T HearingSpl}"/>
+                <Slider TickFrequency="1" Minimum="85" Maximum="125" SmallChange="1" LargeChange="5" Value="{Binding HeadphoneSpl}" AutomationProperties.Name="{l:T HearingSpl}"/>
                 <TextBlock Text="{l:T HearingSplHelp}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <DockPanel Margin="0,12,0,0">
                     <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="{l:T HearingClear}" Command="{Binding ClearHistoryCommand}" VerticalAlignment="Center"/>
@@ -801,7 +1027,7 @@
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Volume, StringFormat={}{0:0} %}" Style="{StaticResource Sub}" Width="40"
                                        TextAlignment="Right" VerticalAlignment="Center"/>
                             <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="12.5"/>
-                            <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding Volume}"
+                            <Slider TickFrequency="1" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding Volume}"
                                     IsEnabled="{Binding Muted, Converter={x:Static vm:Converters.InverseBool}}"
                                     AutomationProperties.Name="{Binding Name}"/>
                         </DockPanel>
@@ -837,20 +1063,23 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- The program with its list, then what to do with it: two rows, so the name fits in half a column too -->
             <DockPanel Margin="0,8,0,0">
-                <Button DockPanel.Dock="Right" Content="{l:T AddRule}" Command="{Binding AddRuleCommand}" Margin="8,0,0,0"/>
-                <ComboBox DockPanel.Dock="Right" Width="120" Height="30" Margin="8,0,0,0" ItemsSource="{Binding ModeChoices}"
-                          SelectedValuePath="Mode" DisplayMemberPath="Name" SelectedValue="{Binding NewMode}"/>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="⟳" Command="{Binding RefreshCandidatesCommand}"
+                        ToolTip="{l:T RefreshAppsTip}" AutomationProperties.Name="{l:T RefreshAppsTip}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 <ComboBox DockPanel.Dock="Right" Width="34" Height="30" Margin="6,0,0,0" ItemsSource="{Binding Candidates}" SelectedItem="{Binding SelectedCandidate}"
                           ToolTip="{l:T RefreshAppsTip}" AutomationProperties.Name="{l:T RefreshAppsTip}"/>
                 <Grid>
-                    <TextBox x:Name="ProcessBox" Text="{Binding NewProcess, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T AppPlaceholder}"/>
-                    <TextBlock Text="{l:T AppPlaceholder}" Style="{StaticResource Sub}" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                    <TextBox x:Name="ProcessBox" Height="30" Text="{Binding NewProcess, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T AppPlaceholder}"/>
+                    <TextBlock Text="{l:T AppPlaceholder}" Style="{StaticResource Sub}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="10,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False"
                                Visibility="{Binding Text.IsEmpty, ElementName=ProcessBox, Converter={StaticResource BoolToVis}}"/>
                 </Grid>
             </DockPanel>
-            <Button Style="{StaticResource Ghost}" Content="⟳" HorizontalAlignment="Left" Command="{Binding RefreshCandidatesCommand}"
-                    ToolTip="{l:T RefreshAppsTip}" AutomationProperties.Name="{l:T RefreshAppsTip}" Margin="0,4,0,0"/>
+            <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="{l:T AddRule}" Command="{Binding AddRuleCommand}" Margin="8,0,0,0"/>
+                <ComboBox Height="30" ItemsSource="{Binding ModeChoices}"
+                          SelectedValuePath="Mode" DisplayMemberPath="Name" SelectedValue="{Binding NewMode}"/>
+            </DockPanel>
         </StackPanel>
     </DataTemplate>
 
@@ -877,7 +1106,7 @@
                                          AutomationProperties.Name="{Binding Title}"/>
                                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                             </DockPanel>
-                            <TextBlock Text="{l:T HotkeyFailed}" Foreground="{DynamicResource Danger}" FontSize="11.5" Margin="0,2,0,0"
+                            <TextBlock Text="{l:T HotkeyFailed}" Foreground="{DynamicResource Danger}" FontSize="12" Margin="0,2,0,0"
                                        Visibility="{Binding Failed, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                     </DataTemplate>

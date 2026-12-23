@@ -273,13 +273,44 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     [ObservableProperty] private string? _measurementInfo;
     [ObservableProperty] private int _otherMeasurementCount;
 
+    // ───────────── The listener's own fit (hearing test, card "Lab") ─────────────
+
+    [ObservableProperty] private Core.Lab.HearingFit? _hearingFit;
+    [ObservableProperty] private bool _fitEnabled = true;
+    /// <summary>0..1 share of the calculated compensation.</summary>
+    [ObservableProperty] private double _fitStrength = Core.Lab.HearingFit.DefaultStrength;
+
+    public bool HasFit => HearingFit is not null;
+    public string FitText => HearingFit is { } f ? Loc.F("FitTaken", f.Taken.ToString("d", System.Globalization.CultureInfo.CurrentCulture)) : "";
+    /// <summary>The headphone correction changed since the test, so the fit describes another sound.</summary>
+    public bool FitOutdated => HearingFit is { } f && f.Correction != CorrectionName;
+    public string? CorrectionName => AutoEq is { } a && AutoEqEnabled ? $"{a.Name}|{a.Source}|{a.Target}|{a.Like?.Name}|{(a.IsPerEar ? "each ear" : "both")}" : null;
+
+    partial void OnFitStrengthChanged(double value)
+    {
+        if (!_loading && HearingFit is { } f) HearingFit = f.WithStrength(Math.Round(value, 2));
+    }
+
+    [RelayCommand]
+    private void RemoveFit() => HearingFit = null;
+
+    /// <summary>Takes a test's result into this profile.</summary>
+    public void UseFit(Core.Lab.HearingFit fit)
+    {
+        _loading = true; // one change for the three values
+        FitEnabled = true;
+        FitStrength = fit.Strength;
+        _loading = false;
+        HearingFit = fit;
+    }
+
     public bool HasAutoEq => AutoEq is not null;
     public string AutoEqTitle => AutoEq?.Name ?? "";
     public string AutoEqSubtitle => AutoEq switch
     {
         null => "",
-        { IsSquig: true, IsAveraged: true } a => Loc.F("SquigAvgSubtitle", a.Averaged!.Count, string.Join(", ", a.Averaged.Select(m => m.SiteName)), a.Target, a.Filters.Count, a.ErrorBeforeDb ?? 0, a.ErrorAfterDb ?? 0),
-        { IsSquig: true } a => Loc.F("SquigSubtitle", a.Source, a.Target, a.Filters.Count, a.ErrorBeforeDb ?? 0, a.ErrorAfterDb ?? 0),
+        { IsSquig: true, IsAveraged: true } a => Loc.F("SquigAvgSubtitle", a.Averaged!.Count, string.Join(", ", a.Averaged.Select(m => m.SiteName)), AimText(a), a.Filters.Count, a.ErrorBeforeDb ?? 0, a.ErrorAfterDb ?? 0),
+        { IsSquig: true } a => Loc.F("SquigSubtitle", a.Source, AimText(a), a.Filters.Count, a.ErrorBeforeDb ?? 0, a.ErrorAfterDb ?? 0),
         var a => Loc.F("AutoEqSubtitle", a.Source, a.Filters.Count),
     };
     public bool CanOpenMeasurement => AutoEq is { IsSquig: true, DatabaseUrl: not null };
@@ -303,6 +334,11 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         Enabled = p.Enabled;
         AutoEq = p.AutoEq;
         AutoEqEnabled = p.AutoEq?.Enabled ?? true;
+        LoadTaste(p.Taste);
+        _useLike = p.AutoEq?.Like is not null;
+        HearingFit = p.HearingFit;
+        FitEnabled = p.HearingFit?.Enabled ?? true;
+        FitStrength = p.HearingFit?.Strength ?? Core.Lab.HearingFit.DefaultStrength;
         if (p.AutoEq is { IsSquig: true } sq)
         {
             _useSquig = true;
@@ -358,6 +394,10 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
 
     private void OnLanguageChanged()
     {
+        OnPropertyChanged(nameof(FitText));
+        OnPropertyChanged(nameof(TasteText));
+        OnPropertyChanged(nameof(LikeText));
+        NotifyOrder();
         OnPropertyChanged(nameof(AutoEqSubtitle));
         OnPropertyChanged(nameof(HrtfText));
         OnPropertyChanged(nameof(SourceDescription));
@@ -380,8 +420,10 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         Id = _id,
         Name = string.IsNullOrWhiteSpace(Name) ? Loc.F("DefaultProfileName", 1) : Name.Trim(),
         Mode = Mode,
+        Taste = ToTaste(),
         Enabled = Enabled,
         AutoEq = AutoEq is null ? null : AutoEq with { Enabled = AutoEqEnabled },
+        HearingFit = HearingFit is null ? null : HearingFit with { Enabled = FitEnabled },
         CustomFilters = Bands.Select(b => b.ToFilter()).ToList(),
         Bass = new BassSettings { Enabled = BassEnabled, GainDb = Math.Round(BassGainDb, 1), FrequencyHz = Math.Round(BassFrequencyHz), Dynamic = BassDynamic },
         VirtualBass = new VirtualBassSettings { Enabled = VirtualBassEnabled, Amount = Math.Round(VirtualBassAmount, 2), FrequencyHz = Math.Round(VirtualBassFrequencyHz) },
@@ -416,15 +458,26 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (e.PropertyName is { } derived && Derived.Contains(derived)) return;
         switch (e.PropertyName)
         {
             case nameof(SearchText):
                 _ = SearchAsync(SearchText);
                 return;
+            case nameof(HearingFit):
+                OnPropertyChanged(nameof(HasFit));
+                OnPropertyChanged(nameof(FitText));
+                OnPropertyChanged(nameof(FitOutdated));
+                break;
             case nameof(AutoEqEnabled):
                 OnPropertyChanged(nameof(CanPerEar));
+                OnPropertyChanged(nameof(FitOutdated));
                 break;
             case nameof(AutoEq):
+                OnPropertyChanged(nameof(CanImitate));
+                OnPropertyChanged(nameof(HasLike));
+                OnPropertyChanged(nameof(LikeText));
+                OnPropertyChanged(nameof(FitOutdated));
                 OnPropertyChanged(nameof(HasAutoEq));
                 OnPropertyChanged(nameof(AutoEqTitle));
                 OnPropertyChanged(nameof(AutoEqSubtitle));
@@ -469,6 +522,26 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             case nameof(CrossfeedStrength):
                 OnPropertyChanged(nameof(CrossfeedText));
                 break;
+            // One bass and one level at a time, whichever way it is switched on.
+            case nameof(BassEnabled):
+                if (!_loading && BassEnabled && VirtualBassEnabled) { _loading = true; VirtualBassEnabled = false; _loading = false; }
+                NotifyBass();
+                break;
+            case nameof(VirtualBassEnabled):
+                if (!_loading && VirtualBassEnabled && BassEnabled) { _loading = true; BassEnabled = false; _loading = false; }
+                NotifyBass();
+                break;
+            case nameof(BoostEnabled):
+                if (!_loading && BoostEnabled && NightEnabled) { _loading = true; NightEnabled = false; _loading = false; }
+                NotifyLevel();
+                break;
+            case nameof(NightEnabled):
+                if (!_loading && NightEnabled && BoostEnabled) { _loading = true; BoostEnabled = false; _loading = false; }
+                NotifyLevel();
+                break;
+            case nameof(TasteTuned):
+                OnPropertyChanged(nameof(TasteText));
+                break;
             // Crossfeed and 3D both shape the stereo image: switching one on switches the other off.
             case nameof(CrossfeedEnabled):
                 if (!_loading && CrossfeedEnabled && SurroundEnabled) { _loading = true; SurroundEnabled = false; _loading = false; }
@@ -486,6 +559,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             case nameof(Mode):
                 foreach (var m in Modes) m.IsSelected = m.Mode == Mode;
                 OnPropertyChanged(nameof(ModeDescription));
+                OnPropertyChanged(nameof(IsTaste));
                 break;
             case nameof(OtherMeasurementCount):
                 OnPropertyChanged(nameof(CanAverage));
@@ -499,7 +573,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 return;
             case nameof(SelectedTarget):
                 // Re-fit the chosen squig.link measurement towards the new target.
-                if (!_loading && AutoEq is { IsSquig: true } current)
+                if (!_loading && !UseLike && AutoEq is { IsSquig: true } current)
                     _ = FitSquigAsync(CurrentEntries(current), SelectedTarget, current.IsPerEar);
                 return;
             case nameof(SearchStatus) or nameof(IsSearching) or nameof(TotalCurve) or nameof(AutoEqCurve)
@@ -510,6 +584,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 or nameof(CrossfeedText) or nameof(BassPluginMissing) or nameof(HrtfError) or nameof(HasHrtf) or nameof(HrtfText) or nameof(HrtfImporting) or nameof(HapticRangeText)
                 or nameof(HeadModel) or nameof(HeadKu100) or nameof(HasCustomHrtf) or nameof(RoomStudio) or nameof(RoomLiving) or nameof(RoomCinema)
                 or nameof(IsHesuvi) or nameof(ShowStageAndRoom) or nameof(SpaceOff) or nameof(SpaceCrossfeed) or nameof(Space3D)
+                or nameof(HasFit) or nameof(FitText) or nameof(FitOutdated)
                 or nameof(HeadSofa) or nameof(HeadHesuvi) or nameof(ImportedSofa) or nameof(HesuviChoices) or nameof(CurrentSofa) or nameof(CurrentHesuvi)
                 or nameof(BridgeActive) or nameof(ShowSpaceChoice) or nameof(ShowSpaceOffDesc) or nameof(ShowCrossfeed) or nameof(Show3DOptions):
                 return;
@@ -552,7 +627,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 else
                     _measurementLeft = _measurementRight = null;
                 var m = await _squig.GetAverageMeasurementAsync(entries, cts.Token);
-                var t = await _squig.GetTargetAsync(target, cts.Token);
+                var t = await AimAsync(target, selection.Like, cts.Token);
                 if (cts.IsCancellationRequested) return;
                 (_measurement, _measurementTarget) = (m, t);
                 // How many other reviewers measured the same model (uses the cached index when there is one).
@@ -603,7 +678,8 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         var mid = Enumerable.Range(0, hz.Length).Where(i => hz[i] is >= 300 and <= 3000).ToArray();
         // One level for every curve (from the L/R average), so a per-ear level difference stays visible.
         double offset = mid.Average(i => m[i] - t[i]), tMean = mid.Average(i => t[i]);
-        var p = ToProfile();
+        // Without the fit to the listener: it makes up for the ears, and against the target it would look like an error.
+        var p = ToProfile() with { HearingFit = null };
 
         // Per-ear correction: one measured and one corrected curve per ear (the right one in lighter colours).
         var channels = p.AutoEq is { IsPerEar: true } && _measurementLeft is not null && _measurementRight is not null
@@ -646,7 +722,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         if (AutoEq is not { IsSquig: true } current) return;
         var entries = CurrentEntries(current);
         var target = SquigClient.Targets.FirstOrDefault(t => t.Name == current.Target) ?? SelectedTarget;
-        await FitSquigAsync(current.IsAveraged ? [entries[0]] : [.. entries, .. _otherMeasurements], target);
+        await FitSquigAsync(current.IsAveraged ? [entries[0]] : [.. entries, .. _otherMeasurements], target, like: current.Like);
     }
 
     /// <summary>Switches between one correction for both ears and one per ear (single measurements only).</summary>
@@ -655,7 +731,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     {
         if (AutoEq is not { IsSquig: true, IsAveraged: false } current) return;
         var target = SquigClient.Targets.FirstOrDefault(t => t.Name == current.Target) ?? SelectedTarget;
-        await FitSquigAsync(CurrentEntries(current), target, perEar: !current.IsPerEar);
+        await FitSquigAsync(CurrentEntries(current), target, !current.IsPerEar, current.Like);
     }
 
     [RelayCommand]
@@ -671,8 +747,10 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     private void UpdateCurves()
     {
         var p = ToProfile();
+        UpdateOverlaps(p);
         var freqs = ResponseCalculator.LogFrequencies(12);
-        TotalCurve = freqs.Select(f => new Point(f, ResponseCalculator.EqDb(p, f))).ToList();
+        // Ears with different filters: the curve in between.
+        TotalCurve = freqs.Select(f => new Point(f, (p.ActiveFilters(Ear.Left).Sum(x => x.MagnitudeDb(f)) + p.ActiveFilters(Ear.Right).Sum(x => x.MagnitudeDb(f))) / 2)).ToList();
         AutoEqCurve = p.AutoEq is { Enabled: true } ae
             ? freqs.Select(f => new Point(f, ae.Filters.Where(x => x.Enabled).Sum(x => x.MagnitudeDb(f)))).ToList()
             : [];
@@ -859,6 +937,18 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(CurrentHesuvi));
     }
 
+    /// <summary>A head tried on the 3D stage becomes this profile's, with the 3D on.</summary>
+    public void UseHead(string? file, string? name)
+    {
+        _loading = true; // one change for all of them
+        HrtfName = name;
+        CrossfeedEnabled = false;
+        SurroundEnabled = true;
+        _loading = false;
+        HrtfError = null;
+        if (HrtfFile == file) NotifyChanged(); else HrtfFile = file;
+    }
+
     /// <summary>"SOFA" picked: the last imported file, or the file dialog if there is none (cancelled: nothing changes).</summary>
     private async Task ChooseSofaAsync()
     {
@@ -912,26 +1002,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
 
     /// <summary>Switches to a listening mode: its bass and 3D values replace the current ones (still editable).</summary>
     [RelayCommand]
-    public void SelectMode(SoundMode mode)
-    {
-        var p = ToProfile().WithMode(mode);
-        _loading = true; // one change notification for the whole switch
-        BassEnabled = p.Bass.Enabled;
-        BassGainDb = p.Bass.GainDb;
-        BassFrequencyHz = p.Bass.FrequencyHz;
-        SurroundEnabled = p.Surround.Enabled;
-        Upmix51 = p.Surround.Upmix51;
-        Upmix71 = p.Surround.Upmix71;
-        RoomType = p.Surround.RoomType;
-        Width = p.Surround.Width;
-        Room = p.Surround.Room;
-        CenterLevel = p.Surround.CenterLevel;
-        SurroundLevel = p.Surround.SurroundLevel;
-        CrossfeedEnabled = p.Crossfeed.Enabled;
-        _loading = false;
-        if (Mode != mode) Mode = mode;
-        else NotifyChanged();
-    }
+    public void SelectMode(SoundMode mode) => Take(ToProfile().WithMode(mode));
 
     [RelayCommand]
     private async Task ChooseResultAsync(object result)
@@ -942,7 +1013,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             case SquigEntry sq:
                 // Keep the user's target when it suits this kind of measurement, otherwise use the usual one.
                 var target = SelectedTarget.Types.Contains(sq.Database.Type) ? SelectedTarget : SquigClient.DefaultTarget(sq.Database.Type);
-                await FitSquigAsync([sq], target);
+                await FitSquigAsync([sq], target, like: UseLike ? AutoEq?.Like : null); // still imitating, now from these
                 break;
         }
     }
@@ -969,17 +1040,17 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     /// Downloads squig.link measurement(s) and the target, and fits a parametric EQ between them. With several
     /// entries (other reviewers' measurements of the same model) the fit uses their normalized average.
     /// </summary>
-    private async Task FitSquigAsync(IReadOnlyList<SquigEntry> entries, SquigTarget target, bool perEar = false)
+    private async Task FitSquigAsync(IReadOnlyList<SquigEntry> entries, SquigTarget target, bool perEar = false, SoundsLike? like = null)
     {
         var entry = entries[0];
         // Refits rebuild entries from saved references, which only know the file name: keep the display name.
         var name = AutoEq is { IsSquig: true } prev && prev.Path == entry.File ? prev.Name : entry.Name;
         IsSearching = true;
-        SearchStatus = Loc.F("Fitting", name, target.Name);
+        SearchStatus = Loc.F("Fitting", name, like?.Name ?? target.Name);
         try
         {
             var measurementTask = _squig.GetAverageMeasurementAsync(entries);
-            var targetCurve = await _squig.GetTargetAsync(target);
+            var targetCurve = await AimAsync(target, like);
             var measurement = await measurementTask;
             var fit = await Task.Run(() => EqOptimizer.Fit(measurement, targetCurve));
             // Per-ear: fit each channel of the (single) measurement on its own.
@@ -1001,6 +1072,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 DatabaseUrl = entry.Database.Url,
                 DatabaseType = entry.Database.Type,
                 Target = target.Name,
+                Like = like,
                 ErrorBeforeDb = Math.Round(ears is { } eb ? (eb.L.RmsBeforeDb + eb.R.RmsBeforeDb) / 2 : fit.RmsBeforeDb, 1),
                 ErrorAfterDb = Math.Round(ears is { } ea ? (ea.L.RmsAfterDb + ea.R.RmsAfterDb) / 2 : fit.RmsAfterDb, 1),
             };

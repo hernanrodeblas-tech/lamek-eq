@@ -163,10 +163,11 @@ public sealed partial class HapticTestViewModel : ObservableObject, IDisposable
     {
         if (SuggestedRange is not { } r) return;
         // Peak first, then the edges (the card keeps low ≤ peak ≤ high).
-        _editor.HapticFrequencyHz = r.Peak;
-        _editor.HapticLowHz = r.Low;
-        _editor.HapticHighHz = r.High;
-        _editor.HapticEnabled = true;
+        var editor = _editor.BringBack();
+        editor.HapticFrequencyHz = r.Peak;
+        editor.HapticLowHz = r.Low;
+        editor.HapticHighHz = r.High;
+        editor.HapticEnabled = true;
         SetStatus(Loc.F("HapticTestUsed", r.Low, r.High, r.Peak), false);
     }
 

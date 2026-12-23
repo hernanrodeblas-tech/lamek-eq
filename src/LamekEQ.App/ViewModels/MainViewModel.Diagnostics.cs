@@ -79,6 +79,22 @@ public sealed partial class MainViewModel
         SpaceWarning = text;
         SpaceWarningOpensSound = sound;
         UpdateSpaceApps();
+        UpdateChain();
+    }
+
+    /// <summary>Tells the layouts that sum things up how everything stands.</summary>
+    private void UpdateChain()
+    {
+        var p = Editor?.ToProfile();
+        Dashboard.Chain.Describe(p, BridgeOnHere, Editor?.LikeNotice, Editor?.FidelityNotice ?? Editor?.BassNotice ?? Editor?.HapticNotice, SpaceWarning, Editor?.LevelNotice);
+        Dashboard.Index.Describe(p, BridgeOnHere,
+            id => id switch
+            {
+                "Headphones" => Editor?.LikeNotice, "Mode" => Editor?.FidelityNotice, "Bass" => Editor?.BassNotice, "Haptic" => Editor?.HapticNotice,
+                "Surround" => SpaceWarning, "Level" => Editor?.LevelNotice, _ => null,
+            },
+            id => id switch { "Analyzer" => Analyzer?.Enabled, "Hearing" => Hearing?.Enabled, "Microphone" => Microphone?.Enabled, "AutoSwitch" => AutoSwitch?.Enabled, "Hotkeys" => Hotkeys?.Enabled, _ => null });
+        Dashboard.Panel.Describe(Editor, p, BridgeOnHere);
     }
 
     private static string ChannelsName(int channels) => channels switch
@@ -104,6 +120,7 @@ public sealed partial class MainViewModel
         string text;
         try { text = BuildDiagnostics(); }
         catch (Exception ex) { text = "Lamek EQ diagnostics failed: " + ex; }
+        text = WithoutHearingFit(text);
         text = Redact(text);
 
         string? path = null;
@@ -128,6 +145,15 @@ public sealed partial class MainViewModel
             catch (System.ComponentModel.Win32Exception) { }
     }
 
+    /// <summary>The EQ lines of a hearing fit say something about someone's hearing: they are left out of the report.</summary>
+    private string WithoutHearingFit(string text)
+    {
+        var personal = _settings.Devices.SelectMany(d => d.Profiles).Where(p => p.HearingFit is not null)
+            .SelectMany(p => p.HearingFit!.FiltersLeft.Concat(p.HearingFit.FiltersRight)).Select(f => f.ToApoLine()).ToHashSet();
+        return personal.Count == 0 ? text : string.Join(Environment.NewLine,
+            text.Split(["\r\n", "\n"], StringSplitOptions.None).Select(l => personal.Contains(l.Trim()) ? "(hearing fit: left out)" : l));
+    }
+
     /// <summary>The user's profile folder and account name never leave in the report.</summary>
     private static string Redact(string text)
     {
@@ -147,7 +173,7 @@ public sealed partial class MainViewModel
         Line($"Fecha / date: {DateTime.Now:yyyy-MM-dd HH:mm}");
         Line($"Lamek EQ {Updater.CurrentVersionText} ({(Updater.IsInstalledCopy ? "installer" : "portable/ZIP or dev")}), {RuntimeInformation.ProcessArchitecture}");
         Line($"Windows: {RuntimeInformation.OSDescription}");
-        Line($"UI: {Language}, theme {Theme}, layout {(Dashboard.IsGrouped ? "list" : "cards")}");
+        Line($"UI: {Language}, theme {Theme}, view {Dashboard.Layout.ToString().ToLowerInvariant()} (opens with {Dashboard.DefaultLayout.ToString().ToLowerInvariant()})");
         Line();
 
         Line("== Equalizer APO ==");

@@ -27,11 +27,11 @@ public static partial class HelpContent
     private static readonly Dictionary<string, (int Section, int SubHeading)> ForCard = new()
     {
         ["Mode"] = (5, -1), ["EqGraph"] = (4, -1), ["Measurement"] = (4, -1), ["Headphones"] = (3, -1),
-        ["Bass"] = (7, -1), ["VirtualBass"] = (7, 0), ["Exciter"] = (7, -1), ["Haptic"] = (7, 1),
-        ["ParametricEq"] = (6, -1), ["Surround"] = (8, -1), ["Loudness"] = (9, -1), ["Boost"] = (9, -1),
-        ["Night"] = (9, -1), ["Balance"] = (10, -1), ["Dialogue"] = (11, -1), ["Microphone"] = (11, -1),
+        ["Bass"] = (7, -1), ["Exciter"] = (7, -1), ["Haptic"] = (7, 1),
+        ["ParametricEq"] = (6, -1), ["Surround"] = (8, -1), ["Loudness"] = (9, -1), ["Level"] = (9, -1),
+        ["Balance"] = (10, -1), ["Dialogue"] = (11, -1), ["Microphone"] = (11, -1),
         ["Analyzer"] = (12, -1), ["Hearing"] = (12, -1), ["AutoSwitch"] = (13, -1), ["Hotkeys"] = (13, -1),
-        ["Mixer"] = (13, -1),
+        ["Mixer"] = (13, -1), ["Lab"] = (3, 0),
     };
 
     /// <summary>The guide in the interface language (English where it has not been translated yet).</summary>
@@ -148,6 +148,7 @@ public static partial class HelpContent
                 continue;
             }
             if (trimmed.StartsWith("```")) { FlushAll(); inCode = true; continue; }
+            if (trimmed is "---") { FlushAll(); continue; }  // a rule between sections of the web page
             if (trimmed.Length == 0) { FlushParagraph(); FlushTable(); continue; }
             if (trimmed.StartsWith("### "))
             {

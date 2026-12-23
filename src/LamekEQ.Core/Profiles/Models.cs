@@ -102,7 +102,7 @@ public sealed record HapticSettings
     public double Synth { get; init; } = 0.3;
     /// <summary>0..1: only the onsets (kicks, explosions) shake; a held bass note does not.</summary>
     public double Punch { get; init; }
-    /// <summary>The sound mode scales it: full for Movie, Game and Custom, less for Music, none for Voice and Fidelity.</summary>
+    /// <summary>The sound mode scales it: full for Movie, Game and Custom, less for Music and Taste, none for Voice and Fidelity.</summary>
     public bool FollowMode { get; init; } = true;
 
     public const double MinHz = 15, MaxHz = 150;
@@ -116,7 +116,7 @@ public sealed record HapticSettings
 
     public static double ModeFactor(SoundMode mode) => mode switch
     {
-        SoundMode.Music => 0.7,
+        SoundMode.Music or SoundMode.Taste => 0.7,
         SoundMode.Voice or SoundMode.Fidelity => 0,
         _ => 1,
     };
@@ -178,6 +178,13 @@ public sealed record AutoEqSelection
     public List<EqFilter>? FiltersRight { get; init; }
     public double RightMinusLeftDb { get; init; }
 
+    /// <summary>Imitation: these headphones are corrected towards how another model measures, instead of a target curve.</summary>
+    public SoundsLike? Like { get; init; }
+
+    /// <summary>What the correction aims at: the imitated model or the target curve.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? AimName => Like?.Name ?? Target;
+
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsPerEar => FiltersRight is not null;
 
@@ -191,6 +198,9 @@ public sealed record AutoEqSelection
 /// <summary>Enough to download a squig.link measurement again.</summary>
 public sealed record SquigMeasurementRef(string SiteName, string DatabaseType, string DatabaseUrl, string File);
 
+/// <summary>Another model whose sound is imitated, and the measurement of it that is used.</summary>
+public sealed record SoundsLike(string Name, SquigMeasurementRef Measurement);
+
 /// <summary>Everything applied to one output device.</summary>
 public sealed record Profile
 {
@@ -199,6 +209,8 @@ public sealed record Profile
     public string Name { get; init; } = "Profile";
     public bool Enabled { get; init; } = true;
     public AutoEqSelection? AutoEq { get; init; }
+    /// <summary>EQ fitted to the listener's own ears (hearing test); personal, so exported profiles leave it out.</summary>
+    public LamekEQ.Core.Lab.HearingFit? HearingFit { get; init; }
     /// <summary>User's own parametric bands, applied after AutoEQ.</summary>
     public List<EqFilter> CustomFilters { get; init; } = [];
     public BassSettings Bass { get; init; } = new();
@@ -212,7 +224,15 @@ public sealed record Profile
     public ExciterSettings Exciter { get; init; } = new();
     public HapticSettings Haptic { get; init; } = new();
     /// <summary>Listening mode layered on top (voicing EQ; its bass and 3D values are copied in when chosen).</summary>
-    public SoundMode Mode { get; init; } = SoundMode.Custom;
+    [JsonIgnore] public SoundMode Mode { get; init; } = SoundMode.Custom;
+    // "Taste" is saved apart: versions before 1.1.0 do not know it, and a value they do not know makes them drop the whole file.
+    [JsonInclude, JsonPropertyName("mode")] private SoundMode SavedMode { get => Mode == SoundMode.Taste ? SoundMode.Custom : Mode; init { if (Mode != SoundMode.Taste) Mode = value; } }
+    [JsonInclude, JsonPropertyName("tasteMode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] private bool SavedTaste { get => Mode == SoundMode.Taste; init { if (value) Mode = SoundMode.Taste; } }
+    /// <summary>The listener's own tone, applied in mode <see cref="SoundMode.Taste"/>.</summary>
+    public TasteSettings Taste { get; init; } = new();
+    /// <summary>EQ of the current mode.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<EqFilter> Voicing => Mode == SoundMode.Taste ? Taste.Filters : SoundModes.Voicing(Mode);
     /// <summary>Left/right balance in dB: positive turns the left channel down, negative the right one.</summary>
     public double BalanceDb { get; init; }
     /// <summary>Extra user gain in dB applied on top of the automatic anti-clipping preamp (≤ 0 recommended).</summary>
@@ -224,11 +244,12 @@ public sealed record Profile
     /// <summary>All enabled filters one ear hears, in processing order.</summary>
     public IEnumerable<EqFilter> ActiveFilters(Ear ear) => CorrectionFilters(ear).Concat(SharedFilters());
 
-    /// <summary>The headphone correction for one ear (the same list for both unless it is per-ear).</summary>
+    /// <summary>What corrects one ear: the headphone correction (the same list for both unless it is per-ear), then the listener's own fit.</summary>
     public IEnumerable<EqFilter> CorrectionFilters(Ear ear)
     {
-        if (AutoEq is not { Enabled: true }) return [];
-        var list = ear == Ear.Right && AutoEq.FiltersRight is { } right ? right : AutoEq.Filters;
+        IEnumerable<EqFilter> list = AutoEq is not { Enabled: true } ? []
+            : ear == Ear.Right && AutoEq.FiltersRight is { } right ? right : AutoEq.Filters;
+        if (HearingFit is { Enabled: true } fit) list = list.Concat(fit.Filters(ear == Ear.Right));
         return list.Where(f => f.Enabled);
     }
 
@@ -237,7 +258,7 @@ public sealed record Profile
     public IEnumerable<EqFilter> SharedFilters(bool withoutBassShelf = false)
     {
         foreach (var f in CustomFilters.Where(f => f.Enabled)) yield return f;
-        foreach (var f in SoundModes.Voicing(Mode)) yield return f;
+        foreach (var f in Voicing) yield return f;
         if (Bass.Enabled && Bass.GainDb != 0 && !withoutBassShelf)
             yield return new EqFilter(FilterType.LowShelf, Bass.FrequencyHz, Bass.GainDb, 0.707);
     }
@@ -257,8 +278,9 @@ public sealed record Profile
         return (left, right);
     }
 
-    /// <summary>Whether the two channels get different processing (per-ear correction or balance).</summary>
-    public bool HasChannelDifferences => ChannelGainsDb() != (0, 0) || AutoEq is { Enabled: true, IsPerEar: true };
+    /// <summary>Whether the two channels get different processing (per-ear correction, the listener's fit or balance).</summary>
+    public bool HasChannelDifferences => ChannelGainsDb() != (0, 0) || AutoEq is { Enabled: true, IsPerEar: true }
+        || (HearingFit is { Enabled: true } fit && !fit.FiltersLeft.SequenceEqual(fit.FiltersRight));
 
     /// <summary>Crossfeed is applied only when the 3D virtualiser is off (both shape the stereo image).</summary>
     [JsonIgnore]
@@ -277,8 +299,9 @@ public sealed record Profile
     [JsonIgnore]
     public bool HapticActive => Haptic.EffectiveAmount(Mode) > 0;
 
+    /// <summary>Not in Voice mode, which brings the voices forward itself.</summary>
     [JsonIgnore]
-    public bool DialogueActive => Dialogue is { Enabled: true, Amount: > 0 };
+    public bool DialogueActive => Dialogue is { Enabled: true, Amount: > 0 } && Mode != SoundMode.Voice;
 
     /// <summary>Whether the Lamek EQ DSP plugin (boost, night mode, dynamic or psychoacoustic bass) is needed.</summary>
     [JsonIgnore]
@@ -333,7 +356,7 @@ public sealed record DeviceProfile
     private static readonly System.Text.RegularExpressions.Regex AutoName = new(@"^(Profile|Perfil) \d+$");
 
     private static bool IsPhantom(Profile p) =>
-        AutoName.IsMatch(p.Name) && p.Enabled && p.AutoEq is null && p.CustomFilters.Count == 0 && p.Mode == SoundMode.Custom
+        AutoName.IsMatch(p.Name) && p.Enabled && p.AutoEq is null && p.HearingFit is null && p.CustomFilters.Count == 0 && p.Mode == SoundMode.Custom && p.Taste == new TasteSettings()
         && p.Bass == new BassSettings() && p.Surround == new SurroundSettings() && p.ExtraPreampDb == 0 && p.BalanceDb == 0
         && p.Crossfeed == new CrossfeedSettings() && p.Loudness == new LoudnessSettings()
         && p.Boost == new VolumeBoostSettings() && p.Night == new NightModeSettings() && p.VirtualBass == new VirtualBassSettings()
@@ -361,8 +384,13 @@ public sealed record UiSettings
     public bool SidebarCollapsed { get; init; }
     /// <summary>What the notification-area menu shows.</summary>
     public TrayMenuSettings Tray { get; init; } = new();
-    /// <summary>The main panel as free cards, or as a list of folding groups (Tuning, Extras, Fidelity, Effects).</summary>
-    public DashboardLayout Layout { get; init; } = DashboardLayout.Cards;
+    /// <summary>The main panel as free cards, as a list of groups (Tuning, Extras, Fidelity, Effects), as the chain (the sound's path), as the index (everything named beside the open card), as the cockpit (a tile with its drawing per function) or as cards by zone. This is the one the app opens with.</summary>
+    [JsonIgnore] public DashboardLayout Layout { get; init; } = DashboardLayout.Cards;
+    // The later ones are saved apart, like the mode "Taste" in Profile, so that earlier versions can still read the file.
+    [JsonInclude, JsonPropertyName("layout")] private DashboardLayout SavedLayout { get => Layout > DashboardLayout.Groups ? DashboardLayout.Cards : Layout; init { if (Layout <= DashboardLayout.Groups) Layout = value; } }
+    [JsonInclude, JsonPropertyName("view"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] private string? SavedView { get => Layout > DashboardLayout.Groups ? Layout.ToString() : null; init { if (Enum.TryParse<DashboardLayout>(value, out var view) && Enum.IsDefined(view)) Layout = view; } }
+    /// <summary>Views left out of the selector above the panel, by name (a name this version does not know is ignored).</summary>
+    public List<string> HiddenViews { get; init; } = [];
     /// <summary>No longer used (groups are opened one at a time, nothing to remember); kept so older settings still read.</summary>
     public List<string> CollapsedGroups { get; init; } = [];
     /// <summary>
@@ -444,7 +472,7 @@ public sealed record UpdateSettings
 }
 
 /// <summary>How the main panel is laid out.</summary>
-public enum DashboardLayout { Cards, Groups }
+public enum DashboardLayout { Cards, Groups, Chain, Index, Cockpit, Zones }
 
 /// <summary>Interface colours: System follows the Windows light/dark setting; Oled is pure black.</summary>
 public enum AppTheme { System, Dark, Light, Oled }
@@ -459,7 +487,20 @@ public sealed record CardLayout(string Id, bool Visible = true, bool Wide = fals
 
 /// <summary>Switch the listening mode while a given program is in front or playing audio.</summary>
 /// <param name="Process">Executable name without ".exe", case-insensitive (e.g. "spotify").</param>
+[JsonConverter(typeof(AppRuleJson))]
 public sealed record AppRule(string Process, SoundMode Mode);
+
+/// <summary>Saves the mode "Taste" apart, as <see cref="Profile"/> does, so that versions before 1.1.0 can still read the file.</summary>
+internal sealed class AppRuleJson : JsonConverter<AppRule>
+{
+    private sealed record Saved(string Process, SoundMode Mode, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool TasteMode = false);
+
+    public override AppRule? Read(ref System.Text.Json.Utf8JsonReader reader, Type type, System.Text.Json.JsonSerializerOptions options) =>
+        System.Text.Json.JsonSerializer.Deserialize<Saved>(ref reader, options) is { } s ? new AppRule(s.Process, s.TasteMode ? SoundMode.Taste : s.Mode) : null;
+
+    public override void Write(System.Text.Json.Utf8JsonWriter writer, AppRule r, System.Text.Json.JsonSerializerOptions options) =>
+        System.Text.Json.JsonSerializer.Serialize(writer, new Saved(r.Process, r.Mode == SoundMode.Taste ? SoundMode.Custom : r.Mode, r.Mode == SoundMode.Taste), options);
+}
 
 public sealed record AutoSwitchSettings
 {

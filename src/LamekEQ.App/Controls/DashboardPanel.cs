@@ -11,7 +11,7 @@ namespace LamekEQ.App.Controls;
 public sealed class DashboardPanel : Panel
 {
     public double Gap { get; set; } = 14;
-    public double SingleColumnBelow { get; set; } = 720;
+    public double SingleColumnBelow { get; set; } = 760;
 
     private readonly List<Rect> _rects = [];
 

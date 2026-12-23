@@ -55,7 +55,8 @@ towards the target curve you choose.
 | | |
 |---|---|
 | **AutoEQ** | Search ignores case, accents and spaces ("hd600" finds "HD 600"). Works offline from the cache. |
-| **squig.link** | About 130 databases of IEMs, earbuds, headphones and 5128. Harman IE 2019, Super 22, 5128 diffuse field and Harman 2015 targets, with its own optimizer. Measurements are downloaded on use and never redistributed; reviewers who asked not to appear in cross-site searches are excluded. |
+| **squig.link** | About 130 databases of IEMs, earbuds, headphones and 5128. 15 target curves (Harman, Super 22, 5128 diffuse field, KEMAR…), with its own optimizer. Measurements are downloaded on use and never redistributed; reviewers who asked not to appear in cross-site searches are excluded. |
+| **Sounds like…** | With squig.link, gives your headphones the tonal balance of another model, and says how far to trust that comparison. |
 | **Measurement graph** | Measured response, target and the result with all your EQ, live while you adjust. |
 | **Averaged measurements** | When several reviewers measured the same model, one click corrects towards their average. |
 | **Per-ear correction and balance** | With squig.link each ear can be corrected on its own; there is also a left/right balance. |
@@ -83,9 +84,9 @@ towards the target curve you choose.
 </tr>
 </table>
 
-- **Bass boost**: 0–15 dB, 40 to 200 Hz. In **dynamic** mode it boosts less when the track already has plenty of bass:
+One card with two ways of getting more of it; you pick one:\n\n- **Boost**: 0–15 dB, 40 to 200 Hz. In **dynamic** mode it boosts less when the track already has plenty of bass:
   punch on thin songs, no booming or distortion on heavy ones.
-- **Psychoacoustic bass**: adds harmonics of the deep bass, which the ear reads as the bass itself. Deeper bass, also at low
+- **Psychoacoustic**: adds harmonics of the deep bass, which the ear reads as the bass itself. Deeper bass, also at low
   volume.
 - **Treble enhancer**: the same idea up top: harmonics of the treble for more air and detail, without boosting hiss like
   an EQ would.
@@ -133,7 +134,7 @@ All the spatial sound on one card, **Space**, with a single option on at a time:
 </table>
 
 - **Loudness compensation**: at low volume the ear loses bass and treble; it follows the Windows volume and keeps them.
-- **Volume+**: up to +12 dB above Windows' 100 %, with a limiter so it never distorts.
+- **Volume+** (or night mode, one of the two): up to +12 dB above Windows' 100 %, with a limiter so it never distorts.
 - **Night mode**: turns loud parts (explosions) down and quiet ones (dialogue) up.
 
 ### Voice: dialogue and microphone
@@ -161,6 +162,10 @@ All the spatial sound on one card, **Space**, with a single option on at a time:
   headphones' sensitivity, and adds it up over the week following the WHO guidance: 80 dB(A) for 40 h is 100 %. It warns
   you at 100 %. Only levels are kept, never audio.
 
+### Lab
+
+Fit to your ears (a four-minute hearing test that makes a gentle EQ for each ear, private), blind comparison of profiles at matched loudness with its statistics, a tone tuner (twelve rounds with your own music to find your balance of bass, voices and treble), and a 3D stage: move a sound around you and find out which head you locate sounds best with.
+
 ### Made for every day
 
 <table>
@@ -172,6 +177,9 @@ All the spatial sound on one card, **Space**, with a single option on at a time:
 
 - **Per-device profiles**: every output has one or more profiles (e.g. one per pair of IEMs on the same adapter). They apply
   by themselves when you switch devices, **even with the app closed**.
+- **Undo and earlier versions**: Ctrl+Z for any adjustment, and the earlier versions of every profile to listen to and bring back.
+- **Six views**: free cards, a cockpit with a drawing per function, cards by zone, a list by groups, the chain, which follows the sound's path, or an index with a search. You choose which ones you see and which one it opens with.
+- **No features stepping on each other**: the ones that do the same job are a single choice, and the ones that add up say so.
 - **Automatic mode by app**: a game → Game, Spotify → Music… Your mode comes back when it closes.
 - **Global shortcuts**: effects, mode, profile and output (Ctrl+Alt+E, M, P and O), configurable.
 - **Notification area**: switch the Windows default output, the profile and the effects without opening the window.

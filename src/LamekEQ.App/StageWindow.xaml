@@ -1,0 +1,122 @@
+<Window x:Class="LamekEQ.App.StageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LamekEQ.App.Controls"
+        xmlns:l="clr-namespace:LamekEQ.App.Localization"
+        xmlns:vm="clr-namespace:LamekEQ.App.ViewModels"
+        Title="{l:T StageTitle}" Icon="/Assets/LamekEQ.ico" Width="860" Height="620" ResizeMode="NoResize"
+        Background="{DynamicResource Bg}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Grid Margin="26,22,26,22">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+        <DockPanel Margin="0,0,24,0">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="{l:T StageTitle}" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding DeviceText}" Style="{StaticResource Sub}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <Grid DockPanel.Dock="Bottom" Height="34">
+                <TextBlock Text="{Binding DirectionText}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding IsFree, Converter={StaticResource BoolToVis}}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsGame, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding GameText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button Content="{l:T TourNext}" Style="{StaticResource Primary}" Command="{Binding NextInGameCommand}" Margin="14,0,0,0" IsDefault="True"
+                            Visibility="{Binding IsRevealed, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Grid>
+            <controls:StageView x:Name="Stage" Margin="0,8,0,4" Azimuth="{Binding Azimuth}" ShowSource="{Binding ShowSource}" IsPlaying="{Binding IsPlaying}"
+                                Guess="{Binding Guess}" Truth="{Binding Truth}"/>
+        </DockPanel>
+
+        <DockPanel Grid.Column="1">
+            <Button DockPanel.Dock="Bottom" Content="{l:T Close}" IsCancel="True" Click="OnClose" HorizontalAlignment="Right" MinWidth="90"/>
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Problem}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,0,0,10"
+                       Visibility="{Binding Problem, Converter={x:Static vm:Converters.NotEmptyToVisible}}"/>
+            <StackPanel>
+                <TextBlock Text="{l:T StageIntro}" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <WrapPanel Margin="0,14,0,0">
+                    <Button Command="{Binding TogglePlayCommand}" MinWidth="120" Padding="16,7" Margin="0,0,8,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Primary}">
+                                <Setter Property="Content" Value="{l:T StagePlay}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True"><Setter Property="Content" Value="{l:T HapticTestStop}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <TextBlock Text="{l:T StageLoading}" Style="{StaticResource Sub}" VerticalAlignment="Center" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+                </WrapPanel>
+
+                <StackPanel IsEnabled="{Binding IsFree}">
+                    <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="3" HorizontalAlignment="Left" Margin="0,14,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" GroupName="StageSound" Content="{l:T StageRhythm}" IsChecked="{Binding SoundRhythm}"/>
+                            <RadioButton Style="{StaticResource Segment}" GroupName="StageSound" Content="{l:T StageMelody}" IsChecked="{Binding SoundMelody}"/>
+                            <RadioButton Style="{StaticResource Segment}" GroupName="StageSound" Content="{l:T StageSteps}" IsChecked="{Binding SoundSteps}"/>
+                        </StackPanel>
+                    </Border>
+                    <DockPanel Margin="0,14,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Circling}" IsEnabled="{Binding IsPlaying}" AutomationProperties.Name="{l:T StageCircle}"/>
+                        <TextBlock Text="{l:T StageCircle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,8,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding WithRoom}" AutomationProperties.Name="{l:T StageRoom}"
+                                  IsEnabled="{Binding HasOwnRoom, Converter={x:Static vm:Converters.InverseBool}}"/>
+                        <TextBlock Text="{l:T StageRoom}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,8,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Plain}" AutomationProperties.Name="{l:T StagePlain}"/>
+                        <TextBlock Text="{l:T StagePlain}" VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <TextBlock Text="{l:T SpaceHeadSection}" Style="{StaticResource SectionHead}"/>
+                    <ItemsControl ItemsSource="{Binding Heads}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.ChooseHeadCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                        Margin="0,0,0,6" Cursor="Hand" AutomationProperties.Name="{Binding Name}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="b" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="12,8">
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoft}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
+                                                            Visibility="{Binding IsBest, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="{l:T StageBestBadge}" FontSize="12" Foreground="{DynamicResource Accent}"/>
+                                                    </Border>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding ScoreText}" Style="{StaticResource Sub}" FontSize="12" TextWrapping="Wrap"
+                                                                   Visibility="{Binding ScoreText, Converter={x:Static vm:Converters.NotEmptyToVisible}}"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{Binding UseHeadText}" Command="{Binding UseHeadCommand}" HorizontalAlignment="Left" Margin="0,2,0,0" IsEnabled="{Binding CanUseHead}"/>
+                </StackPanel>
+
+                <Button Command="{Binding StartGameCommand}" HorizontalAlignment="Stretch" Margin="0,16,0,0" Padding="12,8">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Content" Value="{l:T StageChallenge}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsGame}" Value="True"><Setter Property="Content" Value="{l:T StageLeave}"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding IsFree, Converter={StaticResource BoolToVis}}">
+                    <TextBlock.Text><Binding Path="GameText" TargetNullValue=""/></TextBlock.Text>
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

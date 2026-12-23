@@ -19,13 +19,14 @@ public static class ProfileFile
     /// <summary>Open-file dialog pattern: current and former extension.</summary>
     public static string OpenPattern => $"*{Extension};*{LegacyExtension}";
 
+    /// <summary>Writes the profile without the listener's hearing fit: it is about a person, not about the sound.</summary>
     public static void Save(Profile profile, string path)
     {
         var envelope = new JsonObject
         {
             ["format"] = Format,
             ["version"] = 1,
-            ["profile"] = JsonSerializer.SerializeToNode(profile, SettingsStore.JsonOptions),
+            ["profile"] = JsonSerializer.SerializeToNode(profile with { HearingFit = null }, SettingsStore.JsonOptions),
         };
         File.WriteAllText(path, envelope.ToJsonString(SettingsStore.JsonOptions));
     }
@@ -49,6 +50,6 @@ public static class ProfileFile
         var surround = profile.Surround;
         if (surround.HrtfFile is { } head && !File.Exists(SofaHrtf.ResolvePath(head)))
             surround = surround with { HrtfFile = null, HrtfName = null };
-        return profile with { Id = Guid.NewGuid().ToString("N"), Surround = surround };
+        return profile with { HearingFit = null, Id = Guid.NewGuid().ToString("N"), Surround = surround };
     }
 }

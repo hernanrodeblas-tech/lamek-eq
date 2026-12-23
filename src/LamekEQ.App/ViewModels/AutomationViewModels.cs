@@ -19,7 +19,10 @@ public interface IModeHost
 {
     /// <summary>Mode of the active profile on the default output, or null when there is none.</summary>
     SoundMode? DefaultDeviceMode();
-    void SetDefaultDeviceMode(SoundMode mode);
+    /// <summary>A rule takes over: how the profile is now comes back with <see cref="RestoreAfterRule"/>.</summary>
+    void RememberBeforeRule();
+    void SetModeByRule(SoundMode mode);
+    void RestoreAfterRule(SoundMode mode);
     void SaveAutomation();
     void Notify(string text);
 }
@@ -124,10 +127,11 @@ public sealed partial class AutoSwitchViewModel : ObservableObject
 
         if (rule is not null)
         {
+            if (_applied is null) _host.RememberBeforeRule();
             _baseline ??= _applied is null ? current : _baseline;
             if (current != rule.Mode)
             {
-                _host.SetDefaultDeviceMode(rule.Mode);
+                _host.SetModeByRule(rule.Mode);
                 _host.Notify(Loc.F("NoticeAuto", rule.Process, Loc.T("Mode" + rule.Mode)));
             }
             _applied = rule.Mode;
@@ -141,7 +145,7 @@ public sealed partial class AutoSwitchViewModel : ObservableObject
     {
         if (_baseline is { } b && _applied is not null && _host.DefaultDeviceMode() == _applied && b != _applied)
         {
-            _host.SetDefaultDeviceMode(b);
+            _host.RestoreAfterRule(b);
             _host.Notify(Loc.F("NoticeMode", Loc.T("Mode" + b)));
         }
         _baseline = null;

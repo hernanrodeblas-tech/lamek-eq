@@ -15,6 +15,9 @@ public sealed class SpectrumView : FrameworkElement
 
     public SpectrumFrame? Frame { get => (SpectrumFrame?)GetValue(FrameProperty); set => SetValue(FrameProperty, value); }
 
+    /// <summary>Behind another graph with the same axis (ResponseGraph): quiet bars, without grid or numbers.</summary>
+    public bool IsBackdrop { get; set; }
+
     private static readonly double[] GridHz = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
     private static readonly Typeface LabelFace = new("Segoe UI");
 
@@ -38,24 +41,27 @@ public sealed class SpectrumView : FrameworkElement
         double X(double hz) => left + w * Math.Log(hz / 20) / Math.Log(1000);
         double Y(double db) => h * (hi - Math.Clamp(db, lo, hi)) / (hi - lo);
         void Label(string text, double x, double y, TextAlignment align) =>
-            dc.DrawText(new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelFace, 10, label, dpi)
+            dc.DrawText(new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelFace, 11, label, dpi)
             { TextAlignment = align }, new Point(x, y));
 
-        foreach (var hz in GridHz)
+        if (!IsBackdrop)
         {
-            dc.DrawRectangle(grid, null, new Rect(X(hz), 0, 1, h));
-            Label(hz >= 1000 ? $"{hz / 1000:0}k" : $"{hz:0}", X(hz), h + 3, TextAlignment.Center);
-        }
-        for (double db = -12; db >= lo; db -= 12)
-        {
-            dc.DrawRectangle(grid, null, new Rect(left, Y(db), w, 1));
-            Label($"{db:0}", left - 5, Y(db) - 7, TextAlignment.Right);
+            foreach (var hz in GridHz)
+            {
+                dc.DrawRectangle(grid, null, new Rect(X(hz), 0, 1, h));
+                Label(hz >= 1000 ? $"{hz / 1000:0}k" : $"{hz:0}", X(hz), h + 3, TextAlignment.Center);
+            }
+            for (double db = -12; db >= lo; db -= 12)
+            {
+                dc.DrawRectangle(grid, null, new Rect(left, Y(db), w, 1));
+                Label($"{db:0}", left - 5, Y(db) - 7, TextAlignment.Right);
+            }
         }
 
         if (Frame is not { } f) return;
         // Colour by level (absolute), not by bar height: accent at the floor, warning colour near full scale.
-        var fill = new LinearGradientBrush(ThemeManager.WithAlpha(p.Accent, 230), ThemeManager.WithAlpha(p.Warn, 230), new Point(0, h), new Point(0, 0))
-        { MappingMode = BrushMappingMode.Absolute };
+        Brush fill = IsBackdrop ? new SolidColorBrush(ThemeManager.WithAlpha(p.Muted, 90))
+            : new LinearGradientBrush(ThemeManager.WithAlpha(p.Accent, 230), ThemeManager.WithAlpha(p.Warn, 230), new Point(0, h), new Point(0, 0)) { MappingMode = BrushMappingMode.Absolute };
         fill.Freeze();
         var peak = new SolidColorBrush(p.Text);
         peak.Freeze();
@@ -65,7 +71,7 @@ public sealed class SpectrumView : FrameworkElement
             double bw = Math.Max(1, x1 - x0 - 2);
             double top = Y(f.Levels[b]);
             if (top < h - 0.5) dc.DrawRectangle(fill, null, new Rect(x0 + 1, top, bw, h - top));
-            if (f.Peaks[b] > lo + 0.5) dc.DrawRectangle(peak, null, new Rect(x0 + 1, Y(f.Peaks[b]) - 1, bw, 2));
+            if (!IsBackdrop && f.Peaks[b] > lo + 0.5) dc.DrawRectangle(peak, null, new Rect(x0 + 1, Y(f.Peaks[b]) - 1, bw, 2));
         }
     }
 }

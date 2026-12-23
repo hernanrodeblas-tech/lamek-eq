@@ -72,11 +72,16 @@ public sealed partial class MainViewModel
         return list;
     }
 
-    /// <summary>Advanced path: the cards to show and the layout.</summary>
-    public void ApplyWelcomeLayout(ISet<string> visibleCards, bool list)
+    /// <summary>The cards to show to begin with.</summary>
+    public void ApplyWelcomeCards(ISet<string> visibleCards)
     {
         Dashboard.ShowOnly(visibleCards);
-        Dashboard.IsGrouped = list;
+        SaveUi();
+    }
+
+    public void ShowWelcomeGraph()
+    {
+        Dashboard.GraphCard.Visible = Dashboard.AnalyzerCard.Visible = true;
         SaveUi();
     }
 
@@ -85,6 +90,8 @@ public sealed partial class MainViewModel
     {
         if (Devices.FirstOrDefault(d => d.IsDefault) is { } playing) SelectedDevice = playing;
         SetDefaultDeviceMode(mode);
-        if (!string.IsNullOrWhiteSpace(headphones) && Editor is { } editor) editor.SearchText = headphones.Trim();
+        if (string.IsNullOrWhiteSpace(headphones) || Editor is not { } editor) return;
+        editor.SearchText = headphones.Trim();
+        Dashboard.Panel.Choose("Headphones"); // the cockpit has the results open under the tiles
     }
 }

@@ -191,6 +191,28 @@ public sealed class ApoConfigWriter(string configDirectory)
     private readonly Dictionary<string, (SurroundSettings Settings, SpatialIrSet At48k)> _written = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
+    /// The last few 3D settings' impulse responses: going back to one (comparing two profiles) then only writes files,
+    /// which takes a few ms, instead of rendering its room again at every sample rate.
+    /// </summary>
+    private readonly LinkedList<(SurroundSettings Settings, IReadOnlyDictionary<int, SpatialIrSet> Sets)> _recent = new();
+
+    private IReadOnlyDictionary<int, SpatialIrSet> SetsFor(SurroundSettings s)
+    {
+        for (var node = _recent.First; node is not null; node = node.Next)
+            if (node.Value.Settings == s)
+            {
+                _recent.Remove(node);
+                _recent.AddFirst(node);
+                return node.Value.Sets;
+            }
+        var sets = new System.Collections.Concurrent.ConcurrentDictionary<int, SpatialIrSet>();
+        Parallel.ForEach(SpatialIrGenerator.SupportedSampleRates, rate => sets[rate] = SpatialIrGenerator.Generate(s, rate));
+        _recent.AddFirst((s, sets));
+        if (_recent.Count > 3) _recent.RemoveLast();
+        return sets;
+    }
+
+    /// <summary>
     /// Writes impulse responses and the main config file. Returns the generated text.
     /// Impulse responses are only regenerated when that device's 3D settings change (EQ edits are instant).
     /// </summary>
@@ -214,9 +236,10 @@ public sealed class ApoConfigWriter(string configDirectory)
             }
 
             Directory.CreateDirectory(dir);
+            var sets = SetsFor(surround);
             foreach (var rate in SpatialIrGenerator.SupportedSampleRates)
             {
-                var set = SpatialIrGenerator.Generate(surround, rate);
+                var set = sets[rate];
                 WavWriter.Write(Path.Combine(dir, $"mid_{rate}.wav"), set.Mid, rate);
                 WavWriter.Write(Path.Combine(dir, $"side_{rate}.wav"), set.Side, rate);
                 if (rate == 48000)

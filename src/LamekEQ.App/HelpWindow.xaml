@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:LamekEQ.App.Localization"
         Title="{l:T HelpTitle}" Icon="/Assets/LamekEQ.ico" Width="980" Height="720" MinWidth="700" MinHeight="420"
-        Background="{DynamicResource Bg}" WindowStartupLocation="CenterOwner">
+        Background="{DynamicResource Bg}" WindowStartupLocation="CenterOwner"
+        FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Grid Margin="16">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250"/>
@@ -12,10 +13,15 @@
         </Grid.ColumnDefinitions>
         <DockPanel>
             <TextBlock DockPanel.Dock="Top" Text="{l:T HelpTitle}" FontSize="20" FontWeight="SemiBold" Margin="4,0,0,10"/>
-            <TextBox x:Name="Search" DockPanel.Dock="Top" Height="30" Margin="0,0,0,10" VerticalContentAlignment="Center"
-                     TextChanged="OnSearch" AutomationProperties.Name="{l:T HelpSearch}" ToolTip="{l:T HelpSearch}"/>
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBox x:Name="Search" Height="30" VerticalContentAlignment="Center" TextChanged="OnSearch" AutomationProperties.Name="{l:T HelpSearch}" ToolTip="{l:T HelpSearch}"/>
+                <TextBlock Text="{l:T HelpSearch}" Style="{StaticResource Sub}" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Visibility><Binding Path="Text.IsEmpty" ElementName="Search"><Binding.Converter><BooleanToVisibilityConverter/></Binding.Converter></Binding></TextBlock.Visibility>
+                </TextBlock>
+            </Grid>
             <ListBox x:Name="Topics" SelectionChanged="OnTopicChanged" Background="Transparent" BorderThickness="0"
-                     DisplayMemberPath="Display" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Display}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
                 <ListBox.ItemContainerStyle>
                     <!-- Themed rows (Windows' own selection drew a white box) -->
                     <Style TargetType="ListBoxItem">

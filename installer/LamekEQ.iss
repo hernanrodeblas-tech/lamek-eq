@@ -2,10 +2,10 @@
 ; Equalizer APO (the audio engine, required) and VB-CABLE (optional, for real 7.1). Both are downloaded at install time
 ; from their official sites and their own installers are run, so nothing of theirs is redistributed.
 ; Built by .github/workflows/release.yml, or by hand:
-;   ISCC.exe /DAppVersion=1.0.7 /DSourceDir=<dotnet publish folder> installer\LamekEQ.iss
+;   ISCC.exe /DAppVersion=1.1.0 /DSourceDir=<dotnet publish folder> installer\LamekEQ.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.0.7"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish\LamekEQ"

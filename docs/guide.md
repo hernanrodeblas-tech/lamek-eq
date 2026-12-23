@@ -62,6 +62,18 @@ When everything is ready the box says **Connected to Equalizer APO**.
 - **Help**: the **?** button at the top opens this guide inside the app, with contents and search. Each card also has a
   small **?** in its corner that opens the explanation of that feature directly.
 
+### Undo and earlier versions
+
+The three icons at the top take you back, on the output you are editing:
+
+- **Undo** and **Redo** (Ctrl+Z and Ctrl+Y): any change to a profile, step by step. They also bring back a profile you have
+  just deleted. Dragging a control counts as one step. In a text box, Ctrl+Z undoes the typing first.
+- **Earlier versions**: Lamek EQ keeps the profile as it was before each round of changes, from one day to the next too, and
+  the deleted profiles. **Listen** tries a version without saving anything; **Bring back** restores it, and what you had goes
+  to the list. **Forget these versions** deletes all of them for that output.
+
+What the automatic mode by app changes does not count as a step.
+
 ## 3. Correcting your headphones
 
 <img src="media/en/cards/Headphones-search-dark.png" alt="Headphone search" width="450">
@@ -71,18 +83,86 @@ Type the brand and model in **Your headphones** and pick a result. There are two
 - **AutoEQ**: ready-made corrections from lab measurements, about 8,800 models. The fastest option. Search ignores
   case and spaces: "hd600" finds "HD 600".
 - **squig.link**: 40,000+ reviewer measurements, mostly IEMs. Lamek EQ fits a correction towards the **target curve**
-  you choose (Harman IE 2019, Super 22, 5128 diffuse field, Harman 2015). It also offers:
+  you choose from 15: seven for IEMs and earbuds (Harman IE 2019, Super 22, Crinacle Neutral 2023…), four for B&K 5128
+  measurements (diffuse field, Harman MoA 2025, JM-1…) and four for over-ear headphones (Harman 2015, KEMAR DF, Super
+  OE, Sennheiser HD 600). If you are not sure, keep the one it picks. It also offers:
   - **Averaging** with other reviewers' measurements of the same model, so you depend less on a single unit.
-  - **Per-ear correction**, with each side's own filters and level.
+  - **Per-ear correction**, with each side's own filters and level. The option appears with a single measurement and
+    the correction switched on.
 
 The correction's switch turns it on or off without losing it; **Remove** takes it out of the profile.
+
+### Lab
+
+The **Lab** card (Fidelity group) holds four tools that listen to you. Each one opens in its own window with **Open**
+and works on the output you are editing. Your saved profile does not change until you apply a result, and closing the
+window brings your usual sound back. If you use real 7.1 on those headphones, switch it off first.
+
+**Fit to your ears.** A test of about four minutes finds the quietest tone each ear hears and turns it into a gentle
+EQ made for you.
+
+1. Apply your headphones' correction first. Without it, the test cannot tell your ears from your headphones.
+2. Go somewhere quiet and put the headphones on the right way round. Press **Play a sample** and set the Windows
+   volume so it sounds soft but clear. Then leave it alone: if it changes, the test waits until you put it back.
+3. Press **I hear it** or the space bar every time you hear a tone, however faint. Do not guess: sometimes nothing
+   plays on purpose, to check that the result can be trusted.
+4. At the end you see a curve for each ear and the difference between them. If something went wrong (volume too high
+   or too low, too many answers to silence), a warning tells you how to repeat it. **Strength** sets how much is
+   applied and **Use it in this profile** keeps it.
+
+An almost flat curve is good news: there is nothing to make up for. On the card you can switch the fit off, change its
+strength or remove it; if you change your headphones' correction, repeat the test.
+
+**This is not a medical test**: if something worries you, see a hearing specialist. The fit is private: it stays on
+your PC, is never part of an exported profile and is left out of the diagnostic report.
+
+**Tone tuner.** Finds how much bass, voice and treble you like, with your own music.
+
+1. Put on music you know well and press **Start**.
+2. In each of the 12 rounds two versions play, "1" and "2", at the same loudness. Say which one you prefer, or **Can't
+   tell**. What changes is not told, so that only your ear decides.
+3. In the end compare **With your tone** and **As it was**. **Use it in this profile** puts it in the **Your taste** mode,
+   where you can still adjust it by hand.
+
+**Blind comparison.** Find out which of two profiles you really like better, without knowing which one is playing. You
+can also compare with **No effects** or **Headphone correction only**.
+
+1. Put on music you know well, choose the two and press **Start**. Lamek EQ matches their loudness, because whatever
+   is louder always seems better.
+2. There are 10 rounds. In each one they hide at random behind "1" and "2": switch as often as you like (keys 1 and 2)
+   and, once you have heard both, say which you prefer or **Can't tell**.
+3. If there is a clear winner, you can make it active right there. **No clear winner** means that guessing could give
+   the same result: keep whichever is simpler.
+
+**3D stage.** Move a sound around your head and find the 3D head that suits your ears.
+
+- Press **Play**, drag the speaker around the circle and close your eyes: it should sound out there, not inside
+  your head. **Without 3D (compare)** lets you hear the difference.
+- **Challenge: where does it come from?** plays the sound from eight hidden directions and you point at each one. It
+  gives your average error and how often you swapped front and back, which happens a lot.
+- Play it with at least two heads: the one with the smallest error and fewest swaps gets the **Best for you** badge.
+  **Use "…" in my profile** puts it in the 3D.
+
+### Sounding like another model
+
+With headphones from **squig.link**, **What it should sound like** offers two ways, and you pick one:
+
+- **Target**: a neutral reference with more or less bass. The usual choice.
+- **Another model**: search for headphones you like and Lamek EQ gives yours their tonal balance.
+
+Each result says how far to trust it: **same reviewer** as yours, a fair comparison; **another reviewer**, approximate;
+**another kind of measurement**, only a rough idea. Pick the first whenever you can.
+
+It only imitates the balance between bass, mids and treble. The width of the stage, the detail and the comfort depend on how
+each model is built. It cannot create bass your headphones are unable to play either. If the mode or the effects colour the
+sound on top, a notice says so and **Leave only the correction** switches them off.
 
 ## 4. Reading the graphs
 
 <img src="media/en/cards/EqGraph-dark.png" alt="Equalizer response" width="900">
 
-**Equalizer response** shows what your EQ does: the solid line is the total (correction, mode, bass and bands), the
-dashed one the headphone correction alone.
+**Equalizer response** shows what your EQ does: the solid line is the total (correction, fit to your ears, mode, bass
+and bands; the average of both ears if they differ), the dashed one the headphone correction alone.
 
 <img src="media/en/cards/Measurement-dark.png" alt="Measurement vs target" width="900">
 
@@ -100,11 +180,32 @@ your EQ (accent colour). Below it is the average deviation before and after: the
 | **Movie** | Virtual 7.1 in a room, dialogue anchored to the front and clearer, cinema bass. |
 | **Game** | Wide, almost dry virtual 7.1 to locate sounds, more presence for footsteps and cues. |
 | **Voice** | Podcasts, calls and videos: no boom, voices up front, softened sibilance. |
+| **Your taste** | Your own balance of bass, voices and treble, set by hand or with the Lab's tone tuner. |
 | **Custom** | No mode layer: only your own settings. |
 
 Choosing a mode also sets the bass and 3D, which you can then adjust freely.
 
 <img src="media/en/gif/modes.gif" alt="Switching modes" width="600">
+
+### Which one do I use? Features that look alike
+
+| I want… | Use | Not the same as |
+|---|---|---|
+| My headphones to sound neutral | **Your headphones** (target) | **Fidelity** mode, which corrects nothing: it only stops adding things. |
+| Them to sound like others | **Your headphones** (another model) | A target, which is a reference and not a given model. |
+| To make up for what I hear worse | **Fit to your ears** | The **tone tuner**, which looks for what you like, not what you hear. |
+| To find my tone | **Tone tuner** and **Your taste** mode | The **Parametric equalizer**, for fine adjustments by hand. |
+| To decide between two profiles | **Blind comparison** | The **tone tuner**, which makes a new tone. |
+| More bass | **Bass › Boost** | **Vibration**, to feel it in headphones that vibrate. |
+| Bass from small headphones | **Bass › Psychoacoustic** | **Boost**, which asks more of them and may distort. |
+| More volume | **Level › Volume+** | **Loudness compensation**, which looks after bass and treble at low volume. |
+| No scares at night | **Level › Night mode** | **Hearing protection**, which measures and warns. |
+| To understand dialogue | **Dialogue clarity** | **Voice** mode, for podcasts and calls: it changes the whole tone. |
+| Sound outside my head | **Space › 3D** | **Crossfeed**, which only softens the separation between ears. |
+
+**What would clash cannot be on at the same time.** There is one mode, one bass effect, one level setting, one space and one
+aim for the correction. What can add up but is worth knowing (bass boost and vibration, for example) is said on the card
+itself. An older profile with two effects on still sounds the same, with a button to keep one.
 
 ## 6. Parametric equalizer
 
@@ -122,9 +223,12 @@ gain and Q (width: higher is narrower). Each band has its own switch. The preamp
 </tr>
 </table>
 
-- **Bass boost**: amount (up to +15 dB) and corner frequency (40–200 Hz). With **Dynamic** it boosts less when the track
+The **Bass** card has three positions: **Off**, **Boost** and **Psychoacoustic**. They do the same job in two ways, so you
+pick one.
+
+- **Boost**: raises the bass itself. Amount (up to +15 dB) and corner frequency (40–200 Hz). With **Dynamic** it boosts less when the track
   already has plenty of bass: thin songs gain punch and heavy ones don't boom or distort.
-- **Psychoacoustic bass**: adds harmonics of the deep bass. The ear reads them as the bass itself, so it sounds deeper
+- **Psychoacoustic**: adds harmonics of the deep bass. The ear reads them as the bass itself, so it sounds deeper
   without asking more of the driver. Useful at low volume. Start between 30 and 60 %.
 
 <img src="media/en/gif/bass.gif" alt="The graph follows the bass control" width="600">
@@ -154,7 +258,7 @@ it (the *missing fundamental* effect). So a speaker that cannot reach 40 Hz can 
 hip-hop) at low volume and switch the card on and off. Then bring it down to taste: 30 to 60 % is usually enough.
 
 **What it does not do:** it does not raise the bass level like the bass boost, so it neither clips nor makes the driver
-distort. Both can be used together.
+distort. It is one or the other: the **Bass** card lets you pick only one.
 
 ### Vibration (haptic headphones)
 
@@ -177,7 +281,7 @@ still applies; Lamek EQ controls the signal they get.
   headphones shake with it too.
 - **Hits only**: at 0 % every bass note shakes. The higher, the more it keeps to hits (kicks, shots, explosions) and the
   less to long bass notes. Handy for games and action films.
-- **Follow the sound mode**: full for Movie, Game and Custom, 70 % for Music, none for Voice and Fidelity. Switch it off
+- **Follow the sound mode**: full for Movie, Game and Custom, 70 % for Music and Your taste, none for Voice and Fidelity. Switch it off
   to keep the same strength everywhere.
 
 **Vibration test**: press **Vibration test…** on the card.
@@ -194,8 +298,11 @@ still applies; Lamek EQ controls the signal they get.
 
 <img src="media/en/cards/Surround-dark.png" alt="Space" width="450">
 
-Everything that changes **where the music sits** on headphones is on the **Space** card. At the top you pick a single
-option, because they exclude each other:
+Everything that changes **where the music sits** on headphones is on the **Space** card. The line **With the effect
+now: …** tells you which programs are playing through that output at this moment. Everything that plays through it
+gets the effect, except programs in exclusive or ASIO mode.
+
+At the top you pick a single option, because they exclude each other:
 
 - **Off**: plain stereo, left in the left ear and right in the right ear. On headphones the sound is heard "inside your
   head".
@@ -236,8 +343,8 @@ the installed HeSuVi); if there is none, the file dialog opens, and cancelling i
 1. Download **HeSuVi** (free) from [sourceforge.net/projects/hesuvi](https://sourceforge.net/projects/hesuvi/) and
    install it. Its installer only unpacks files inside Equalizer APO's folder (`config\HeSuVi`).
 2. **You do not need to open HeSuVi.** If you do, do not switch on its virtualisation: it would add to Lamek EQ's and
-   you would hear the 3D twice. If Equalizer APO has settings from another program, Lamek EQ says so in its Equalizer
-   APO panel.
+   you would hear the 3D twice. If it is on, Lamek EQ warns you at the top of the panel: press **Turn off HeSuVi**.
+   Its files are still available here.
 3. Close and reopen Lamek EQ. Under **Head**, press **HeSuVi**: the list includes the installed HeSuVi's files; pick
    one and it plays straight away. (If your files are elsewhere, use **Import HeSuVi…**.)
 4. Try a few: each file is a different virtualiser or room. With **5.1** or **7.1** you hear its whole speaker set. To
@@ -245,6 +352,9 @@ the installed HeSuVi); if there is none, the file dialog opens, and cancelling i
 
 To go back to a built-in head, choose **Model** or **KU 100**. Your imported SOFA and HeSuVi files stay in their lists
 for next time.
+
+Not sure which one to choose? The link **Try it: move a sound around you →** opens the 3D stage from the [Lab](#lab),
+with a challenge that tells you which head lets you place sounds best.
 
 ### Virtual speakers
 
@@ -309,6 +419,10 @@ the cable (music); 7.1 games and films use their real channels.
 - **Loudness compensation**: at low volume the ear hears less bass and treble. Lamek EQ follows the Windows volume and
   keeps them. **Flat at Windows volume** is the volume at which nothing changes (your usual volume); **Use the current volume** takes it
   from the volume you have now.
+
+The **Level** card has three positions and you pick one, because Volume+ and night mode pull in different directions:
+
+- **Normal**: the level is left alone.
 - **Volume+**: up to +12 dB above Windows' 100 %, with a limiter so it never distorts.
 - **Night mode**: evens out the volume. Explosions down, dialogue up: for late-night films.
 
@@ -330,7 +444,8 @@ never turns anything up, so it cannot clip.
 
 - **Dialogue clarity**: in films and series, dialogue sits in the centre. This card lifts the voice band in the centre and
   lowers it a little in the surroundings. Lifting the centre also narrows the stereo image a bit in that band, so the
-  maximum is moderate. It pairs well with **Night mode**.
+  maximum is moderate. It pairs well with **Night mode**. In **Voice** mode it rests, because that mode already
+  brings voices forward.
 - **Microphone**: processes your mic for every program that records from it (Discord, Teams, OBS…).
   1. Pick the microphone and switch the card on.
   2. If it warns that Equalizer APO is not enabled on that mic, click **Open Device Selector**, tick the mic in the capture
@@ -399,12 +514,52 @@ It is an **estimate**, not a medical measurement: a way to notice when you liste
 Click **Customize panel**. Each card shows arrows to move it, a button to switch between full width and half column,
 and one to hide it. **Reset layout** restores the original order and **Done** finishes.
 
-The two icons next to **Customize panel** switch the view: **cards** (free, side by side) or **list**. The list shows
+The **selector** next to **Customize panel** switches the view. They all show the same things; pick the one you find most
+comfortable:
+
+| View | Who it suits |
+|---|---|
+| **Cockpit** | A drawing for every function, nearly all on one screen. |
+| **Cards** | Everything in view, in the order you like. |
+| **By zone** | Cards in order, with whatever is off folded away. |
+| **List** | Four folded groups; you open the one you need. |
+| **Chain** | The sound's path, step by step. |
+| **Index** | Everything by name, with a search. |
+
+In **Settings → Panel views** you choose which one Lamek EQ opens with (the **default**) and which ones the selector
+offers. What you pick in the selector lasts until you close the app; next time, it opens with the default. If you leave
+only one, the selector goes away. On a new install it is the cockpit; an update keeps the one you had.
+
+The list shows
 the four groups, one per row, with the names of the cards they hold: **Tuning** (mode, equalizer, bass, treble,
-loudness…), **Extras** (spectrum, hearing protection, microphone, mixer, automation), **Fidelity** (your headphones and
-their measurement) and **Effects** (vibration and 3D space). Click a group to open it: you see only its cards, full
+loudness…), **Extras** (spectrum, hearing protection, microphone, mixer, automation), **Fidelity** (your headphones,
+their measurement and the lab) and **Effects** (vibration and 3D space). Click a group to open it: you see only its
+cards, full
 width and in your order; **← Groups** goes back to the list. When you switch to the list or start the app, the groups
-always start folded: Lamek EQ only remembers which view you chose. A group whose cards are all hidden is left out.
+always start folded. A group whose cards are all hidden is left out.
+
+The **chain** arranges the panel along the sound's path: **1 Headphones → 2 Tone → 3 Space → 4 Level**. Each step says how it
+stands now and opens its cards below; a triangle means there is something to look at in it, such as two settings adding up.
+What is set less often stays folded under **More settings**, and the tools (lab, analyser, mixer, microphone and automation) go
+apart. The chain has its own order, so there you can only hide cards, not move them.
+
+The **index** puts every feature in one column, by name and in the chain's order. The coloured dot tells which ones are doing
+something and, on the right, what. Choose one and its settings open beside it, with the graph they change underneath. The
+**search** also finds what is inside each card: type "crossfeed" and Space appears. **Enter** opens the first one and **Esc** clears
+the search. As in the chain, cards can be hidden here but not moved.
+
+The **cockpit** and the cards **by zone** share the chain's order (Headphones, Tone, Space, Level) and always keep
+**Playing now** at the top: the total response of your settings over the music playing at that moment. **Live music**
+switches the bars on or off.
+
+In the **cockpit** every function is a tile with a drawing of what it does at its current values: in colour when it is on,
+in grey when it is not. Click one and its main setting appears below, with its switch; moving the slider switches it on.
+**More settings** opens the whole card. The sound modes are above the tiles, and the tools below them, with a coloured dot
+on the active ones.
+
+**By zone** shows the cards of whatever is on in full, with their drawing at the foot; what is off stays in one line with
+its switch. Click a name to see its settings without switching it on, and again to fold it. In both views cards can be
+hidden but not moved.
 
 ## 15. Themes and settings
 
@@ -419,6 +574,7 @@ The gear next to the app name opens **Settings**:
   - **Dark** or **Light**.
   - **Pure black (OLED)**: saves power and avoids glow on OLED screens.
 - **Accent colour**: seven colours or the **Windows accent colour** (the circle with the screen icon).
+- **Panel views**: which one Lamek EQ opens with, and which ones the selector above the panel offers (see section 14).
 - Start with Windows, and keep Lamek EQ next to the clock when the window is closed.
 
 <img src="media/en/themes.png" alt="Themes" width="900">
@@ -445,18 +601,23 @@ update from an older version it does not appear by itself, but you can open it w
    **Check again** repeats the check. You can **Continue** even if something is missing.
 3. **What kind of user are you?**
    - **I know what I'm doing**: you tick **what you use** (headphones, IEMs, vibrating headphones, speakers), **what
-     you're after** (headphone correction, equalizer and tone, space, microphone, hearing protection, tools) and the
-     **layout** (cards or list by groups). **Apply** leaves only the matching cards visible and shows a summary of what
-     you will have, group by group, and where to change it. From there, **Finish** or **Take the tour**.
+     you're after** (headphone correction, equalizer and tone, space, microphone, hearing protection, tools).
+     **Apply** leaves only the matching cards visible. Then you choose how to see the panel (see below) and get a summary
+     of what you will have, group by group, and where to change it. From there, **Finish** or **Take the tour**.
    - **Guide me**: you choose what you will use it for most (**Music**, **Games**, **Films and series**, **Voice and
      calls** or **A bit of everything**), what is plugged in and, if you like, your headphones' model. Lamek EQ sets the
      matching sound mode (Music, Game, Movie, Voice or Fidelity) on the output that is playing, leaves a short panel
-     with the essentials and searches for your model in AutoEQ: pick the result on the **Your headphones** card. Then it
-     offers the tour (**Take the tour** or **Not now**).
+     with the essentials and searches for your model in AutoEQ: pick the result on the **Your headphones** card. Then you
+     choose how to see the panel, and it offers the tour (**Take the tour** or **Not now**).
+
+**How do you want to see the panel?** Both paths go through this page. Every view has its sketch: click the one you like
+best and Lamek EQ will open with it, and switch off those you don't want in the selector. You can change this later in
+**Settings → Panel views** (section 14).
 
 The **tour** dims the window except the part it explains and goes through it step by step: the sidebar header (name,
 help, settings), your outputs, the engine (Equalizer APO), profiles, **Effects on**, the cards, **Customize panel** and
 the tray icon. Use **Next**, **Back** or **Skip the tour**; Esc leaves it and the arrow keys move forward or back.
+While it lasts, Lamek EQ fills the whole screen; afterwards the window goes back to its size.
 
 Your choices only set how you start: hidden cards stay in **Customize panel** and everything can be changed later.
 Closing the assistant or pressing **Skip the assistant** counts as done, and it does not come back by itself. To run it

@@ -105,11 +105,12 @@ public partial class App : Application
 
         _vm = new MainViewModel();
         var window = new MainWindow { DataContext = _vm };
-        Action exit = () => { _hapticTestWindow?.Close(); _tray?.Dispose(); _vm.Dispose(); Shutdown(); };
+        Action exit = () => { _hapticTestWindow?.Close(); _labWindow?.Close(); _tray?.Dispose(); _vm.Dispose(); Shutdown(); };
         _tray = new TrayIcon(window, _vm, exit);
         if (capture) window.Loaded += async (_, _) => await MediaCapture.RunAsync(window, _vm, exit);
         _vm.SettingsRequested += () => ShowSettings(window);
         _vm.HapticTestRequested += test => ShowHapticTest(window, test);
+        _vm.LabRequested += lab => ShowLab(window, lab);
         _vm.HelpRequested += card => ShowHelp(window, card);
         _vm.ExitRequested += exit;
         _vm.WelcomeRequested += () => ShowWelcome(window);
@@ -170,10 +171,30 @@ public partial class App : Application
 
     private void ShowHapticTest(Window owner, HapticTestViewModel test)
     {
-        _hapticTestWindow?.Close(); // one at a time: a new one follows the profile now shown
+        _hapticTestWindow?.Close(); _labWindow?.Close(); // one at a time: a new one follows the profile now shown
         _hapticTestWindow = new HapticTestWindow(test);
         if (owner.IsVisible) _hapticTestWindow.Owner = owner;
         _hapticTestWindow.Show();
+    }
+
+    private Window? _labWindow;
+
+    /// <summary>Hearing fit, blind comparison or 3D stage: one at a time (each takes over the output while open).</summary>
+    private void ShowLab(Window owner, ILabViewModel lab)
+    {
+        _labWindow?.Close();
+        _hapticTestWindow?.Close();
+        _labWindow = lab switch
+        {
+            EarFitViewModel e => new EarFitWindow(e),
+            BlindTestViewModel b => new BlindTestWindow(b),
+            StageViewModel s => new StageWindow(s),
+            TasteViewModel t => new TasteWindow(t),
+            HistoryViewModel h => new HistoryWindow(h),
+            _ => throw new ArgumentException(nameof(lab)),
+        };
+        if (owner.IsVisible) _labWindow.Owner = owner;
+        _labWindow.Show();
     }
 
     private void ShowSettings(Window owner)

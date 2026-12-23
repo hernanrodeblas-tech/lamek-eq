@@ -56,7 +56,8 @@ mediciones de la red [squig.link](https://squig.link), hacia la curva objetivo q
 | | |
 |---|---|
 | **AutoEQ** | La búsqueda tolera mayúsculas, acentos y espacios («hd600» encuentra «HD 600»). Funciona sin conexión con la caché. |
-| **squig.link** | Unas 130 bases de datos de IEM, earbuds, auriculares y 5128. Objetivos Harman IE 2019, Super 22, campo difuso 5128 y Harman 2015, con optimizador propio. Las mediciones se descargan al usarlas y no se redistribuyen; se excluye a los reseñadores que han pedido no aparecer en búsquedas entre sitios. |
+| **squig.link** | Unas 130 bases de datos de IEM, earbuds, auriculares y 5128. 15 curvas objetivo (Harman, Super 22, campo difuso 5128, KEMAR…), con optimizador propio. Las mediciones se descargan al usarlas y no se redistribuyen; se excluye a los reseñadores que han pedido no aparecer en búsquedas entre sitios. |
+| **Suena como…** | Con squig.link, da a tus auriculares el equilibrio tonal de otro modelo, e indica cuánto fiarse de esa comparación. |
 | **Gráfica de medición** | Respuesta medida, curva objetivo y el resultado con toda tu EQ, en vivo mientras ajustas. |
 | **Promedio de mediciones** | Si varios reseñadores midieron el mismo modelo, un clic corrige hacia la media de todos. |
 | **Corrección por oído y balance** | Con squig.link se puede corregir cada oído por separado; además hay balance izquierda/derecha. |
@@ -84,9 +85,9 @@ mediciones de la red [squig.link](https://squig.link), hacia la curva objetivo q
 </tr>
 </table>
 
-- **Potenciador de graves**: 0–15 dB, de 40 a 200 Hz. En modo **dinámico** refuerza menos cuando la canción ya trae mucho
+Una sola tarjeta con dos maneras de reforzarlos; se elige una:\n\n- **Refuerzo**: 0–15 dB, de 40 a 200 Hz. En modo **dinámico** refuerza menos cuando la canción ya trae mucho
   grave: pegada en los temas flojos, sin retumbar ni saturar en los cargados.
-- **Graves psicoacústicos**: añade armónicos de los graves profundos, que el oído interpreta como el grave original.
+- **Psicoacústicos**: añade armónicos de los graves profundos, que el oído interpreta como el grave original.
   Suenan más hondos, también a volumen bajo.
 - **Realce de agudos**: lo mismo arriba: armónicos de los agudos para más aire y detalle, sin subir el siseo como haría
   un ecualizador.
@@ -135,7 +136,7 @@ Todo el sonido espacial en una sola tarjeta, **Espacio**, con una única opción
 </table>
 
 - **Compensación de sonoridad**: a volumen bajo el oído pierde graves y agudos; sigue el volumen de Windows y los mantiene.
-- **Volumen+**: hasta +12 dB por encima del 100 % de Windows, con limitador para que nunca distorsione.
+- **Volumen+** (o modo noche, uno de los dos): hasta +12 dB por encima del 100 % de Windows, con limitador para que nunca distorsione.
 - **Modo noche**: baja lo fuerte (explosiones) y sube lo flojo (diálogos).
 
 ### Voz: diálogos y micrófono
@@ -164,6 +165,10 @@ Todo el sonido espacial en una sola tarjeta, **Espacio**, con una única opción
   la sensibilidad de tus auriculares, y lo suma a lo largo de la semana según la recomendación de la OMS: 80 dB(A)
   durante 40 h equivalen al 100 %. Te avisa al llegar al 100 %. Solo guarda niveles, nunca audio.
 
+### Laboratorio
+
+Ajuste a tu oído (prueba de audición de cuatro minutos que crea una EQ suave para cada oído, privada), comparación a ciegas de perfiles con el volumen igualado y su estadística, afinador a tu gusto (doce rondas con tu música para encontrar tu equilibrio de graves, voces y agudos) y escenario 3D: mueve un sonido a tu alrededor y averigua con qué cabeza te orientas mejor.
+
 ### Hecha para el día a día
 
 <table>
@@ -175,6 +180,10 @@ Todo el sonido espacial en una sola tarjeta, **Espacio**, con una única opción
 
 - **Perfiles por dispositivo**: cada salida tiene uno o varios perfiles (p. ej. uno por cada par de IEM en el mismo
   adaptador). Se aplican solos al cambiar de dispositivo, **incluso con la app cerrada**.
+- **Deshacer y versiones anteriores**: Ctrl+Z para cualquier ajuste, y las versiones anteriores de cada perfil para
+  escucharlas y recuperarlas.
+- **Seis vistas**: tarjetas libres, una cabina con un dibujo por función, tarjetas por zonas, lista por grupos, la cadena, que sigue el camino del sonido, o un índice con buscador. Eliges cuáles ves y con cuál se abre.
+- **Sin funciones que se pisen**: las que hacen lo mismo son una sola elección, y las que se suman avisan.
 - **Modo automático por app**: un juego → Juego, Spotify → Música… Al cerrarlo vuelve tu modo.
 - **Atajos globales**: efectos, modo, perfil y salida (Ctrl+Alt+E, M, P y O), configurables.
 - **Bandeja del sistema**: cambia la salida predeterminada de Windows, el perfil y los efectos sin abrir la ventana.

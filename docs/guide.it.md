@@ -64,6 +64,19 @@ Quando è tutto pronto, il riquadro dice **Collegato a Equalizer APO**.
 - **Aiuto**: il pulsante **?** in alto apre questa guida dentro l'app, con indice e ricerca. Ogni scheda ha anche un
   piccolo **?** nell'angolo che apre direttamente la spiegazione di quella funzione.
 
+### Annulla e versioni precedenti
+
+Le tre icone in alto servono per tornare indietro sull'uscita che stai regolando:
+
+- **Annulla** e **Ripeti** (Ctrl+Z e Ctrl+Y): qualsiasi modifica di un profilo, passo per passo. Riportano anche un profilo
+  appena eliminato. Trascinare un controllo conta come un solo passo. In una casella di testo, Ctrl+Z annulla prima ciò che
+  hai scritto.
+- **Versioni precedenti**: Lamek EQ conserva il profilo com'era prima di ogni serie di modifiche, anche da un giorno
+  all'altro, e i profili eliminati. **Ascolta** prova una versione senza salvare nulla; **Recupera** la ripristina, e ciò che
+  avevi passa all'elenco. **Dimentica queste versioni** le cancella tutte per quell'uscita.
+
+Ciò che cambia la modalità automatica per app non conta come passo.
+
 ## 3. Correggere le tue cuffie
 
 <img src="media/en/cards/Headphones-search-dark.png" alt="Ricerca delle cuffie" width="450">
@@ -73,19 +86,90 @@ Scrivi marca e modello in **Le tue cuffie** e scegli un risultato. Ci sono due f
 - **AutoEQ**: correzioni già pronte da misure di laboratorio, circa 8.800 modelli. L'opzione più rapida. La ricerca
   ignora maiuscole e spazi: "hd600" trova "HD 600".
 - **squig.link**: oltre 40.000 misure di recensori, soprattutto IEM. Lamek EQ calcola una correzione verso la **Curva
-  target** che scegli (Harman IE 2019, Super 22, 5128 diffuse field, Harman 2015). Offre anche:
+  target** che scegli tra 15: sette per IEM e auricolari (Harman IE 2019, Super 22, Crinacle Neutral 2023…), quattro
+  per le misure con B&K 5128 (campo diffuso, Harman MoA 2025, JM-1…) e quattro per le cuffie circumaurali (Harman
+  2015, KEMAR DF, Super OE, Sennheiser HD 600). Se hai dubbi, tieni quella proposta. Offre anche:
   - **Fai la media** con le misure dello stesso modello fatte da altri recensori, così dipendi meno da un singolo
     esemplare.
-  - **Correggi ogni orecchio separatamente**, con i filtri e il livello propri di ciascun lato.
+  - **Correggi ogni orecchio separatamente**, con i filtri e il livello propri di ciascun lato. L'opzione compare con
+    una sola misura e con la correzione attiva.
 
 L'interruttore della correzione la attiva o la disattiva senza perderla; **Rimuovi** la toglie dal profilo.
+
+### Laboratorio
+
+La scheda **Laboratorio** (gruppo Fedeltà) riunisce quattro strumenti che ascoltano te. Ognuno si apre nella sua finestra
+con **Apri** e lavora sull'uscita che stai regolando. Il tuo profilo salvato non cambia finché non applichi un
+risultato, e chiudendo la finestra tutto torna a suonare come prima. Se usi il 7.1 reale su quelle cuffie, spegnilo
+prima.
+
+**Adatta alle tue orecchie.** Un test di circa quattro minuti trova il tono più debole che ogni orecchio sente e ne
+ricava un EQ delicato fatto per te.
+
+1. Applica prima la correzione delle tue cuffie. Senza, il test non può distinguere le tue orecchie dalle tue cuffie.
+2. Mettiti in un posto silenzioso e indossa le cuffie nel verso giusto. Premi **Ascolta un esempio** e regola il
+   volume di Windows in modo che suoni debole ma chiaro. Poi non toccarlo più: se cambia, il test aspetta che tu lo
+   riporti dov'era.
+3. Premi **Lo sento** o la barra spaziatrice ogni volta che senti un tono, anche debolissimo. Non tirare a indovinare:
+   a volte non suona nulla, apposta, per verificare che il risultato sia affidabile.
+4. Alla fine vedi una curva per orecchio e la differenza tra i due. Se qualcosa è andato storto (volume troppo alto o
+   troppo basso, troppe risposte al silenzio), un avviso ti dice come ripetere il test. **Intensità** regola quanto se
+   ne applica e **Usa in questo profilo** lo salva.
+
+Una curva quasi piatta è una buona notizia: non c'è nulla da compensare. Nella scheda puoi disattivare l'adattamento,
+cambiarne l'intensità o rimuoverlo; se cambi la correzione delle cuffie, ripeti il test.
+
+**Non è un test medico**: se qualcosa ti preoccupa, rivolgiti a uno specialista dell'udito. L'adattamento è privato:
+resta sul tuo PC, non finisce mai in un profilo esportato ed è escluso dal rapporto di diagnostica.
+
+**Accordatore a modo tuo.** Trova quanti bassi, voci e acuti ti piacciono, con la tua musica.
+
+1. Metti musica che conosci bene e premi **Inizia**.
+2. In ognuno dei 12 turni suonano due versioni, «1» e «2», allo stesso volume. Di' quale preferisci, o che non senti
+   differenze. Non viene detto che cosa cambia, perché decida solo il tuo orecchio.
+3. Alla fine confronta **Con il tuo tono** e **Com'era**. **Usa in questo profilo** lo mette nella modalità **A modo tuo**, dove puoi ancora
+   ritoccarlo a mano.
+
+**Confronto alla cieca.** Scopri quale di due profili ti piace davvero di più, senza sapere quale sta suonando. Puoi
+confrontare anche con **Senza effetti** o **Solo correzione delle cuffie**.
+
+1. Metti musica che conosci bene, scegli i due e premi **Inizia**. Lamek EQ pareggia il loro volume, perché ciò che è
+   più forte sembra sempre migliore.
+2. I turni sono 10. In ognuno si nascondono a caso dietro «1» e «2»: passa dall'uno all'altro quanto vuoi (tasti 1 e
+   2) e, dopo averli sentiti entrambi, di' quale preferisci o **Nessuna differenza**.
+3. Se c'è un vincitore chiaro, puoi attivarlo da lì. **Nessun vincitore chiaro** significa che tirando a indovinare
+   potrebbe uscire lo stesso risultato: tieni il più semplice.
+
+**Scena 3D.** Muovi un suono attorno alla tua testa e trova la testa del 3D che si adatta alle tue orecchie.
+
+- Premi **Riproduci**, trascina l'altoparlante lungo il cerchio e chiudi gli occhi: dovrebbe suonare là fuori, non
+  dentro la tua testa. Con **Senza 3D (confronta)** senti la differenza.
+- **Sfida: da dove viene?** riproduce il suono da otto direzioni nascoste e tu le indichi una per una. Ti dà l'errore
+  medio e quante volte hai scambiato davanti e dietro, cosa che succede spesso.
+- Gioca con almeno due teste: quella con meno errore e meno scambi riceve il contrassegno **Ideale per te**. **Usa «…»
+  nel mio profilo** la mette nel 3D.
+
+### Suonare come un altro modello
+
+Con cuffie da **squig.link**, **Come deve suonare** offre due strade, e se ne sceglie una:
+
+- **Curva target**: un riferimento neutro con più o meno bassi. La scelta abituale.
+- **Un altro modello**: cerca cuffie che ti piacciono e Lamek EQ dà alle tue il loro equilibrio tonale.
+
+Ogni risultato dice quanto fidarsi: **stesso recensore** delle tue, confronto affidabile; **altro recensore**, approssimativo;
+**altro tipo di misura**, solo indicativo. Scegli il primo ogni volta che puoi.
+
+Imita solo l'equilibrio tra bassi, medi e acuti. L'ampiezza della scena, il dettaglio e la comodità dipendono da come è fatto
+ogni modello. Non crea nemmeno bassi che le tue cuffie non riescono a riprodurre. Se la modalità o gli effetti colorano il
+suono, un avviso lo dice e **Lascia solo la correzione** li spegne.
 
 ## 4. Leggere i grafici
 
 <img src="media/en/cards/EqGraph-dark.png" alt="Risposta dell'equalizzatore" width="900">
 
-**Risposta dell'equalizzatore** mostra cosa fa il tuo EQ: la linea continua è il totale (correzione, modalità, bassi e
-bande), quella tratteggiata la sola correzione delle cuffie.
+**Risposta dell'equalizzatore** mostra cosa fa il tuo EQ: la linea continua è il totale (correzione, adattamento alle
+tue orecchie, modalità, bassi e bande; la media delle due orecchie se sono diverse), quella tratteggiata la sola
+correzione delle cuffie.
 
 <img src="media/en/cards/Measurement-dark.png" alt="Misura e curva target" width="900">
 
@@ -104,11 +188,33 @@ target.
 | **Cinema** | 7.1 virtuale in una sala, dialoghi ancorati davanti e più chiari, bassi da cinema. |
 | **Gioco** | 7.1 virtuale ampio e quasi asciutto per localizzare i suoni, più presenza per passi e segnali. |
 | **Voce** | Podcast, chiamate e video: niente rimbombo, voci in primo piano, sibilanti addolcite. |
+| **A modo tuo** | Il tuo equilibrio di bassi, voci e acuti, impostato a mano o con l'accordatore del Laboratorio. |
 | **Personalizzata** | Senza livello di modalità: solo le tue impostazioni. |
 
 Scegliere una modalità imposta anche i bassi e il 3D, che poi puoi regolare liberamente.
 
 <img src="media/en/gif/modes.gif" alt="Cambio di modalità" width="600">
+
+### Quale uso? Funzioni che si somigliano
+
+| Voglio… | Usa | Non è lo stesso di |
+|---|---|---|
+| Cuffie dal suono neutro | **Le tue cuffie** (curva target) | La modalità **Fedeltà**, che non corregge: smette solo di aggiungere. |
+| Che suonino come altre | **Le tue cuffie** (un altro modello) | Una curva target, che è un riferimento e non un modello preciso. |
+| Compensare ciò che sento meno | **Adatta alle tue orecchie** | L'**accordatore**, che cerca ciò che ti piace, non ciò che senti. |
+| Trovare il mio tono | **Accordatore** e modalità **A modo tuo** | L'**Equalizzatore parametrico**, per ritocchi fini a mano. |
+| Decidere tra due profili | **Confronto alla cieca** | L'**accordatore**, che crea un tono nuovo. |
+| Più bassi | **Bassi › Rinforzo** | La **Vibrazione**, per sentirli in cuffie che vibrano. |
+| Bassi da cuffie piccole | **Bassi › Psicoacustici** | Il **Rinforzo**, che chiede loro di più e può distorcere. |
+| Più volume | **Livello › Volume+** | La **Compensazione loudness**, che cura bassi e acuti a basso volume. |
+| Niente spaventi di notte | **Livello › Modalità notte** | La **Protezione dell'udito**, che misura e avvisa. |
+| Capire i dialoghi | **Chiarezza dei dialoghi** | La modalità **Voce**, per podcast e chiamate: cambia tutto il tono. |
+| Suono fuori dalla testa | **Spazio › 3D** | Il **Crossfeed**, che attenua solo la separazione tra le orecchie. |
+
+**Ciò che si disturberebbe non si può accendere insieme.** C'è una sola modalità, un solo effetto dei bassi, una sola
+regolazione di livello, un solo spazio e una sola meta per la correzione. Ciò che si può sommare ma è bene sapere (per esempio,
+rinforzo dei bassi e vibrazione) lo dice la scheda stessa. Un vecchio profilo con due effetti accesi suona come prima, con un
+pulsante per tenerne uno.
 
 ## 6. Equalizzatore parametrico
 
@@ -127,9 +233,12 @@ solo perché non saturi mai.
 </tr>
 </table>
 
-- **Rinforzo bassi**: intensità (fino a +15 dB) e frequenza di taglio (40–200 Hz). Con **Dinamico** rinforza meno quando
+La scheda **Bassi** ha tre posizioni: **Spento**, **Rinforzo** e **Psicoacustici**. I due effetti fanno lo stesso lavoro in
+due modi, quindi se ne sceglie uno.
+
+- **Rinforzo**: alza davvero i bassi. Intensità (fino a +15 dB) e frequenza di taglio (40–200 Hz). Con **Dinamico** rinforza meno quando
   il brano ha già molti bassi: i brani magri guadagnano spinta e quelli carichi non rimbombano né distorcono.
-- **Bassi psicoacustici**: aggiunge armoniche dei bassi profondi. L'orecchio le interpreta come il basso stesso, quindi
+- **Psicoacustici**: aggiunge armoniche dei bassi profondi. L'orecchio le interpreta come il basso stesso, quindi
   suona più profondo senza chiedere di più al driver. Utile a basso volume. Inizia tra il 30 e il 60 %.
 
 <img src="media/en/gif/bass.gif" alt="Il grafico segue il controllo dei bassi" width="600">
@@ -162,7 +271,7 @@ l'impressione di quei 40 Hz.
 al 60 %.
 
 **Cosa non fa:** non alza il livello dei bassi come il rinforzo bassi, quindi non satura e non fa distorcere il driver.
-Si possono usare entrambi insieme.
+È uno o l'altro: la scheda **Bassi** ne lascia scegliere solo uno.
 
 ### Vibrazione (cuffie aptiche)
 
@@ -185,7 +294,7 @@ continua a funzionare; Lamek EQ controlla il segnale che ricevono.
   vibrano anche con quella.
 - **Solo colpi**: a 0 % vibrano tutte le note basse. Più è alto, più si limita ai colpi (casse, spari, esplosioni) e
   meno alle note basse lunghe. Comodo per giochi e film d'azione.
-- **Segui la modalità audio**: piena per Cinema, Gioco e Personalizzata, 70 % per Musica, nessuna per Voce e Fedeltà.
+- **Segui la modalità audio**: piena per Cinema, Gioco e Personalizzata, 70 % per Musica e A modo tuo, nessuna per Voce e Fedeltà.
   Disattivalo per mantenere la stessa forza ovunque.
 
 **Test di vibrazione**: premi **Test di vibrazione…** sulla scheda.
@@ -202,8 +311,11 @@ continua a funzionare; Lamek EQ controlla il segnale che ricevono.
 
 <img src="media/en/cards/Surround-dark.png" alt="Spazio" width="450">
 
-Tutto ciò che cambia **dove si colloca la musica** in cuffia è nella scheda **Spazio**. In alto scegli una sola
-opzione, perché si escludono a vicenda:
+Tutto ciò che cambia **dove si colloca la musica** in cuffia è nella scheda **Spazio**. La riga **Con l'effetto ora:
+…** dice quali programmi stanno suonando da quell'uscita in questo momento. Tutto ciò che suona da lì riceve
+l'effetto, tranne i programmi in modalità esclusiva o ASIO.
+
+In alto scegli una sola opzione, perché si escludono a vicenda:
 
 - **Spento**: stereo normale, sinistra nell'orecchio sinistro e destra nel destro. In cuffia il suono si sente "dentro
   la testa".
@@ -247,8 +359,8 @@ cambia nulla.
    installalo. Il suo programma di installazione si limita a estrarre file nella cartella di Equalizer APO
    (`config\HeSuVi`).
 2. **Non serve aprire HeSuVi.** Se lo fai, non attivare la sua virtualizzazione: si sommerebbe a quella di Lamek EQ e
-   sentiresti il 3D due volte. Se Equalizer APO ha impostazioni di un altro programma, Lamek EQ te lo dice nel suo
-   riquadro di Equalizer APO.
+   sentiresti il 3D due volte. Se è attiva, Lamek EQ ti avvisa in cima al pannello: premi **Disattiva HeSuVi**. I suoi
+   file restano disponibili qui.
 3. Chiudi e riapri Lamek EQ. In **Testa**, premi **HeSuVi**: l'elenco include i file dell'HeSuVi installato;
    scegline uno e suona subito. (Se i tuoi file sono altrove, usa **Importa HeSuVi…**.)
 4. Provane alcuni: ogni file è un virtualizzatore o una sala diversa. Con **5.1** o **7.1** senti l'intero set di
@@ -256,6 +368,9 @@ cambia nulla.
 
 Per tornare a una testa integrata, scegli **Modello** o **KU 100**. I file SOFA e HeSuVi importati restano nei loro
 elenchi per la prossima volta.
+
+Non sai quale scegliere? Il link **Provalo: muovi un suono attorno a te →** apre la Scena 3D del
+[Laboratorio](#laboratorio), con una sfida che ti dice con quale testa collochi meglio i suoni.
 
 ### Altoparlanti virtuali
 
@@ -320,6 +435,10 @@ stereo che arriva dal cavo (musica); giochi e film in 7.1 usano i loro canali re
 - **Compensazione loudness**: a basso volume l'orecchio sente meno bassi e acuti. Lamek EQ segue il volume di Windows
   e li mantiene. **Neutro con il volume di Windows a** è il volume a cui non cambia nulla (il tuo volume abituale);
   **Usa il volume attuale** lo prende dal volume che hai adesso.
+
+La scheda **Livello** ha tre posizioni e se ne sceglie una, perché Volume+ e la modalità notte tirano in direzioni diverse:
+
+- **Normale**: il livello non viene toccato.
 - **Volume+**: fino a +12 dB oltre il 100 % di Windows, con un limitatore perché non distorca mai.
 - **Modalità notte**: livella il volume. Esplosioni più basse, dialoghi più alti: per i film a tarda notte.
 
@@ -341,7 +460,8 @@ alza mai nulla, quindi non può saturare.
 
 - **Chiarezza dei dialoghi**: in film e serie i dialoghi stanno al centro. Questa scheda alza la banda della voce al
   centro e la abbassa un po' nell'ambiente. Alzare il centro restringe anche un po' l'immagine stereo in quella banda,
-  per questo il massimo è moderato. Si abbina bene a **Modalità notte**.
+  per questo il massimo è moderato. Si abbina bene a **Modalità notte**. Nella modalità **Voce** resta a riposo,
+  perché quella modalità porta già avanti le voci.
 - **Microfono**: elabora il tuo microfono per tutti i programmi che registrano da lì (Discord, Teams, OBS…).
   1. Scegli il microfono e attiva la scheda.
   2. Se avvisa che Equalizer APO non è attivo su quel microfono, clicca **Apri selettore**, spunta il microfono nella
@@ -410,13 +530,51 @@ un ascolto sicuro: 80 dB(A) per 40 ore a settimana corrispondono al 100 %; ogni 
 Clicca **Personalizza pannello**. Ogni scheda mostra delle frecce per spostarla, un pulsante per alternare tra larghezza
 piena e mezza colonna e uno per nasconderla. **Ripristina layout** ripristina l'ordine originale e **Fatto** termina.
 
-Le due icone accanto a **Personalizza pannello** cambiano la vista: **schede** (libere, affiancate) o **elenco**.
+Il **selettore** accanto a **Personalizza pannello** cambia la vista. Tutte le viste mostrano le stesse cose; scegli
+quella che trovi più comoda:
+
+| Vista | Per chi è adatta |
+|---|---|
+| **Cockpit** | Un disegno per ogni funzione, quasi tutte in una sola schermata. |
+| **Schede** | Tutto in vista, nell'ordine che preferisci. |
+| **Per zone** | Schede in ordine, con ciò che è spento chiuso. |
+| **Elenco** | Quattro gruppi chiusi; apri quello che ti serve. |
+| **Catena** | Il percorso del suono, passo dopo passo. |
+| **Indice** | Tutto per nome, con la ricerca. |
+
+In **Impostazioni → Viste del pannello** scegli con quale si apre Lamek EQ (la **predefinita**) e quali offre il
+selettore. Quella che scegli nel selettore dura finché non chiudi l'app; la volta dopo si apre con la predefinita. Se ne
+lasci una sola, il selettore scompare. In una nuova installazione è il cockpit; un aggiornamento mantiene quella che avevi.
+
 L'elenco mostra i quattro gruppi, uno per riga, con i nomi delle schede che contengono: **Personalizzazione**
 (modalità, equalizzatore, bassi, alti, loudness…), **Extra** (spettro, protezione dell'udito, microfono, mixer,
-automazione), **Fedeltà** (le tue cuffie e la loro misura) ed **Effetti** (vibrazione e spazio 3D). Clicca un gruppo
+automazione), **Fedeltà** (le tue cuffie, la loro misura e il laboratorio) ed **Effetti** (vibrazione e spazio 3D).
+Clicca un gruppo
 per aprirlo: vedi solo le sue schede, a larghezza piena e nel tuo ordine; **← Gruppi** torna all'elenco. Quando passi
-all'elenco o avvii l'app, i gruppi partono sempre chiusi: Lamek EQ ricorda solo la vista scelta. Un gruppo con tutte le
-schede nascoste non compare.
+all'elenco o avvii l'app, i gruppi partono sempre chiusi. Un gruppo con tutte le schede nascoste non compare.
+
+La **catena** ordina il pannello secondo il percorso del suono: **1 Cuffie → 2 Tono → 3 Spazio → 4 Livello**. Ogni passo dice
+com'è adesso e apre sotto le sue schede; un triangolo segnala qualcosa da guardare, per esempio due regolazioni che si sommano.
+Ciò che si tocca meno resta chiuso in **Altre regolazioni**, e gli strumenti (laboratorio, analizzatore, mixer, microfono e
+automatico) stanno a parte. La catena ha il suo ordine: lì puoi solo nascondere le schede, non spostarle.
+
+L'**indice** mette tutte le funzioni in una colonna, per nome e nell'ordine della catena. Il punto colorato dice quali stanno
+facendo qualcosa e, a destra, che cosa. Scegline una e le sue regolazioni si aprono accanto, con sotto il grafico che cambiano.
+La **ricerca** trova anche ciò che c'è dentro ogni scheda: scrivi «crossfeed» e appare Spazio. **Invio** apre la prima ed **Esc**
+cancella la ricerca. Come nella catena, qui le schede si nascondono ma non si spostano.
+
+Il **cockpit** e le schede **per zone** seguono l'ordine della catena (Cuffie, Tono, Spazio, Livello) e tengono sempre in
+alto **In riproduzione ora**: la risposta totale delle tue regolazioni sopra la musica che suona in quel momento.
+**Musica in diretta** attiva o disattiva le barre.
+
+Nel **cockpit** ogni funzione è un riquadro con un disegno di ciò che fa con i valori attuali: a colori se è accesa, in
+grigio se non lo è. Cliccane uno e sotto compare la sua regolazione principale, con il suo interruttore; se muovi il
+cursore, si accende. **Altre regolazioni** apre la scheda intera. Le modalità audio stanno sopra i riquadri e gli strumenti
+sotto, con un punto colorato su quelli attivi.
+
+**Per zone** mostra per intero le schede di ciò che è acceso, con il loro disegno in basso; ciò che è spento resta su una
+riga con il suo interruttore. Clicca un nome per vederne le regolazioni senza accenderlo, e di nuovo per chiuderlo. In
+entrambe le viste le schede si possono nascondere ma non spostare.
 
 ## 15. Temi e impostazioni
 
@@ -431,6 +589,7 @@ L'ingranaggio accanto al nome dell'app apre **Impostazioni**:
   - **Scuro** o **Chiaro**.
   - **Nero puro (OLED)**: risparmia energia ed evita l'alone sugli schermi OLED.
 - **Colore principale**: sette colori o il **Colore principale di Windows** (il cerchio con l'icona dello schermo).
+- **Viste del pannello**: con quale si apre Lamek EQ e quali offre il selettore sopra il pannello (vedi la sezione 14).
 - Avvio con Windows, e Lamek EQ che resta vicino all'orologio quando chiudi la finestra.
 
 <img src="media/en/themes.png" alt="Temi" width="900">
@@ -458,19 +617,24 @@ iniziale**. Se aggiorni da una versione precedente non compare da solo, ma puoi 
    **Controlla di nuovo** ripete il controllo. Puoi premere **Continua** anche se manca qualcosa.
 3. **Che tipo di utente sei?**
    - **So quello che faccio**: spunti **cosa usi** (cuffie, IEM, cuffie con vibrazione, altoparlanti), **cosa ti interessa**
-     (correzione delle cuffie, equalizzatore e tono, spazio, microfono, protezione dell'udito, strumenti) e la **vista**
-     (schede o elenco per gruppi). **Applica** lascia visibili solo le schede adatte e mostra un riepilogo di ciò che
+     (correzione delle cuffie, equalizzatore e tono, spazio, microfono, protezione dell'udito, strumenti). **Applica**
+     lascia visibili solo le schede adatte. Poi scegli come vedere il pannello (vedi sotto) e trovi un riepilogo di ciò che
      avrai, gruppo per gruppo, e di dove cambiarlo. Da lì, **Fine** o **Fai il tour**.
    - **Guidami**: scegli per cosa lo userai soprattutto (**Musica**, **Giochi**, **Film e serie**, **Voce e chiamate**
      o **Un po' di tutto**), cosa è collegato e, se vuoi, il modello delle tue cuffie. Lamek EQ imposta la modalità
      audio corrispondente (Musica, Gioco, Cinema, Voce o Fedeltà) sull'uscita in riproduzione, lascia un pannello breve
-     con l'essenziale e cerca il tuo modello in AutoEQ: scegli il risultato nella scheda **Le tue cuffie**. Poi ti
-     propone il tour (**Fai il tour** o **Non ora**).
+     con l'essenziale e cerca il tuo modello in AutoEQ: scegli il risultato nella scheda **Le tue cuffie**. Poi
+     scegli come vedere il pannello, e ti propone il tour (**Fai il tour** o **Non ora**).
+
+**Come vuoi vedere il pannello?** Entrambi i percorsi passano da questa pagina. Ogni vista ha il suo schizzo: clicca quella
+che ti piace di più e Lamek EQ si aprirà così, e disattiva quelle che non vuoi nel selettore. Puoi cambiarlo più avanti in
+**Impostazioni → Viste del pannello** (sezione 14).
 
 Il **tour** oscura la finestra tranne la parte che spiega e la percorre passo per passo: l'intestazione della barra
 laterale (nome, aiuto, impostazioni), le tue uscite, il motore (Equalizer APO), i profili, **Effetti attivi**, le
 schede, **Personalizza pannello** e l'icona nell'area di notifica. Usa **Avanti**, **Indietro** o **Salta il tour**;
 Esc lo chiude e le frecce vanno avanti o indietro.
+Per tutta la durata Lamek EQ occupa lo schermo intero; alla fine la finestra torna alla sua dimensione.
 
 Le tue scelte fissano solo il punto di partenza: le schede nascoste restano in **Personalizza pannello** e tutto si può
 cambiare dopo. Chiudere l'assistente o premere **Salta l'assistente** conta come fatto, e non ricompare da solo. Per

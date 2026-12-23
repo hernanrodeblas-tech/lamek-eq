@@ -73,11 +73,14 @@ public sealed class SettingsStore(string path)
 
     public string Path { get; } = path;
 
+    /// <summary>A new install opens with the cockpit. Settings that exist keep their view, also those from before it was saved (cards).</summary>
+    private static AppSettings NewInstall() => new() { Ui = new UiSettings { Layout = DashboardLayout.Cockpit } };
+
     public AppSettings Load()
     {
         try
         {
-            if (!File.Exists(Path)) return new AppSettings();
+            if (!File.Exists(Path)) return NewInstall();
             var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(Path), JsonOptions) ?? new AppSettings();
             return s with { Version = 2, Ui = s.Ui is { } ui ? ui with { Tray = ui.Tray ?? new TrayMenuSettings() } : new UiSettings(), Devices = s.Devices.Select(d => d.Migrated()).ToList() };
         }
@@ -85,7 +88,7 @@ public sealed class SettingsStore(string path)
         {
             // Keep the broken file for inspection and start fresh rather than refusing to start.
             File.Copy(Path, Path + ".broken", overwrite: true);
-            return new AppSettings();
+            return NewInstall();
         }
     }
 

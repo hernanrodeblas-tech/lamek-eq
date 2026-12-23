@@ -72,7 +72,7 @@ internal static partial class MediaCapture
             AutoEq = hd600,
             CustomFilters = [new EqFilter(FilterType.Peak, 3200, -1.5, 2.0), new EqFilter(FilterType.HighShelf, 10000, 1.0, 0.7)],
             Bass = new BassSettings { Enabled = true, GainDb = 4, FrequencyHz = 90, Dynamic = true },
-            VirtualBass = new VirtualBassSettings { Enabled = true, Amount = 0.35, FrequencyHz = 80 },
+            VirtualBass = new VirtualBassSettings { Enabled = false, Amount = 0.35, FrequencyHz = 80 },
             Exciter = new ExciterSettings { Enabled = true, Amount = 0.3, FrequencyHz = 4500 },
             Haptic = new HapticSettings { Enabled = true, Amount = 0.6, FrequencyHz = 45, LowHz = 32, HighHz = 70, Synth = 0.3 },
             Crossfeed = new CrossfeedSettings { Enabled = true, Strength = 0.5 },
@@ -84,7 +84,7 @@ internal static partial class MediaCapture
         var desk = new Profile
         {
             Name = es ? "Escritorio" : "Desk",
-            Night = new NightModeSettings { Enabled = true, Amount = 0.4 },
+            Night = new NightModeSettings { Enabled = false, Amount = 0.4 },
             Boost = new VolumeBoostSettings { Enabled = true, GainDb = 4 },
         }.WithMode(SoundMode.Movie);
         var travel = new Profile { Name = "WH-1000XM4", AutoEq = sony }.WithMode(SoundMode.Fidelity);

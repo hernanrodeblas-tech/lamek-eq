@@ -452,6 +452,41 @@ public static class SpatialIrGenerator
         return r;
     }
 
+    // ───────────── A single source in any direction (the 3D stage) ─────────────
+
+    /// <summary>
+    /// What each ear hears from a source at any azimuth (0 front, 90 right, 180 behind) with these settings' head and
+    /// room. A HeSuVi file only has its own speakers: the source is panned between the two nearest ones.
+    /// </summary>
+    public static (double[] Left, double[] Right) RenderDirection(SurroundSettings s, double azimuthDeg, int sampleRate)
+    {
+        double room = Math.Clamp(s.Room, 0, 1);
+        var shape = RoomShape.For(s.RoomType);
+        if (HesuviFile(s) is { } hesuvi)
+        {
+            double a = ((azimuthDeg % 360) + 540) % 360 - 180;
+            // Speakers around the circle; the last wraps from behind-right to behind-left.
+            (double Az, HesuviSpeaker Speaker)[] ring = [(0, HesuviSpeaker.Centre), (30, HesuviSpeaker.Front), (90, HesuviSpeaker.Side), (145, HesuviSpeaker.Back), (215, HesuviSpeaker.Back)];
+            double abs = Math.Abs(a);
+            int i = 0;
+            while (i < ring.Length - 2 && abs > ring[i + 1].Az) i++;
+            double t = (abs - ring[i].Az) / (ring[i + 1].Az - ring[i].Az);
+            double[] near = [], far = [];
+            foreach (var (index, gain) in new[] { (i, Math.Cos(t * Math.PI / 2)), (i + 1, Math.Sin(t * Math.PI / 2)) })
+            {
+                var (ipsi, contra) = hesuvi.Pair(ring[index].Speaker, sampleRate);
+                if (ring[index].Az > 180) (ipsi, contra) = (contra, ipsi);
+                if (near.Length < ipsi.Length) { Array.Resize(ref near, ipsi.Length); Array.Resize(ref far, ipsi.Length); }
+                for (int n = 0; n < ipsi.Length; n++) { near[n] += gain * ipsi[n]; far[n] += gain * contra[n]; }
+            }
+            return a < 0 ? (near, far) : (far, near);
+        }
+        int length = (int)(sampleRate * (room > 0 ? shape.LengthSeconds : 0.10));
+        var left = new double[length];
+        var right = new double[length];
+        RenderSource(left, right, azimuthDeg, sampleRate, room, seed: 6, MeasuredHrtf(s, sampleRate), shape);
+        return (left, right);
+    }
     // ───────────── Real multichannel input (7.1 through a virtual cable) ─────────────
 
     /// <summary>Azimuth of a 5.1 source's surround pair (ITU-R BS.775: 100–120°).</summary>

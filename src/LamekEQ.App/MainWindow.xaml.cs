@@ -12,6 +12,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // In a narrow window the output's name needs the room: "Customize panel" keeps only its icon.
+        // In a low one, what plays now leaves more of it to the settings.
+        SizeChanged += (_, _) => { CustomizeToggle.Tag = EffectsSwitch.Tag = ActualWidth < 1140 ? "narrow" : null; LiveGraph.Height = Math.Clamp(84 + (ActualHeight - 780) * 0.3, 84, 260); };
+        ProfileBar.SizeChanged += (_, _) => ProfileBar.Tag = ProfileBar.ActualWidth < 820 ? "narrow" : null;
+        CockpitModes.SizeChanged += (_, _) => CockpitModes.Tag = CockpitModes.ActualWidth < 760 ? "narrow" : null;
+        DashboardScroll.SizeChanged += (_, _) => FitCockpit();
+        CockpitRoot.SizeChanged += (_, _) => FitCockpit();
+
         // The analyser only listens while the window is actually on screen.
         IsVisibleChanged += (_, _) => UpdateOnScreen();
         StateChanged += (_, _) => UpdateOnScreen();
@@ -20,12 +28,33 @@ public partial class MainWindow : Window
         DataContextChanged += (_, e) =>
         {
             if (e.NewValue is MainViewModel vm)
+            {
                 vm.Dashboard.PropertyChanged += (_, p) =>
                 {
-                    if (p.PropertyName is nameof(DashboardViewModel.OpenGroup) or nameof(DashboardViewModel.IsGrouped))
+                    if (p.PropertyName is nameof(DashboardViewModel.OpenGroup) or nameof(DashboardViewModel.Layout))
                         DashboardScroll.ScrollToHome();
                 };
+                vm.Dashboard.Chain.PropertyChanged += (_, p) => { if (p.PropertyName is nameof(ChainViewModel.Current)) DashboardScroll.ScrollToHome(); };
+                vm.Dashboard.Index.PropertyChanged += (_, p) => { if (p.PropertyName is nameof(IndexViewModel.Current)) DashboardScroll.ScrollToHome(); };
+                vm.Dashboard.Panel.Chosen += () => Dispatcher.BeginInvoke(ShowDetail, System.Windows.Threading.DispatcherPriority.Loaded);
+            }
         };
+    }
+
+    /// <summary>Cockpit: the tiles take the height left over, so that everything ends at the foot of the window (within reason).</summary>
+    private void FitCockpit()
+    {
+        if (!CockpitRoot.IsVisible || CockpitHost.ActualHeight <= 0) return;
+        const double detail = 100; // the slim bar with the main setting, and its margins: opening a whole card must not shrink the tiles
+        double rest = CockpitRoot.ActualHeight - CockpitHost.ActualHeight - CockpitDetail.ActualHeight - CockpitDetail.Margin.Top - CockpitDetail.Margin.Bottom;
+        double height = Math.Clamp(DashboardScroll.ActualHeight - rest - detail, 0, 500);
+        if (Math.Abs(CockpitHost.MinHeight - height) > 1) CockpitHost.MinHeight = height;
+    }
+
+    /// <summary>Cockpit: the chosen function's settings, or at least their beginning, in view.</summary>
+    private void ShowDetail()
+    {
+        if (CockpitDetail.IsVisible) CockpitDetail.BringIntoView(new Rect(0, 0, 1, Math.Min(CockpitDetail.ActualHeight, 220)));
     }
 
     private void UpdateOnScreen()

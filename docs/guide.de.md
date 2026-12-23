@@ -65,6 +65,19 @@ Wenn alles bereit ist, zeigt das Feld **Mit Equalizer APO verbunden**.
 - **Hilfe**: Die Schaltfläche **?** oben öffnet diese Anleitung in der App, mit Inhaltsverzeichnis und Suche. Jede Karte
   hat außerdem ein kleines **?** in ihrer Ecke, das direkt die Erklärung dieser Funktion öffnet.
 
+### Rückgängig und frühere Versionen
+
+Die drei Symbole oben führen beim Ausgang, den Sie gerade einstellen, zurück:
+
+- **Rückgängig** und **Wiederholen** (Strg+Z und Strg+Y): jede Änderung an einem Profil, Schritt für Schritt. Auch ein gerade
+  gelöschtes Profil kommt so zurück. Das Ziehen eines Reglers zählt als ein Schritt. In einem Textfeld macht Strg+Z zuerst
+  die Eingabe rückgängig.
+- **Frühere Versionen**: Lamek EQ bewahrt das Profil so auf, wie es vor jeder Reihe von Änderungen war, auch über Tage hinweg,
+  ebenso gelöschte Profile. **Anhören** probiert eine Version aus, ohne etwas zu speichern; **Zurückholen** stellt sie wieder
+  her, und der bisherige Stand kommt in die Liste. **Diese Versionen vergessen** löscht alle für diesen Ausgang.
+
+Was der automatische Modus nach App ändert, zählt nicht als Schritt.
+
 ## 3. Ihre Kopfhörer korrigieren
 
 <img src="media/en/cards/Headphones-search-dark.png" alt="Kopfhörersuche" width="450">
@@ -74,19 +87,93 @@ Geben Sie Marke und Modell unter **Ihre Kopfhörer** ein und wählen Sie ein Erg
 - **AutoEQ**: fertige Korrekturen aus Labormessungen, etwa 8.800 Modelle. Die schnellste Option. Die Suche ignoriert
   Groß-/Kleinschreibung und Leerzeichen: „hd600“ findet „HD 600“.
 - **squig.link**: über 40.000 Messungen von Testern, vor allem In-Ears. Lamek EQ berechnet eine Korrektur zur
-  **Zielkurve**, die Sie wählen (Harman IE 2019, Super 22, 5128 diffuse field, Harman 2015). Außerdem bietet es:
+  **Zielkurve**, die Sie aus 15 wählen: sieben für In-Ears und Ohrhörer (Harman IE 2019, Super 22, Crinacle Neutral
+  2023…), vier für Messungen mit B&K 5128 (Diffusfeld, Harman MoA 2025, JM-1…) und vier für Over-Ear-Kopfhörer (Harman
+  2015, KEMAR DF, Super OE, Sennheiser HD 600). Im Zweifel behalten Sie die vorgeschlagene. Außerdem bietet es:
   - **Mitteln** mit den Messungen anderer Tester desselben Modells, damit Sie weniger von einem einzelnen Exemplar
     abhängen.
-  - **Jedes Ohr getrennt korrigieren**, mit eigenen Filtern und eigenem Pegel für jede Seite.
+  - **Jedes Ohr getrennt korrigieren**, mit eigenen Filtern und eigenem Pegel für jede Seite. Die Option erscheint bei
+    einer einzelnen Messung und eingeschalteter Korrektur.
 
 Der Schalter der Korrektur schaltet sie ein oder aus, ohne sie zu verlieren; **Entfernen** nimmt sie aus dem Profil.
+
+### Labor
+
+Die Karte **Labor** (Gruppe Klangtreue) vereint vier Werkzeuge, die Ihnen zuhören. Jedes öffnet sich mit **Öffnen** in
+einem eigenen Fenster und arbeitet mit dem Ausgang, den Sie gerade einstellen. Ihr gespeichertes Profil ändert sich
+erst, wenn Sie ein Ergebnis übernehmen, und nach dem Schließen des Fensters klingt alles wieder wie zuvor. Wenn Sie
+echtes 7.1 auf diesen Kopfhörern nutzen, schalten Sie es zuerst aus.
+
+**An Ihre Ohren anpassen.** Ein Test von etwa vier Minuten sucht den leisesten Ton, den jedes Ohr hört, und macht
+daraus einen sanften EQ für Sie.
+
+1. Wenden Sie zuerst die Korrektur Ihrer Kopfhörer an. Ohne sie kann der Test Ihre Ohren nicht von Ihren Kopfhörern
+   unterscheiden.
+2. Suchen Sie sich einen ruhigen Ort und setzen Sie die Kopfhörer richtig herum auf. Drücken Sie **Beispiel anhören**
+   und stellen Sie die Windows-Lautstärke so ein, dass es leise, aber deutlich klingt. Danach lassen Sie sie
+   unverändert: Ändert sie sich, wartet der Test, bis Sie sie zurückstellen.
+3. Drücken Sie **Ich höre ihn** oder die Leertaste, sooft Sie einen Ton hören, und sei er noch so schwach. Raten Sie
+   nicht: Manchmal spielt absichtlich nichts, um zu prüfen, ob das Ergebnis verlässlich ist.
+4. Am Ende sehen Sie eine Kurve pro Ohr und den Unterschied zwischen beiden. Ist etwas schiefgegangen (Lautstärke zu
+   hoch oder zu niedrig, zu viele Antworten bei Stille), sagt Ihnen ein Hinweis, wie Sie den Test wiederholen.
+   **Stärke** bestimmt, wie viel angewendet wird, und **In diesem Profil nutzen** übernimmt es.
+
+Eine fast flache Kurve ist eine gute Nachricht: Es gibt nichts auszugleichen. Auf der Karte können Sie die Anpassung
+ausschalten, ihre Stärke ändern oder sie entfernen; wenn Sie die Korrektur Ihrer Kopfhörer ändern, wiederholen Sie den
+Test.
+
+**Dies ist kein medizinischer Test**: Wenn Sie etwas beunruhigt, wenden Sie sich an eine Fachperson für Hörgesundheit.
+Die Anpassung ist privat: Sie bleibt auf Ihrem PC, ist nie Teil eines exportierten Profils und wird im Diagnosebericht
+weggelassen.
+
+**Klangfinder.** Findet mit Ihrer eigenen Musik, wie viel Bass, Stimme und Höhen Sie mögen.
+
+1. Spielen Sie Musik ab, die Sie gut kennen, und klicken Sie auf **Starten**.
+2. In jeder der 12 Runden hören Sie zwei Fassungen, „1“ und „2“, gleich laut. Sagen Sie, welche Ihnen lieber ist, oder dass
+   Sie keinen Unterschied hören. Was sich ändert, wird nicht verraten, damit nur Ihr Ohr entscheidet.
+3. Vergleichen Sie am Ende **Mit Ihrem Klang** und **Wie zuvor**. **In diesem Profil nutzen** übernimmt ihn in den Modus **Mein Klang**, wo
+   Sie ihn von Hand weiter anpassen können.
+
+**Blindvergleich.** Finden Sie heraus, welches von zwei Profilen Ihnen wirklich besser gefällt, ohne zu wissen,
+welches gerade spielt. Sie können auch mit **Ohne Effekte** oder **Nur Kopfhörerkorrektur** vergleichen.
+
+1. Spielen Sie Musik ab, die Sie gut kennen, wählen Sie die beiden aus und drücken Sie **Starten**. Lamek EQ gleicht
+   ihre Lautstärke an, denn das Lautere wirkt immer besser.
+2. Es gibt 10 Runden. In jeder verstecken sie sich zufällig hinter „1“ und „2“: Wechseln Sie, sooft Sie möchten
+   (Tasten 1 und 2), und sagen Sie, sobald Sie beide gehört haben, welches Sie bevorzugen, oder **Kein Unterschied**.
+3. Gibt es einen klaren Gewinner, können Sie ihn gleich dort aktivieren. **Kein klarer Gewinner** heißt, dass auch
+   Raten dieses Ergebnis liefern könnte: Behalten Sie das einfachere.
+
+**3D-Bühne.** Bewegen Sie einen Klang um Ihren Kopf und finden Sie den 3D-Kopf, der zu Ihren Ohren passt.
+
+- Drücken Sie **Abspielen**, ziehen Sie den Lautsprecher auf dem Kreis und schließen Sie die Augen: Es sollte von
+  draußen klingen, nicht in Ihrem Kopf. Mit **Ohne 3D (Vergleich)** hören Sie den Unterschied.
+- **Rätsel: Woher kommt es?** spielt den Klang aus acht verborgenen Richtungen, und Sie zeigen auf jede davon. Es
+  nennt Ihren mittleren Fehler und wie oft Sie vorn und hinten vertauscht haben, was oft vorkommt.
+- Spielen Sie es mit mindestens zwei Köpfen: Der mit dem kleinsten Fehler und den wenigsten Vertauschungen erhält die
+  Markierung **Ideal für Sie**. **„…“ in meinem Profil verwenden** übernimmt ihn in das 3D.
+
+### Wie ein anderes Modell klingen
+
+Bei Kopfhörern aus **squig.link** bietet **Wie es klingen soll** zwei Wege, von denen Sie einen wählen:
+
+- **Zielkurve**: eine neutrale Referenz mit mehr oder weniger Bass. Die übliche Wahl.
+- **Anderes Modell**: Suchen Sie Kopfhörer, die Ihnen gefallen, und Lamek EQ gibt Ihren deren tonale Balance.
+
+Jedes Ergebnis sagt, wie verlässlich es ist: **derselbe Tester** wie bei Ihren, gut vergleichbar; **anderer Tester**, ungefähr;
+**andere Messart**, nur ein grober Anhalt. Wählen Sie möglichst das erste.
+
+Nachgebildet wird nur die Balance zwischen Bass, Mitten und Höhen. Breite der Bühne, Details und Komfort hängen von der
+Bauweise ab. Auch Bass, den Ihre Kopfhörer nicht wiedergeben können, entsteht so nicht. Färben Modus oder Effekte den Klang
+zusätzlich, sagt das ein Hinweis, und **Nur die Korrektur lassen** schaltet sie aus.
 
 ## 4. Die Diagramme lesen
 
 <img src="media/en/cards/EqGraph-dark.png" alt="Equalizer-Frequenzgang" width="900">
 
-**Equalizer-Frequenzgang** zeigt, was Ihr EQ bewirkt: Die durchgezogene Linie ist die Summe (Korrektur, Modus, Bass und
-Bänder), die gestrichelte nur die Kopfhörerkorrektur.
+**Equalizer-Frequenzgang** zeigt, was Ihr EQ bewirkt: Die durchgezogene Linie ist die Summe (Korrektur, Anpassung an
+Ihre Ohren, Modus, Bass und Bänder; der Mittelwert beider Ohren, wenn sie sich unterscheiden), die gestrichelte nur
+die Kopfhörerkorrektur.
 
 <img src="media/en/cards/Measurement-dark.png" alt="Messung und Zielkurve" width="900">
 
@@ -105,11 +192,33 @@ näher an der Zielkurve.
 | **Film** | Virtuelles 7.1 in einem Raum, Dialoge vorne verankert und klarer, Kino-Bass. |
 | **Spiel** | Breites, fast trockenes virtuelles 7.1 zum Orten von Geräuschen, mehr Präsenz für Schritte und Signale. |
 | **Sprache** | Podcasts, Anrufe und Videos: kein Dröhnen, Stimmen vorne, entschärfte Zischlaute. |
+| **Mein Klang** | Ihre eigene Balance aus Bass, Stimmen und Höhen, von Hand oder mit dem Klangfinder des Labors. |
 | **Eigene** | Ohne Modus-Ebene: nur Ihre eigenen Einstellungen. |
 
 Die Wahl eines Modus stellt auch Bass und 3D ein, die Sie danach frei anpassen können.
 
 <img src="media/en/gif/modes.gif" alt="Modi wechseln" width="600">
+
+### Was nehme ich? Ähnliche Funktionen
+
+| Ich möchte… | Nehmen Sie | Nicht dasselbe wie |
+|---|---|---|
+| neutral klingende Kopfhörer | **Ihre Kopfhörer** (Zielkurve) | Modus **Neutral**, der nichts korrigiert: Er fügt nur nichts hinzu. |
+| dass sie wie andere klingen | **Ihre Kopfhörer** (anderes Modell) | Eine Zielkurve: Sie ist eine Referenz, kein bestimmtes Modell. |
+| ausgleichen, was ich schlechter höre | **An Ihre Ohren anpassen** | **Klangfinder**: Er sucht, was gefällt, nicht, was Sie hören. |
+| meinen Klang finden | **Klangfinder** und Modus **Mein Klang** | **Parametrischer Equalizer**, für Feinarbeit von Hand. |
+| zwischen zwei Profilen entscheiden | **Blindvergleich** | **Klangfinder**: Er schafft einen neuen Klang. |
+| mehr Bass | **Bass › Verstärkung** | **Vibration**, um ihn in vibrierenden Kopfhörern zu spüren. |
+| Bass aus kleinen Kopfhörern | **Bass › Psychoakustisch** | **Verstärkung**: Sie verlangt mehr und kann verzerren. |
+| mehr Lautstärke | **Pegel › Lautstärke+** | **Loudness-Ausgleich**, der Bass und Höhen bei geringer Lautstärke erhält. |
+| nachts keinen Schreck | **Pegel › Nachtmodus** | **Gehörschutz**, der misst und warnt. |
+| Dialoge verstehen | **Dialogklarheit** | Modus **Sprache**, für Podcasts und Anrufe: Er ändert den ganzen Klang. |
+| Klang außerhalb des Kopfes | **Raumklang › 3D** | **Crossfeed**, das nur die Trennung zwischen den Ohren mildert. |
+
+**Was sich stören würde, lässt sich nicht gleichzeitig einschalten.** Es gibt einen Modus, einen Basseffekt, eine
+Pegeleinstellung, einen Raumklang und ein Ziel für die Korrektur. Was sich addieren darf, aber wissenswert ist (etwa
+Bassverstärkung und Vibration), sagt die Karte selbst. Ein älteres Profil mit zwei eingeschalteten Effekten klingt wie
+bisher und zeigt eine Schaltfläche, um nur einen zu behalten.
 
 ## 6. Parametrischer Equalizer
 
@@ -128,9 +237,12 @@ Vorverstärker passt sich selbst an, damit nie etwas übersteuert.
 </tr>
 </table>
 
-- **Bassverstärkung**: Stärke (bis +15 dB) und Eckfrequenz (40–200 Hz). Mit **Dynamisch** hebt sie weniger an, wenn der
+Die Karte **Bass** hat drei Stellungen: **Aus**, **Verstärkung** und **Psychoakustisch**. Beide Effekte erfüllen dieselbe
+Aufgabe auf verschiedene Weise, daher wählen Sie einen.
+
+- **Verstärkung**: hebt den Bass selbst an. Stärke (bis +15 dB) und Eckfrequenz (40–200 Hz). Mit **Dynamisch** hebt sie weniger an, wenn der
   Titel schon viel Bass hat: Dünne Songs gewinnen an Druck, basslastige dröhnen oder verzerren nicht.
-- **Psychoakustischer Bass**: fügt Obertöne des Tiefbasses hinzu. Das Ohr hört sie als den Bass selbst, daher klingt er
+- **Psychoakustisch**: fügt Obertöne des Tiefbasses hinzu. Das Ohr hört sie als den Bass selbst, daher klingt er
   tiefer, ohne dem Treiber mehr abzuverlangen. Nützlich bei geringer Lautstärke. Beginnen Sie mit 30 bis 60 %.
 
 <img src="media/en/gif/bass.gif" alt="Das Diagramm folgt dem Bassregler" width="600">
@@ -163,7 +275,8 @@ Tiefbass (Elektronik, Hip-Hop) bei geringer Lautstärke und schalten Sie die Kar
 Geschmack herunter: 30 bis 60 % reichen meist.
 
 **Was er nicht macht:** Er hebt den Basspegel nicht an wie die Bassverstärkung, daher übersteuert er nicht und bringt
-den Treiber nicht zum Verzerren. Beide lassen sich zusammen verwenden.
+den Treiber nicht zum Verzerren. Es gilt entweder oder: Auf der Karte **Bass** wählen
+Sie nur eines.
 
 ### Vibration (haptische Kopfhörer)
 
@@ -187,7 +300,7 @@ Regler wirkt weiterhin; Lamek EQ steuert das Signal, das sie bekommen.
   sodass die Kopfhörer auch damit vibrieren.
 - **Nur Schläge**: Bei 0 % vibriert jeder Basston. Je höher, desto mehr beschränkt es sich auf Schläge (Kicks, Schüsse,
   Explosionen) und desto weniger auf lange Basstöne. Praktisch für Spiele und Actionfilme.
-- **Dem Klangmodus folgen**: voll bei Film, Spiel und Eigene, 70 % bei Musik, keine bei Sprache und Neutral. Schalten
+- **Dem Klangmodus folgen**: voll bei Film, Spiel und Eigene, 70 % bei Musik und Mein Klang, keine bei Sprache und Neutral. Schalten
   Sie es aus, um überall dieselbe Stärke zu behalten.
 
 **Vibrationstest**: Drücken Sie auf der Karte **Vibrationstest…**.
@@ -204,8 +317,11 @@ Regler wirkt weiterhin; Lamek EQ steuert das Signal, das sie bekommen.
 
 <img src="media/en/cards/Surround-dark.png" alt="Raumklang" width="450">
 
-Alles, was mit Kopfhörern verändert, **wo die Musik sitzt**, finden Sie auf der Karte **Raumklang**. Oben wählen Sie eine
-einzige Option, denn sie schließen sich gegenseitig aus:
+Alles, was mit Kopfhörern verändert, **wo die Musik sitzt**, finden Sie auf der Karte **Raumklang**. Die Zeile **Jetzt
+mit Effekt: …** zeigt, welche Programme in diesem Moment über diesen Ausgang spielen. Alles, was darüber spielt,
+bekommt den Effekt, außer Programmen im exklusiven Modus oder mit ASIO.
+
+Oben wählen Sie eine einzige Option, denn sie schließen sich gegenseitig aus:
 
 - **Aus**: normales Stereo, links im linken Ohr und rechts im rechten. Mit Kopfhörern hört man den Klang „im Kopf“.
 - **Crossfeed**: Jedes Ohr hört ein wenig vom anderen Kanal, leicht verzögert und ohne Höhen, wie bei Lautsprechern. Es
@@ -249,8 +365,8 @@ importiert haben, die erste des installierten HeSuVi); gibt es keine, öffnet si
 1. Laden Sie **HeSuVi** (kostenlos) von [sourceforge.net/projects/hesuvi](https://sourceforge.net/projects/hesuvi/)
    herunter und installieren Sie es. Sein Installer entpackt nur Dateien im Ordner von Equalizer APO (`config\HeSuVi`).
 2. **Sie müssen HeSuVi nicht öffnen.** Wenn Sie es doch tun, schalten Sie seine Virtualisierung nicht ein: Sie käme zu
-   der von Lamek EQ hinzu, und Sie würden das 3D doppelt hören. Wenn Equalizer APO Einstellungen aus einem anderen
-   Programm enthält, weist Lamek EQ in seinem Feld zu Equalizer APO darauf hin.
+   der von Lamek EQ hinzu, und Sie würden das 3D doppelt hören. Ist sie eingeschaltet, weist Lamek EQ oben auf der
+   Oberfläche darauf hin: Drücken Sie **HeSuVi ausschalten**. Seine Dateien bleiben hier verfügbar.
 3. Schließen Sie Lamek EQ und öffnen Sie es erneut. Drücken Sie unter **Kopf** auf **HeSuVi**: Die Liste enthält die
    Dateien des installierten HeSuVi. Wählen Sie eine aus, und sie ist sofort zu hören. (Wenn Ihre Dateien woanders
    liegen, verwenden Sie **HeSuVi importieren…**.)
@@ -259,6 +375,10 @@ importiert haben, die erste des installierten HeSuVi); gibt es keine, öffnet si
 
 Um zu einem eingebauten Kopf zurückzukehren, wählen Sie **Modell** oder **KU 100**. Ihre importierten SOFA- und
 HeSuVi-Dateien bleiben für das nächste Mal in ihren Listen.
+
+Sie wissen nicht, welchen Sie wählen sollen? Der Link **Probieren Sie es aus: Bewegen Sie einen Klang um sich herum
+→** öffnet die 3D-Bühne aus dem [Labor](#labor), mit einem Rätsel, das Ihnen zeigt, mit welchem Kopf Sie Klänge am
+besten orten.
 
 ### Virtuelle Lautsprecher
 
@@ -326,6 +446,11 @@ Kanäle.
 - **Loudness-Ausgleich**: Bei geringer Lautstärke hört das Ohr weniger Bässe und Höhen. Lamek EQ folgt der
   Windows-Lautstärke und erhält sie. **Neutral bei Windows-Lautstärke** ist die Lautstärke, bei der sich nichts ändert
   (Ihre übliche Lautstärke); **Aktuelle Lautstärke verwenden** übernimmt dafür die Lautstärke, die gerade eingestellt ist.
+
+Die Karte **Pegel** hat drei Stellungen, und Sie wählen eine, weil Lautstärke+ und Nachtmodus in verschiedene Richtungen
+wirken:
+
+- **Normal**: Der Pegel bleibt unverändert.
 - **Lautstärke+**: bis zu +12 dB über den 100 % von Windows, mit einem Limiter, damit nichts verzerrt.
 - **Nachtmodus**: gleicht die Lautstärke an. Explosionen leiser, Dialoge lauter: für Filme spät am Abend.
 
@@ -347,7 +472,8 @@ senkt die andere Seite ab und hebt nie etwas an, daher kann nichts übersteuern.
 
 - **Dialogklarheit**: In Filmen und Serien liegen die Dialoge in der Mitte. Diese Karte hebt das Sprachband in der Mitte
   an und senkt es im Umgebungsklang etwas ab. Das Anheben der Mitte verengt in diesem Band auch etwas das Stereobild,
-  daher ist das Maximum moderat. Passt gut zum **Nachtmodus**.
+  daher ist das Maximum moderat. Passt gut zum **Nachtmodus**. Im Modus **Sprache** pausiert sie, weil dieser Modus
+  Stimmen schon nach vorne holt.
 - **Mikrofon**: bearbeitet Ihr Mikrofon für jedes Programm, das davon aufnimmt (Discord, Teams, OBS…).
   1. Wählen Sie das Mikrofon und schalten Sie die Karte ein.
   2. Wenn sie warnt, dass Equalizer APO auf diesem Mikrofon nicht aktiviert ist, klicken Sie auf **Geräteauswahl öffnen**,
@@ -419,13 +545,54 @@ Klicken Sie auf **Oberfläche anpassen**. Jede Karte zeigt Pfeile zum Verschiebe
 zwischen voller Breite und halber Spalte und eine zum Ausblenden. **Layout zurücksetzen** stellt die ursprüngliche
 Reihenfolge wieder her, und **Fertig** beendet die Anpassung.
 
-Die zwei Symbole neben **Oberfläche anpassen** wechseln die Ansicht: **Karten** (frei, nebeneinander) oder **Liste**.
+Das **Auswahlmenü** neben **Oberfläche anpassen** wechselt die Ansicht. Alle zeigen dasselbe; wählen Sie die, die Ihnen am
+besten liegt:
+
+| Ansicht | Für wen sie passt |
+|---|---|
+| **Cockpit** | Jede Funktion mit Grafik, fast alles auf einem Bildschirm. |
+| **Karten** | Alles im Blick, in der Reihenfolge, die Sie möchten. |
+| **Nach Zonen** | Geordnete Karten; was ausgeschaltet ist, wird zugeklappt. |
+| **Liste** | Vier zugeklappte Gruppen; Sie öffnen, was Sie brauchen. |
+| **Kette** | Der Weg des Klangs, Schritt für Schritt. |
+| **Verzeichnis** | Alles beim Namen, mit Suche. |
+
+Unter **Einstellungen → Ansichten der Oberfläche** legen Sie fest, mit welcher Ansicht Lamek EQ startet (**Standard**) und
+welche das Auswahlmenü anbietet. Was Sie im Auswahlmenü wählen, gilt, bis Sie die App schließen; beim nächsten Mal startet
+sie wieder mit der Standardansicht. Lassen Sie nur eine Ansicht übrig, verschwindet das Auswahlmenü. Bei einer Neuinstallation ist es das Cockpit; ein Update behält die bisherige Ansicht bei.
+
 Die Liste zeigt die vier Gruppen, eine pro Zeile, mit den Namen der Karten, die sie enthalten: **Anpassung** (Modus,
 Equalizer, Bass, Höhen, Loudness…), **Extras** (Spektrum, Gehörschutz, Mikrofon, Mixer, Automatisierung),
-**Klangtreue** (Ihr Kopfhörer und seine Messung) und **Effekte** (Vibration und 3D-Raum). Klicken Sie auf eine Gruppe,
+**Klangtreue** (Ihr Kopfhörer, seine Messung und das Labor) und **Effekte** (Vibration und 3D-Raum). Klicken Sie auf
+eine Gruppe,
 um sie zu öffnen: Sie sehen nur ihre Karten, in voller Breite und in Ihrer Reihenfolge; **← Gruppen** führt zurück zur
-Liste. Wenn Sie zur Liste wechseln oder die App starten, sind die Gruppen immer zugeklappt: Lamek EQ merkt sich nur die
-gewählte Ansicht. Eine Gruppe, deren Karten alle ausgeblendet sind, erscheint nicht.
+Liste. Wenn Sie zur Liste wechseln oder die App starten, sind die Gruppen immer zugeklappt.
+Eine Gruppe, deren Karten alle ausgeblendet sind, erscheint nicht.
+
+Die **Kette** ordnet die Oberfläche nach dem Weg des Klangs: **1 Kopfhörer → 2 Klang → 3 Raumklang → 4 Pegel**. Jeder Schritt
+zeigt seinen aktuellen Stand und öffnet darunter seine Karten; ein Dreieck weist auf etwas hin, das Sie ansehen sollten, etwa
+zwei Einstellungen, die sich addieren. Seltener Benötigtes bleibt unter **Weitere Einstellungen** zugeklappt, und die Werkzeuge
+(Labor, Analysator, Mixer, Mikrofon und Automatik) stehen getrennt. Die Kette hat ihre eigene Reihenfolge: Dort können Sie
+Karten nur ausblenden, nicht verschieben.
+
+Das **Verzeichnis** führt alle Funktionen in einer Spalte auf, beim Namen und in der Reihenfolge der Kette. Der farbige Punkt
+zeigt, welche gerade etwas tun, und rechts steht, was. Wählen Sie eine aus, öffnen sich daneben ihre Einstellungen, darunter das
+Diagramm, das sie verändern. Die **Suche** findet auch, was in den Karten steckt: Bei „Crossfeed“ erscheint Raumklang. **Enter**
+öffnet den ersten Treffer, **Esc** leert die Suche. Wie in der Kette lassen sich Karten hier ausblenden, aber nicht verschieben.
+
+Das **Cockpit** und die Karten **Nach Zonen** folgen der Reihenfolge der Kette (Kopfhörer, Klang, Raumklang, Pegel) und
+zeigen oben immer **Läuft gerade**: den Gesamtfrequenzgang Ihrer Einstellungen über der Musik, die in diesem Moment spielt.
+**Musik in Echtzeit** schaltet die Balken ein oder aus.
+
+Im **Cockpit** ist jede Funktion eine Kachel mit einer Grafik, die zeigt, was sie mit den aktuellen Werten bewirkt: farbig,
+wenn sie eingeschaltet ist, sonst grau. Klicken Sie auf eine Kachel, erscheint darunter ihre wichtigste Einstellung mit dem
+Schalter; sobald Sie den Regler bewegen, schaltet sie sich ein. **Weitere Einstellungen** öffnet die ganze Karte. Die
+Klangmodi stehen über den Kacheln, die Werkzeuge darunter, die aktiven mit einem farbigen Punkt.
+
+**Nach Zonen** zeigt die Karten von allem, was eingeschaltet ist, vollständig und mit ihrer Grafik am unteren Rand;
+Ausgeschaltetes bleibt in einer Zeile mit seinem Schalter. Klicken Sie auf einen Namen, um die Einstellungen zu sehen, ohne
+die Funktion einzuschalten, und noch einmal, um sie zuzuklappen. In beiden Ansichten lassen sich Karten ausblenden, aber
+nicht verschieben.
 
 ## 15. Designs und Einstellungen
 
@@ -440,6 +607,8 @@ Das Zahnrad neben dem App-Namen öffnet die **Einstellungen**:
   - **Dunkel** oder **Hell**.
   - **Reines Schwarz (OLED)**: spart Strom und vermeidet Leuchten auf OLED-Bildschirmen.
 - **Akzentfarbe**: sieben Farben oder die **Windows-Akzentfarbe** (der Kreis mit dem Bildschirmsymbol).
+- **Ansichten der Oberfläche**: mit welcher Lamek EQ startet und welche das Auswahlmenü oben im Fenster anbietet (siehe
+  Abschnitt 14).
 - Mit Windows starten und Lamek EQ beim Schließen des Fensters neben der Uhr behalten.
 
 <img src="media/en/themes.png" alt="Designs" width="900">
@@ -469,21 +638,26 @@ jederzeit öffnen.
    **Erneut prüfen** wiederholt die Prüfung. Sie können auch dann **Weiter** drücken, wenn etwas fehlt.
 3. **Was für ein Nutzer sind Sie?**
    - **Ich weiß, was ich tue**: Sie haken an, **was Sie verwenden** (Kopfhörer, IEMs, vibrierende Kopfhörer,
-     Lautsprecher), **was Sie suchen** (Kopfhörerkorrektur, Equalizer und Klang, Raumklang, Mikrofon, Gehörschutz,
-     Werkzeuge) und die **Ansicht** (Karten oder Liste nach Gruppen). **Übernehmen** lässt nur die passenden Karten
-     sichtbar und zeigt eine Übersicht dessen, was Sie haben werden, Gruppe für Gruppe, und wo Sie es ändern. Von dort
-     aus **Fertig** oder **Tour starten**.
+     Lautsprecher) und **was Sie suchen** (Kopfhörerkorrektur, Equalizer und Klang, Raumklang, Mikrofon, Gehörschutz,
+     Werkzeuge). **Übernehmen** lässt nur die passenden Karten sichtbar. Danach wählen Sie, wie Sie die Oberfläche sehen
+     möchten (siehe unten), und erhalten eine Übersicht dessen, was Sie haben werden, Gruppe für Gruppe, und wo Sie es
+     ändern. Von dort aus **Fertig** oder **Tour starten**.
    - **Führen Sie mich**: Sie wählen, wofür Sie es hauptsächlich nutzen (**Musik**, **Spiele**, **Filme und Serien**,
      **Sprache und Anrufe** oder **Von allem etwas**), was angeschlossen ist und, wenn Sie möchten, das Modell Ihres
      Kopfhörers. Lamek EQ setzt den passenden Klangmodus (Musik, Spiel, Film, Sprache oder Neutral) auf die Ausgabe,
      die gerade spielt, lässt eine kurze Oberfläche mit dem Wesentlichen und sucht Ihr Modell in AutoEQ: Wählen Sie
-     das Ergebnis auf der Karte **Ihre Kopfhörer**. Danach bietet er die Tour an (**Tour starten** oder
-     **Jetzt nicht**).
+     das Ergebnis auf der Karte **Ihre Kopfhörer**. Danach wählen Sie, wie Sie die Oberfläche sehen möchten, und der
+     Assistent bietet die Tour an (**Tour starten** oder **Jetzt nicht**).
+
+**Wie möchten Sie die Oberfläche sehen?** Diese Seite kommt auf beiden Wegen. Jede Ansicht hat ihre Skizze: Klicken Sie auf
+die, die Ihnen am besten gefällt, damit Lamek EQ mit ihr startet, und schalten Sie die aus, die Sie nicht im Auswahlmenü
+haben möchten. Ändern können Sie das später unter **Einstellungen → Ansichten der Oberfläche** (Abschnitt 14).
 
 Die **Tour** dunkelt das Fenster bis auf den erklärten Teil ab und geht es Schritt für Schritt durch: den Kopf der
 Seitenleiste (Name, Hilfe, Einstellungen), Ihre Ausgaben, die Engine (Equalizer APO), die Profile, **Effekte an**, die
 Karten, **Oberfläche anpassen** und das Symbol im Infobereich. Verwenden Sie **Weiter**, **Zurück** oder **Tour
 überspringen**; Esc beendet sie, und die Pfeiltasten gehen vor oder zurück.
+Währenddessen füllt Lamek EQ den ganzen Bildschirm; danach hat das Fenster wieder seine Größe.
 
 Ihre Auswahl legt nur den Ausgangspunkt fest: Ausgeblendete Karten bleiben unter **Oberfläche anpassen** verfügbar,
 und alles lässt sich später ändern. Den Assistenten zu schließen oder **Assistent überspringen** zu drücken zählt als

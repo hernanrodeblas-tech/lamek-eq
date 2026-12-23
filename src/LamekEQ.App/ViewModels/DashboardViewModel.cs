@@ -33,6 +33,12 @@ public sealed partial class CardViewModel : ObservableObject
     [ObservableProperty] private bool _available = true;
     [ObservableProperty] private bool _contentEnabled = true;
     [ObservableProperty] private bool _customizing;
+    /// <summary>Drawn at the foot of the card, in the layout by zones.</summary>
+    [ObservableProperty] private TileGraphic? _graphic;
+    /// <summary>Alone in its zone: it takes the whole width.</summary>
+    [ObservableProperty] private bool _wideInZone;
+    /// <summary>Its width in the chain layout, which arranges the cards itself.</summary>
+    public bool WideInChain { get; internal set; }
 
     /// <summary>Shown at all: while customizing every card is listed (hidden ones dimmed), otherwise visible and available ones.</summary>
     public bool IsShown => Customizing || (Visible && Available);
@@ -56,15 +62,14 @@ public sealed partial class DashboardViewModel : ObservableObject
         ("EqGraph", "GraphTitle", CardScope.Profile, true),
         ("Measurement", "MeasurementTitle", CardScope.Profile, true),
         ("Headphones", "AutoEqTitle", CardScope.Profile, false),
-        ("Bass", "BassTitle", CardScope.Profile, false),
-        ("VirtualBass", "VirtualBassTitle", CardScope.Profile, false),
+        ("Lab", "LabTitle", CardScope.Profile, false),
+        ("Bass", "BassTitle", CardScope.Profile, false), // boost and psychoacoustic bass together ("VirtualBass" was its own card)
         ("Exciter", "ExciterTitle", CardScope.Profile, false),
         ("Haptic", "HapticTitle", CardScope.Profile, false),
         ("ParametricEq", "EqTitle", CardScope.Profile, false),
         ("Surround", "SpaceTitle", CardScope.Profile, false), // 3D and crossfeed together ("Crossfeed" was its own card)
         ("Loudness", "LoudnessTitle", CardScope.Profile, false),
-        ("Boost", "BoostTitle", CardScope.Profile, false),
-        ("Night", "NightTitle", CardScope.Profile, false),
+        ("Level", "LevelTitle", CardScope.Profile, false), // Volume+ and night mode together (each was its own card)
         ("Dialogue", "DialogueTitle", CardScope.Profile, false),
         ("Balance", "BalanceTitle", CardScope.Profile, false),
         ("Analyzer", "AnalyzerTitle", CardScope.App, true),
@@ -85,33 +90,96 @@ public sealed partial class DashboardViewModel : ObservableObject
     /// <summary>The list layout's groups, in this order; a card not named here goes to Extras.</summary>
     private static readonly (string Id, string TitleKey, string Icon, string[] Cards)[] KnownGroups =
     [
-        ("Tuning", "GroupTuning", "\uE790", ["Mode", "EqGraph", "ParametricEq", "Bass", "VirtualBass", "Exciter", "Loudness", "Boost", "Night", "Dialogue", "Balance"]),
+        ("Tuning", "GroupTuning", "\uE790", ["Mode", "EqGraph", "ParametricEq", "Bass", "Exciter", "Loudness", "Level", "Dialogue", "Balance"]),
         ("Extras", "GroupExtras", "\uE712", ["Analyzer", "Hearing", "Microphone", "Mixer", "AutoSwitch", "Hotkeys"]),
-        ("Fidelity", "GroupFidelity", "\uE7F6", ["Measurement", "Headphones"]),
+        ("Fidelity", "GroupFidelity", "\uE7F6", ["Measurement", "Headphones", "Lab"]),
         ("Effects", "GroupEffects", "\uE945", ["Haptic", "Surround"]),
     ];
 
     /// <summary>List layout: the cards in groups; a group is opened to show its cards (full width, in the user's order).</summary>
     public IReadOnlyList<CardGroupViewModel> Groups { get; }
 
-    /// <summary>List layout instead of free cards.</summary>
-    [ObservableProperty] private bool _isGrouped;
-    public bool IsCards { get => !IsGrouped; set => IsGrouped = !value; }
-    /// <summary>What each host shows: only one of the two builds the cards (each card exists once on screen).</summary>
-    public IEnumerable<CardViewModel>? CardsShown => IsGrouped ? null : Cards;
+    /// <summary>The path of the sound, step by step.</summary>
+    public ChainViewModel Chain { get; } = new();
+    /// <summary>Everything by name, beside the open card.</summary>
+    public IndexViewModel Index { get; }
+    /// <summary>The cockpit and the cards by zone.</summary>
+    public PanelViewModel Panel { get; } = new();
+
+    // ───────────── Views: which are offered, and the one the app opens with ─────────────
+
+    private static readonly (DashboardLayout Layout, string Glyph)[] KnownViews =
+    [
+        (DashboardLayout.Cockpit, "\uE9D2"), (DashboardLayout.Cards, "\uE8A9"), (DashboardLayout.Zones, "\uECA5"),
+        (DashboardLayout.Groups, "\uE8FD"), (DashboardLayout.Chain, "\uE71B"), (DashboardLayout.Index, "\uE90D"),
+    ];
+
+    public IReadOnlyList<ViewOption> Views { get; }
+    public IReadOnlyList<ViewOption> ShownViews => Views.Where(v => v.IsShown).ToList();
+    public bool HasSeveralViews => Views.Count(v => v.IsShown) > 1;
+    public List<string> HiddenViews => Views.Where(v => !v.IsShown).Select(v => v.Layout.ToString()).ToList();
+    public ViewOption? CurrentView { get => Views.First(v => v.Layout == Layout); set { if (value is not null) Layout = value.Layout; } }
+
+    /// <summary>The view the app opens with. Choosing it also goes to it; the selector above the panel changes only what is on screen.</summary>
+    [ObservableProperty] private DashboardLayout _defaultLayout;
+    partial void OnDefaultLayoutChanged(DashboardLayout value)
+    {
+        Views.First(v => v.Layout == value).IsShown = true;
+        foreach (var v in Views) v.OnDefault();
+        Layout = value;
+        LayoutChanged?.Invoke();
+    }
+
+    internal void OnViewsChanged()
+    {
+        if (!CurrentView!.IsShown) Layout = DefaultLayout;
+        foreach (var name in new[] { nameof(ShownViews), nameof(HasSeveralViews), nameof(CurrentView) }) OnPropertyChanged(name);
+        LayoutChanged?.Invoke();
+    }
+
+    [ObservableProperty] private DashboardLayout _layout;
+    // One of them; only ever switched on, so that a radio button being unchecked chooses nothing.
+    public bool IsCards { get => Layout == DashboardLayout.Cards; set { if (value) Layout = DashboardLayout.Cards; } }
+    public bool IsGrouped { get => Layout == DashboardLayout.Groups; set { if (value) Layout = DashboardLayout.Groups; } }
+    public bool IsChain { get => Layout == DashboardLayout.Chain; set { if (value) Layout = DashboardLayout.Chain; } }
+    public bool IsIndex { get => Layout == DashboardLayout.Index; set { if (value) Layout = DashboardLayout.Index; } }
+    public bool IsCockpit { get => Layout == DashboardLayout.Cockpit; set { if (value) Layout = DashboardLayout.Cockpit; } }
+    public bool IsZones { get => Layout == DashboardLayout.Zones; set { if (value) Layout = DashboardLayout.Zones; } }
+    /// <summary>What plays now, with the total response over it, stays above these two.</summary>
+    public bool HasLive => IsCockpit || IsZones;
+    /// <summary>What each host shows: only one of them builds the cards (each card exists once on screen).</summary>
+    public IEnumerable<CardViewModel>? CardsShown => IsCards ? Cards : null;
     /// <summary>The list of groups (none open), or the cards of the open group.</summary>
     public IEnumerable<CardGroupViewModel>? GroupsShown => IsGrouped && OpenGroup is null ? Groups : null;
     public IEnumerable<CardViewModel>? OpenGroupCards => IsGrouped ? OpenGroup?.Cards : null;
     public bool IsInGroup => IsGrouped && OpenGroup is not null;
+    /// <summary>The cards of the chain's current step, and its less used ones when unfolded (all while customizing).</summary>
+    public IEnumerable<CardViewModel>? ChainCards => IsChain ? Chain.Current.Main : null;
+    public IEnumerable<CardViewModel>? ChainMoreCards => IsChain && (Chain.MoreOpen || IsCustomizing) ? Chain.Current.More : null;
+    /// <summary>The card chosen in the index, with its graph.</summary>
+    public IEnumerable<CardViewModel>? IndexCards => IsIndex ? Index.Shown : null;
+    // The cards that the graphic layouts show in a place of their own.
+    public CardViewModel? GraphCard => Cards.FirstOrDefault(c => c.Id == "EqGraph");
+    public CardViewModel? AnalyzerCard => Cards.FirstOrDefault(c => c.Id == "Analyzer");
+    public CardViewModel? ModeCard => Cards.FirstOrDefault(c => c.Id == "Mode");
+    public IEnumerable<ZoneViewModel>? CockpitZones => IsCockpit ? Panel.SoundZones : null;
+    public IEnumerable<CardViewModel>? CockpitCards => IsCockpit ? Panel.OpenCards : null;
+    public IEnumerable<ZoneViewModel>? ZonesShown => IsZones ? Panel.Zones : null;
+    /// <summary>The sound mode, over the zones.</summary>
+    public IEnumerable<CardViewModel>? ZonesTop => IsZones ? Cards.Where(c => c.Id == "Mode") : null;
+    /// <summary>The cards can be put in another order (the other layouts have their own).</summary>
+    public bool CanReorder => IsCards || IsGrouped;
+    public string CustomizeHint => Loc.T(!CanReorder ? "ChainCustomizeHint" : "CustomizeHint");
 
     /// <summary>The group being looked at in the list layout; null shows every group, folded. Never remembered.</summary>
     [ObservableProperty] private CardGroupViewModel? _openGroup;
     partial void OnOpenGroupChanged(CardGroupViewModel? value) => NotifyHosts();
 
-    partial void OnIsGroupedChanged(bool value)
+    partial void OnLayoutChanged(DashboardLayout value)
     {
         OpenGroup = null; // entering the list starts with every group folded
-        OnPropertyChanged(nameof(IsCards));
+        foreach (var name in new[] { nameof(IsCards), nameof(IsGrouped), nameof(IsChain), nameof(IsIndex), nameof(IsCockpit), nameof(IsZones), nameof(HasLive), nameof(CanReorder), nameof(CustomizeHint), nameof(CurrentView) }) OnPropertyChanged(name);
+        Panel.DrawInCards = value == DashboardLayout.Zones;
         NotifyHosts();
         LayoutChanged?.Invoke();
     }
@@ -122,6 +190,10 @@ public sealed partial class DashboardViewModel : ObservableObject
         OnPropertyChanged(nameof(GroupsShown));
         OnPropertyChanged(nameof(OpenGroupCards));
         OnPropertyChanged(nameof(IsInGroup));
+        OnPropertyChanged(nameof(ChainCards));
+        OnPropertyChanged(nameof(ChainMoreCards));
+        OnPropertyChanged(nameof(IndexCards));
+        foreach (var name in new[] { nameof(CockpitZones), nameof(ZonesShown), nameof(ZonesTop), nameof(CockpitCards) }) OnPropertyChanged(name);
     }
 
     [RelayCommand]
@@ -130,14 +202,20 @@ public sealed partial class DashboardViewModel : ObservableObject
     [RelayCommand]
     private void BackToGroups() => OpenGroup = null;
 
-    public DashboardViewModel(IReadOnlyList<CardLayout> saved, DashboardLayout layout = DashboardLayout.Cards, IEnumerable<string>? collapsed = null)
+    public DashboardViewModel(IReadOnlyList<CardLayout> saved, DashboardLayout layout = DashboardLayout.Cards, IEnumerable<string>? hidden = null)
     {
+        _defaultLayout = layout;
+        Views = KnownViews.Select(v => new ViewOption(this, v.Layout, v.Glyph, v.Layout == layout || hidden?.Contains(v.Layout.ToString()) != true)).ToList();
         Groups = KnownGroups.Select(g => new CardGroupViewModel(g.Id, g.TitleKey, g.Icon)).ToList();
-        _isGrouped = layout == DashboardLayout.Groups;
+        _layout = layout;
+        Chain.Changed += NotifyHosts;
+        Index = new IndexViewModel(Chain);
+        Index.Changed += NotifyHosts;
+        Panel.DrawInCards = layout == DashboardLayout.Zones;
+        Loc.Instance.LanguageChanged += () => OnPropertyChanged(nameof(CustomizeHint));
         Load(saved);
     }
 
-    public DashboardLayout Layout => IsGrouped ? DashboardLayout.Groups : DashboardLayout.Cards;
     /// <summary>Groups are no longer folded one by one (a group is opened instead): nothing to remember.</summary>
     public List<string> CollapsedGroups => [];
 
@@ -150,10 +228,28 @@ public sealed partial class DashboardViewModel : ObservableObject
         foreach (var g in Groups) g.Cards.Clear();
         foreach (var c in Cards) GroupOf(c.Id).Cards.Add(c);
         foreach (var g in Groups) g.Update();
+        Chain.Fill(Cards);
+        Index.Fill(Cards);
+        Panel.Fill(Cards, Index.Groups);
+        foreach (var name in new[] { nameof(GraphCard), nameof(AnalyzerCard), nameof(ModeCard) }) OnPropertyChanged(name);
+    }
+
+    /// <summary>Cards that became part of another: the joint one shows where the first of them was, if any was shown.</summary>
+    internal static IReadOnlyList<CardLayout> Joined(IReadOnlyList<CardLayout> saved)
+    {
+        foreach (var (into, was) in new (string, string[])[] { ("Bass", ["Bass", "VirtualBass"]), ("Level", ["Boost", "Night"]) })
+        {
+            var old = saved.Where(c => was.Contains(c.Id)).ToList();
+            if (old.Count == 0 || (old.Count == 1 && old[0].Id == into)) continue;
+            var joint = new CardLayout(into, old.Any(c => c.Visible), old.Any(c => c.Wide));
+            saved = saved.Where(c => c == old[0] || !was.Contains(c.Id)).Select(c => c == old[0] ? joint : c).ToList();
+        }
+        return saved;
     }
 
     private void Load(IReadOnlyList<CardLayout> saved)
     {
+        saved = Joined(saved);
         Cards.Clear();
         // Saved order first (cards that no longer exist are skipped), then cards added in newer versions.
         var order = saved.Where(s => Known.Any(k => k.Id == s.Id)).Select(s => (s.Id, (CardLayout?)s))
@@ -169,7 +265,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             });
         }
         foreach (var c in Cards)
-            c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CardViewModel.IsShown)) GroupOf(c.Id).Update(); };
+            c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CardViewModel.IsShown)) { GroupOf(c.Id).Update(); Chain.Update(); Index.Filter(); Panel.Refresh(); } };
         RebuildGroups();
     }
 
@@ -180,6 +276,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     partial void OnIsCustomizingChanged(bool value)
     {
         foreach (var c in Cards) c.Customizing = value;
+        OnPropertyChanged(nameof(ChainMoreCards));
     }
 
     [RelayCommand]

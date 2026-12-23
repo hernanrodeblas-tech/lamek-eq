@@ -13,6 +13,8 @@ public enum SoundMode
     Movie,
     Game,
     Voice,
+    /// <summary>The listener's own tone (<see cref="TasteSettings"/>).</summary>
+    Taste,
 }
 
 /// <param name="Voicing">EQ the mode adds while it is active (on top of correction and the user's bands).</param>
@@ -23,7 +25,11 @@ public sealed record SoundModePreset(SoundMode Mode, IReadOnlyList<EqFilter> Voi
 public static class SoundModes
 {
     public static IReadOnlyList<SoundMode> All { get; } =
-        [SoundMode.Fidelity, SoundMode.Music, SoundMode.Movie, SoundMode.Game, SoundMode.Voice, SoundMode.Custom];
+        [SoundMode.Fidelity, SoundMode.Music, SoundMode.Movie, SoundMode.Game, SoundMode.Voice, SoundMode.Taste, SoundMode.Custom];
+
+    /// <summary>The modes worth offering in quick lists (tray, shortcut): "Taste" only once it says something.</summary>
+    public static IReadOnlyList<SoundMode> For(Profile? p) =>
+        All.Where(m => m != SoundMode.Taste || p is { Mode: SoundMode.Taste } or { Taste.IsFlat: false }).ToList();
 
     private static readonly Dictionary<SoundMode, SoundModePreset> Presets = new()
     {
@@ -66,21 +72,22 @@ public static class SoundModes
             new SurroundSettings { Enabled = false }),
     };
 
-    /// <summary>The preset of a mode; null for <see cref="SoundMode.Custom"/>.</summary>
+    /// <summary>The preset of a mode; null for <see cref="SoundMode.Custom"/> and <see cref="SoundMode.Taste"/>, whose values are the user's.</summary>
     public static SoundModePreset? Preset(SoundMode mode) => Presets.GetValueOrDefault(mode);
 
     public static IReadOnlyList<EqFilter> Voicing(SoundMode mode) => Preset(mode)?.Voicing ?? [];
 
     /// <summary>
     /// Switches a profile to <paramref name="mode"/>: sets its bass and 3D values to the preset's (keeping the
-    /// user's 3D values the preset does not care about off), or only clears the mode for Custom.
+    /// user's 3D values the preset does not care about off), or only clears the mode for Custom. Taste brings its own bass, so the booster goes off.
     /// </summary>
     public static Profile WithMode(this Profile profile, SoundMode mode) =>
         Preset(mode) is { } p
             ? profile with
             {
                 Mode = mode,
-                Bass = p.Bass with { Dynamic = profile.Bass.Dynamic }, // fixed or dynamic is the user's choice
+                // Fixed, dynamic or psychoacoustic is the user's choice, and only one at a time: a mode never adds its boost to the last.
+                Bass = p.Bass with { Dynamic = profile.Bass.Dynamic, Enabled = p.Bass.Enabled && !profile.VirtualBass.Enabled },
                 // The head (HRTF), 7.1 instead of 5.1 and the room are the listener's own choices: modes never replace them
                 // (Movie and Game are 7.1; a 5.1 mode plays as 7.1 for someone who picked 7.1).
                 Surround = (p.Surround.Enabled ? p.Surround : profile.Surround with { Enabled = false })
@@ -88,5 +95,7 @@ public static class SoundModes
                 // A mode with 3D replaces crossfeed; Fidelity is correction only.
                 Crossfeed = p.Surround.Enabled || mode == SoundMode.Fidelity ? profile.Crossfeed with { Enabled = false } : profile.Crossfeed,
             }
-            : profile with { Mode = SoundMode.Custom };
+            : mode == SoundMode.Taste
+                ? profile with { Mode = mode, Bass = profile.Bass with { Enabled = false } } // it has its own bass control
+                : profile with { Mode = SoundMode.Custom };
 }

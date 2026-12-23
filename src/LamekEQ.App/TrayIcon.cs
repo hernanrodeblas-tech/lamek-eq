@@ -86,7 +86,7 @@ public sealed class TrayIcon : IDisposable
             if (show.Modes)
                 AddList(show.Compact, Loc.F("TrayModes", active?.Name ?? def.Name),
                     Loc.F("TrayModes", active is null ? def.Name : Loc.T("Mode" + active.Mode)),
-                    SoundModes.All.Select(m => (Loc.T("Mode" + m), active?.Mode == m, (Action)(() => _vm.SetMode(def, m)))));
+                    SoundModes.For(active).Select(m => (Loc.T("Mode" + m), active?.Mode == m, (Action)(() => _vm.SetMode(def, m)))));
             if (show.EffectsToggle)
             {
                 Separator();

@@ -135,7 +135,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         _deviceRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _deviceRefreshTimer.Tick += (_, _) => { _deviceRefreshTimer.Stop(); OnDevicesChanged(); };
         _devices.Changed += () => Application.Current?.Dispatcher.BeginInvoke(ScheduleDeviceRefresh);
-        Dashboard = new DashboardViewModel(_settings.Ui.Cards, _settings.Ui.Layout, _settings.Ui.CollapsedGroups);
+        Dashboard = new DashboardViewModel(_settings.Ui.Cards, _settings.Ui.Layout, _settings.Ui.HiddenViews);
         Dashboard.LayoutChanged += SaveUi;
         AutoSwitch = new AutoSwitchViewModel(_settings.AutoSwitch, this);
         Hotkeys = new HotkeysViewModel(_settings.Hotkeys, _hotkeys, SaveAutomation);
@@ -155,10 +155,19 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
             text => Notify(text), () => ExitRequested?.Invoke());
         _hotkeys.Pressed += OnHotkey;
         foreach (var c in Dashboard.Cards.Where(c => c.Scope == CardScope.App)) c.Content = this;
+        var switches = Dashboard.Panel.AppSwitches;
+        switches["Hearing"] = (() => Hearing.Enabled, v => Hearing.Enabled = v);
+        switches["Microphone"] = (() => Microphone.Enabled, v => Microphone.Enabled = v);
+        switches["AutoSwitch"] = (() => AutoSwitch.Enabled, v => AutoSwitch.Enabled = v);
+        switches["Hotkeys"] = (() => Hotkeys.Enabled, v => Hotkeys.Enabled = v);
+        foreach (var tool in new System.ComponentModel.INotifyPropertyChanged[] { Analyzer, Hearing, Microphone, AutoSwitch, Hotkeys })
+            tool.PropertyChanged += (_, e) => { if (e.PropertyName == "Enabled") UpdateChain(); };
 
         RefreshApo();
         RefreshDevices();
         InitBridge();
+        // Lamek EQ ended abruptly during a test (vibration, lab): the output still has the test's sound. Give it back.
+        if (File.Exists(TestMarkPath)) _ = ApplyAsync();
     }
 
     // ───────────── Equalizer APO ─────────────
@@ -405,18 +414,26 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         var device = FindDevice(item.Device.EndpointGuid);
         var p = device?.ActiveProfile;
         if (p is null) { item.Summary = Loc.T("SummaryNone"); return; }
+        item.Summary = device!.Profiles.Count > 1 ? $"{p.Name} · {SummaryOf(p)}" : SummaryOf(p);
+    }
+
+    /// <summary>What a profile does, in a few words.</summary>
+    private static string SummaryOf(Profile p)
+    {
+        if (!p.Enabled) return Loc.T("SummaryOff");
         var parts = new List<string>();
-        if (device!.Profiles.Count > 1) parts.Add(p.Name);
-        if (!p.Enabled) { parts.Add(Loc.T("SummaryOff")); item.Summary = string.Join(" · ", parts); return; }
-        if (p.AutoEq is { Enabled: true } && p.AutoEq.Name != p.Name) parts.Add(p.AutoEq.Name);
+        if (p.AutoEq is { Enabled: true } && (p.AutoEq.Name != p.Name || p.AutoEq.Like is not null))
+            parts.Add(p.AutoEq.Like is { } like ? Loc.F("SummaryLike", like.Name) : p.AutoEq.Name);
         if (p.Mode != SoundMode.Custom) parts.Add(Loc.T("Mode" + p.Mode));
-        if (p.CustomFilters.Count > 0) parts.Add(Loc.F("SummaryBands", p.CustomFilters.Count));
+        if (p.CustomFilters.Count > 0) parts.Add(p.CustomFilters.Count == 1 ? Loc.T("SummaryBandOne") : Loc.F("SummaryBands", p.CustomFilters.Count));
         if (p.Bass.Enabled) parts.Add(Loc.F(p.Bass.Dynamic ? "SummaryBassDynamic" : "SummaryBass", p.Bass.GainDb));
         if (p.VirtualBassActive) parts.Add(Loc.T("SummaryVirtualBass"));
+        if (p.Boost is { Enabled: true, GainDb: > 0 }) parts.Add(Loc.T("BoostTitle"));
+        if (p.Night is { Enabled: true, Amount: > 0 }) parts.Add(Loc.T("NightTitle"));
         if (p.DialogueActive) parts.Add(Loc.T("SummaryDialogue"));
         if (p.HapticActive) parts.Add(Loc.F("SummaryHaptic", p.Haptic.FrequencyHz));
         if (p.Surround.Enabled) parts.Add(Loc.T(!p.Surround.Upmix51 ? "Summary3D" : p.Surround.Upmix71 ? "Summary3D71" : "Summary3D51"));
-        item.Summary = parts.Count == 0 ? Loc.T("SummaryFlat") : string.Join(" · ", parts);
+        return parts.Count == 0 ? Loc.T("SummaryFlat") : string.Join(" · ", parts);
     }
 
     private DeviceProfile? FindDevice(string guid) =>
@@ -437,6 +454,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
 
     private void Store(DeviceProfile device)
     {
+        NoteChange(FindDevice(device.EndpointGuid) is { Profiles.Count: > 0 } stored ? stored : _unsaved.GetValueOrDefault(device.EndpointGuid), device);
         _unsaved.Remove(device.EndpointGuid);
         var list = _settings.Devices.Where(d => !d.EndpointGuid.Equals(device.EndpointGuid, StringComparison.OrdinalIgnoreCase)).Append(device).ToList();
         _settings = _settings with { Devices = list };
@@ -448,6 +466,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         LoadProfiles();
         UpdateBridgeStatus();
         UpdateSpaceWarning();
+        NotifyUndo();
     }
 
     // ───────────── Profiles ─────────────
@@ -486,6 +505,8 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         Editor = new ProfileEditorViewModel(profile, _autoEq, _squig, autoName,
             () => deviceId is null ? null : _devices.VolumeDb(deviceId))
         { PluginMissing = !File.Exists(PluginSourcePath) };
+        var guid = SelectedDevice?.Device.EndpointGuid ?? "";
+        Editor.Find = (old, bring) => FindEditor(old, guid, bring);
         Editor.Changed += OnEditorChanged;
         Editor.HapticTestRequested += OnHapticTestRequested;
         Editor.PropertyChanged += OnEditorPropertyChanged;
@@ -514,6 +535,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
             c.ContentEnabled = Editor?.Enabled ?? false;
             c.Available = Editor is not null && (c.Id != "Measurement" || Editor.HasMeasurement);
         }
+        UpdateChain();
     }
 
     partial void OnSelectedProfileChanged(ProfileItemViewModel? value)
@@ -686,7 +708,21 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
             }
             var writer = _writer;
             var toWrite = ForWriting(snapshot);
-            await Task.Run(() => { lock (_writeLock) { writer.Write(toWrite); _bypassOnDisk = !ReferenceEquals(toWrite, snapshot); } });
+            // Two quick changes run on different threads: the older one must never be the last to reach the file.
+            int turn = ++_applyTurn;
+            bool testing = _testOverride is not null;
+            await Task.Run(() =>
+            {
+                lock (_writeLock)
+                {
+                    if (turn < _writtenTurn) return;
+                    if (testing) TestMark(true); // before the file: a crash in between must not go unnoticed
+                    writer.Write(toWrite);
+                    _writtenTurn = turn;
+                    _bypassOnDisk = !ReferenceEquals(toWrite, snapshot);
+                    if (!testing) TestMark(false);
+                }
+            });
             Show(Loc.F("Applied", DateTime.Now), error: false);
             SyncBridgeSettings();
         }
@@ -696,8 +732,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         }
     }
 
-    /// <summary>Device whose processing is paused while the vibration test plays its tone (null: none).</summary>
-    private string? _testBypass;
+    private int _applyTurn, _writtenTurn;
     /// <summary>The config on disk was last written with the test's bypass (rewritten at exit if so).</summary>
     private volatile bool _bypassOnDisk;
 
@@ -705,18 +740,9 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
     /// The vibration test measures the headphones themselves: while its tone plays, Lamek EQ writes that device as
     /// switched off (EQ, bass and the vibration band would otherwise shape the tone). The saved settings never change.
     /// </summary>
-    public void SetTestBypass(string? endpointGuid)
-    {
-        if (string.Equals(_testBypass, endpointGuid, StringComparison.OrdinalIgnoreCase)) return;
-        _testBypass = endpointGuid;
-        _ = ApplyAsync();
-    }
+    public void SetTestBypass(string? endpointGuid) => _ = SetTestOverride(endpointGuid, p => p with { Enabled = false });
 
-    private AppSettings ForWriting(AppSettings s) => WithoutBridgeTarget3D(_testBypass is not { } guid ? s : s with
-    {
-        Devices = s.Devices.Select(d => string.Equals(d.EndpointGuid, guid, StringComparison.OrdinalIgnoreCase)
-            ? d with { Profiles = d.Profiles.Select(p => p with { Enabled = false }).ToList() } : d).ToList(),
-    });
+    private AppSettings ForWriting(AppSettings s) => WithoutBridgeTarget3D(WithTestOverride(s));
 
     private void Show(string message, bool error)
     {
@@ -738,6 +764,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         SaveUi();
         RefreshApo();
         foreach (var item in Devices) UpdateSummary(item);
+        NotifyUndo();
         OnPropertyChanged(nameof(HiddenDevicesText));
         OnPropertyChanged(nameof(WebsiteLink));
         OnPropertyChanged(nameof(WebsiteTip));
@@ -767,7 +794,8 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
                 Tray = TrayMenu?.ToSettings() ?? _settings.Ui.Tray,
                 SidebarCollapsed = IsSidebarCollapsed,
                 WelcomeDone = _welcomeDone,
-                Layout = Dashboard?.Layout ?? _settings.Ui.Layout,
+                Layout = Dashboard?.DefaultLayout ?? _settings.Ui.Layout,
+                HiddenViews = Dashboard?.HiddenViews ?? _settings.Ui.HiddenViews,
                 CollapsedGroups = Dashboard?.CollapsedGroups ?? _settings.Ui.CollapsedGroups,
             },
         };
@@ -824,7 +852,7 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
                 Notify(Loc.T(Editor?.Enabled == true ? "NoticeEffectsOn" : "NoticeEffectsOff"));
                 break;
             case HotkeyAction.NextMode:
-                var modes = SoundModes.All;
+                var modes = SoundModes.For(active);
                 var next = modes[(modes.ToList().IndexOf(active.Mode) + 1) % modes.Count];
                 SetMode(d, next);
                 Notify(Loc.F("NoticeMode", Loc.T("Mode" + next)));
@@ -852,10 +880,17 @@ public sealed partial class MainViewModel : ObservableObject, IModeHost, IDispos
         // First the bridge: the Windows output back to the headphones, and their own 3D written back just below.
         DisposeBridge();
         // Never leave a device switched off in Equalizer APO because the vibration test was open at exit.
-        _testBypass = null;
+        _testOverride = null;
         if (_writer is { } writer && !ApoNeedsSetup)
         {
-            try { lock (_writeLock) if (_bypassOnDisk) { writer.Write(_settings); _bypassOnDisk = false; } }
+            try
+            {
+                lock (_writeLock)
+                {
+                    _writtenTurn = int.MaxValue; // whatever is still waiting to be written comes too late
+                    if (_bypassOnDisk) { writer.Write(_settings); _bypassOnDisk = false; TestMark(false); }
+                }
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
         AutoSwitch.Stop();

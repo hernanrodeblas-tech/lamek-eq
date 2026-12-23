@@ -63,7 +63,7 @@ public sealed class VibrationRangeView : FrameworkElement
         foreach (var hz in GridHz)
         {
             dc.DrawLine(grid, new Point(X(hz), 6), new Point(X(hz), 6 + H));
-            var t = new FormattedText($"{hz:0}", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, 10, label, dpi);
+            var t = new FormattedText($"{hz:0}", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, 11, label, dpi);
             dc.DrawText(t, new Point(X(hz) - t.Width / 2, 6 + H + 2));
         }
 
@@ -97,7 +97,7 @@ public sealed class VibrationRangeView : FrameworkElement
             { DashStyle = h == Handle.Peak ? null : DashStyles.Dash }, new Point(x, 6), new Point(x, 6 + H));
         double knobY = h == Handle.Peak ? 14 : 6 + H - 10;
         dc.DrawEllipse(new SolidColorBrush(color), new Pen(new SolidColorBrush(p.Card), 2), new Point(x, knobY), hot ? 7 : 6, hot ? 7 : 6);
-        var t = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, 11, new SolidColorBrush(p.Text), dpi);
+        var t = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, 12, new SolidColorBrush(p.Text), dpi);
         // Labels go beside the knob, never under it: the start's to the left and the others to the right, each
         // switching sides when there is no room at the graph's edge (15 Hz used to show as "1" behind the knob).
         double left = x - t.Width - 9, right = x + 9;

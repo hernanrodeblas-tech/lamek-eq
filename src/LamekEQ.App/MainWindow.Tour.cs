@@ -18,6 +18,41 @@ public partial class MainWindow
 
     private List<TourStepInfo>? _tour;
     private int _tourIndex;
+    /// <summary>How the window was before the tour took the whole screen.</summary>
+    private (WindowState State, WindowStyle Style, ResizeMode Resize, Rect Bounds)? _beforeTour;
+
+    /// <summary>The whole screen, taskbar included, and in front of everything: only the tour is looked at.</summary>
+    private void FillScreen()
+    {
+        _beforeTour ??= (WindowState, WindowStyle, ResizeMode, WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds);
+        // A window already maximized keeps the taskbar in view: it only covers it when it is maximized without a frame.
+        WindowState = WindowState.Normal;
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        WindowState = WindowState.Maximized;
+        Activate();
+    }
+
+    /// <summary>Maximized with the taskbar in view: for the step about the icon beside the clock.</summary>
+    private void ShowTaskbar()
+    {
+        if (_beforeTour is not { } was || WindowStyle != WindowStyle.None) return;
+        WindowState = WindowState.Normal;
+        WindowStyle = was.Style;
+        ResizeMode = was.Resize;
+        WindowState = WindowState.Maximized;
+    }
+
+    private void LeaveScreen()
+    {
+        if (_beforeTour is not { } was) return;
+        _beforeTour = null;
+        WindowState = WindowState.Normal;
+        WindowStyle = was.Style;
+        ResizeMode = was.Resize;
+        (Left, Top, Width, Height) = (was.Bounds.Left, was.Bounds.Top, was.Bounds.Width, was.Bounds.Height);
+        if (was.State == WindowState.Maximized) WindowState = WindowState.Maximized;
+    }
 
     public void StartTour()
     {
@@ -34,13 +69,18 @@ public partial class MainWindow
             new(() => EngineStatus, "TourEngine"),
             new(() => ProfileBar, "TourProfiles"),
             new(() => EffectsSwitch, "TourEffects"),
-            new(() => DashboardScroll, "TourCards"),
+            new(() => DashboardScroll, DataContext is MainViewModel { Dashboard.IsCockpit: true } ? "TourPanel" : "TourCards"),
             new(() => CustomizeToggle, "TourCustomize"),
             new(() => null, "TourTray"),
         ];
         _tourIndex = 0;
+        FillScreen();
         TourLayer.Visibility = Visibility.Visible;
+        SizeChanged -= OnTourResize; // started again while it was on
+        PreviewKeyDown -= OnTourKey;
+        Closing -= OnTourClosing;
         SizeChanged += OnTourResize;
+        Closing += OnTourClosing;
         PreviewKeyDown += OnTourKey;
         Dispatcher.BeginInvoke(ShowTourStep, System.Windows.Threading.DispatcherPriority.Loaded);
     }
@@ -50,7 +90,9 @@ public partial class MainWindow
         TourLayer.Visibility = Visibility.Collapsed;
         SizeChanged -= OnTourResize;
         PreviewKeyDown -= OnTourKey;
+        Closing -= OnTourClosing;
         _tour = null;
+        LeaveScreen();
     }
 
     private void OnTourNext(object sender, RoutedEventArgs e)
@@ -67,6 +109,9 @@ public partial class MainWindow
         _tourIndex--;
         ShowTourStep();
     }
+
+    /// <summary>Closed (or hidden beside the clock) in the middle: it must not come back filling the screen.</summary>
+    private void OnTourClosing(object? sender, System.ComponentModel.CancelEventArgs e) => EndTour();
 
     private void OnTourSkip(object sender, RoutedEventArgs e) => EndTour();
 
@@ -86,6 +131,7 @@ public partial class MainWindow
     {
         if (_tour is null) return;
         var step = _tour[_tourIndex];
+        if (step.Key == "TourTray") ShowTaskbar(); else if (WindowStyle != WindowStyle.None) FillScreen();
         TourStep.Text = Loc.F("TourStepOf", _tourIndex + 1, _tour.Count);
         TourTitle.Text = Loc.T(step.Key + "Title");
         TourBody.Text = Loc.T(step.Key);
@@ -132,7 +178,7 @@ public partial class MainWindow
             else if (rect.Left - 16 - bw >= 0) { bx = rect.Left - 16 - bw; by = rect.Top; }
             else if (rect.Bottom + 16 + bh <= h) { bx = rect.Left; by = rect.Bottom + 16; }
             else { bx = rect.Left; by = rect.Top - 16 - bh; }
-            if (rect.Height > h * 0.6) by = rect.Top + 24; // a tall target (the panel): the bubble near its top
+            if (rect.Height > h * 0.5 && rect.Width > w * 0.5) { bx = rect.Left + (rect.Width - bw) / 2; by = rect.Top + (rect.Height - bh) / 2; } // the panel: in its middle
         }
         else
         {
@@ -141,8 +187,8 @@ public partial class MainWindow
             bx = (w - bw) / 2;
             by = (h - bh) / 2;
         }
-        Canvas.SetLeft(TourBubble, Math.Clamp(bx, 12, Math.Max(12, w - bw - 12)));
-        Canvas.SetTop(TourBubble, Math.Clamp(by, 12, Math.Max(12, h - bh - 12)));
+        Canvas.SetLeft(TourBubble, Math.Round(Math.Clamp(bx, 12, Math.Max(12, w - bw - 12)))); // whole pixels: sharp text
+        Canvas.SetTop(TourBubble, Math.Round(Math.Clamp(by, 12, Math.Max(12, h - bh - 12))));
 
         if (animate && SystemParameters.ClientAreaAnimation)
         {

@@ -132,7 +132,8 @@ scritta e i bassi dinamici ripiegano sullo shelf fisso.
 
 Il 7.1 reale richiede VB-CABLE (gratuito, di VB-Audio). L'app cerca un'uscita il cui nome inizia con «CABLE Input» e
 contiene «VB-Audio», e richiede che Windows la mixi con 6 canali o più: va impostata su 7.1 nelle impostazioni audio.
-Il programma di installazione di Lamek EQ può scaricarlo e installarlo dal sito ufficiale se spunti l'opzione.
+Finché manca qualcosa, la scheda mostra i tre passi (installare, impostare su 7.1, attivare) e dettaglia solo quello
+attuale. Il programma di installazione di Lamek EQ può scaricarlo e installarlo dal sito ufficiale se spunti l'opzione.
 
 ### Volume di Windows e sensibilità delle cuffie
 
@@ -989,9 +990,20 @@ In **Impostazioni → Aggiornamenti**:
    Lamek EQ si chiude (il 7.1 reale prima restituisce il suono alle tue cuffie) e il programma di installazione lo
    riapre alla fine, come tuo utente.
 
-Con `/UPDATE=1` il programma di installazione non scarica né installa Equalizer APO o VB-CABLE e mantiene le opzioni
+Con `/UPDATE=1` il programma di installazione non scarica né installa Equalizer APO, VB-CABLE o HeSuVi e mantiene le opzioni
 scelte all'installazione. Non tocca le tue impostazioni in `%APPDATA%\LamekEQ`. Una copia non installata (quella ZIP)
 apre solo la pagina di download.
+
+### Programma di installazione
+
+**Cartella.** Lamek EQ ha sempre una cartella tutta sua. Se quella scelta non esiste, è vuota, si chiama «Lamek EQ» o
+contiene già `LamekEQ.exe`, viene usata così com'è; altrimenti (il Desktop, Download, la radice di un disco…) le viene
+aggiunto `\Lamek EQ`. Un'installazione precedente si aggiorna dove si trova.
+
+**Extra.** La pagina «Completa l'esperienza» spiega a cosa serve ogni programma e scarica quelli spuntati dal loro sito
+ufficiale: Equalizer APO (spuntato di serie), HeSuVi e VB-CABLE, installati in quest'ordine, ognuno con il proprio
+programma di installazione. Per Equalizer APO e HeSuVi si verifica anche lo SHA-256. Quelli già installati sono
+disattivati, e HeSuVi ha bisogno di Equalizer APO, perché i suoi file vanno nella cartella di quest'ultimo.
 
 ### Assistente iniziale e tour
 
@@ -1014,7 +1026,8 @@ dopo il controllo, e **Salta l'assistente** in tutte.
 
 **La tua configurazione.** Rilegge lo stato di Equalizer APO e il formato delle uscite e mostra una riga per controllo con il
 suo pulsante di correzione. I controlli bloccanti cambiano solo il messaggio («Senza questo non si sentirà nulla…»):
-**Continua** non viene mai disattivato, e **Controlla di nuovo** rilegge tutto.
+**Continua** non viene mai disattivato, e **Controlla di nuovo** rilegge tutto. VB-CABLE e HeSuVi compaiono come facoltativi: se mancano si dice a cosa servono, ma non
+contano come un avviso.
 
 | Controllo | Superato se | Pulsante | Bloccante |
 |---|---|---|---|

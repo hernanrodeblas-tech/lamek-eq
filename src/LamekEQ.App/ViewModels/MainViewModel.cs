@@ -47,6 +47,7 @@ public sealed partial class ProfileItemViewModel(string id, string name) : Obser
 public sealed partial class MainViewModel : ObservableObject, IModeHost, IDisposable
 {
     public const string EqualizerApoDownloadUrl = "https://sourceforge.net/projects/equalizerapo/";
+    public const string HesuviDownloadUrl = "https://sourceforge.net/projects/hesuvi/";
 
     private readonly SettingsStore _store = SettingsStore.CreateDefault();
     private readonly AutoEqClient _autoEq;

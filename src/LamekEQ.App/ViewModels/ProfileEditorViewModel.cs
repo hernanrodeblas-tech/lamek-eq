@@ -186,16 +186,13 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
     public static string? ApoConfigFolder { get; set; }
 
     /// <summary>The HRIR files of an installed HeSuVi, to pick from a list instead of browsing for them.</summary>
-    public IReadOnlyList<HesuviChoice> InstalledHesuvi { get; } =
-        HesuviHrir.FindInstalled(ApoConfigFolder).Select(f => new HesuviChoice(f.Name, f.Path)).ToList();
-    public bool HasInstalledHesuvi => InstalledHesuvi.Count > 0;
+    public IReadOnlyList<HesuviChoice> InstalledHesuvi { get; private set; } = FindInstalledHesuvi();
 
-    /// <summary>Picking one in the list loads it (then the list goes back to empty, ready for another pick).</summary>
-    public HesuviChoice? PickInstalledHesuvi
-    {
-        get => null;
-        set { if (value is not null) _ = UseHesuviAsync(value.Path); }
-    }
+    private static IReadOnlyList<HesuviChoice> FindInstalledHesuvi() =>
+        HesuviHrir.FindInstalled(ApoConfigFolder).Select(f => new HesuviChoice(f.Name, f.Path)).ToList();
+
+    /// <summary>"HeSuVi" was picked and there is no file of its kind yet: what it is, and where to get it.</summary>
+    [ObservableProperty] private bool _hesuviHelp;
     public bool ShowStageAndRoom => !IsHesuvi;
 
     /// <summary>
@@ -490,6 +487,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 _ = LoadMeasurementAsync();
                 break;
             case nameof(HrtfFile) or nameof(HrtfName):
+                HesuviHelp = false; // another head was chosen
                 OnPropertyChanged(nameof(HasHrtf));
                 OnPropertyChanged(nameof(HrtfText));
                 OnPropertyChanged(nameof(HeadModel));
@@ -581,7 +579,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
                 or nameof(SourceDescription) or nameof(SearchPlaceholder) or nameof(MeasurementSeries)
                 or nameof(HasMeasurement) or nameof(MeasurementInfo) or nameof(CanAverage) or nameof(AverageButtonText) or nameof(ModeDescription)
                 or nameof(BalanceText) or nameof(IsPerEar) or nameof(CanPerEar) or nameof(PerEarEnabled)
-                or nameof(CrossfeedText) or nameof(BassPluginMissing) or nameof(HrtfError) or nameof(HasHrtf) or nameof(HrtfText) or nameof(HrtfImporting) or nameof(HapticRangeText)
+                or nameof(CrossfeedText) or nameof(BassPluginMissing) or nameof(HrtfError) or nameof(HasHrtf) or nameof(HrtfText) or nameof(HrtfImporting) or nameof(HesuviHelp) or nameof(HapticRangeText)
                 or nameof(HeadModel) or nameof(HeadKu100) or nameof(HasCustomHrtf) or nameof(RoomStudio) or nameof(RoomLiving) or nameof(RoomCinema)
                 or nameof(IsHesuvi) or nameof(ShowStageAndRoom) or nameof(SpaceOff) or nameof(SpaceCrossfeed) or nameof(Space3D)
                 or nameof(HasFit) or nameof(FitText) or nameof(FitOutdated)
@@ -959,11 +957,13 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(HeadKu100));
     }
 
-    /// <summary>"HeSuVi" picked: the last imported or an installed file, or the file dialog if there is none.</summary>
+    /// <summary>"HeSuVi" picked: the last imported or an installed file, or how to get them if there is none (the head stays).</summary>
+    [RelayCommand]
     private async Task ChooseHesuviAsync()
     {
+        InstalledHesuvi = FindInstalledHesuvi(); // it may have been installed with Lamek EQ open
         if (HesuviChoices.FirstOrDefault() is { } first) await UseHesuviAsync(first.Path);
-        else await ImportHesuviAsync();
+        else HesuviHelp = true;
         NotifyHead();
         OnPropertyChanged(nameof(HeadModel));
         OnPropertyChanged(nameof(HeadKu100));

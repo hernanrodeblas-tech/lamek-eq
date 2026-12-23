@@ -213,7 +213,8 @@ La barra de título y el menú de la bandeja siguen el tema, y cambia al momento
    (estéreo y manos libres).
    No hace falta nada más: la descarga de Lamek EQ lleva dentro todo lo que necesita.
 2. Descarga el instalador (`LamekEQ-Setup.exe`) de la [última versión](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)
-   y ábrelo: puede descargar e instalar Equalizer APO y VB-CABLE por ti (si lo haces, el paso 1 sobra). También hay un
+   y ábrelo: se instala en su propia carpeta y puede descargar e instalar por ti Equalizer APO (así
+   el paso 1 sobra), VB-CABLE (para el 7.1 real) y HeSuVi (más cabezas para el 3D), explicando para qué sirve cada uno. También hay un
    ZIP portátil: descomprímelo en una carpeta tuya y abre `LamekEQ.exe`. Si Windows avisa con SmartScreen es porque aún no está firmado: **Más
    información** → **Ejecutar de todas formas**.
 3. Pulsa **Conectar con Equalizer APO** (tarjeta *Motor de audio*). Pedirá permiso de administrador **una sola vez** para:

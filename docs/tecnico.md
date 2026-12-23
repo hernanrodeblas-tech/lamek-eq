@@ -129,8 +129,9 @@ dinámicos pasan a ser el estante fijo.
 
 El 7.1 real necesita VB-CABLE (gratuito, de VB-Audio). La app busca una salida cuyo nombre empiece por «CABLE Input» y
 contenga «VB-Audio», y exige que Windows la mezcle con 6 canales o más: hay que configurarla como 7.1 en la
-configuración de sonido. El instalador de Lamek EQ puede descargarlo e instalarlo desde la web oficial si marcas la
-opción.
+configuración de sonido. Mientras falta algo, la
+tarjeta muestra los tres pasos (instalar, poner en 7.1, activar) y solo detalla el que toca. El instalador de Lamek EQ
+puede descargarlo e instalarlo desde la web oficial si marcas la opción.
 
 ### Volumen de Windows y sensibilidad de los auriculares
 
@@ -983,9 +984,20 @@ En **Ajustes → Actualizaciones**:
    Lamek EQ se cierra (el 7.1 real devuelve antes el sonido a tus auriculares) y el instalador lo vuelve a abrir al
    terminar, como tu usuario.
 
-Con `/UPDATE=1` el instalador no descarga ni instala Equalizer APO ni VB-CABLE y mantiene las opciones elegidas al
+Con `/UPDATE=1` el instalador no descarga ni instala Equalizer APO, VB-CABLE ni HeSuVi y mantiene las opciones elegidas al
 instalar. No toca tus ajustes de `%APPDATA%\LamekEQ`. Una copia que no está instalada (la del ZIP) solo abre la página de
 descarga.
+
+### Instalador
+
+**Carpeta.** Lamek EQ siempre tiene una carpeta propia. Si la elegida no existe, está vacía, se llama «Lamek EQ» o ya
+contiene `LamekEQ.exe`, se usa tal cual; si no (el Escritorio, Descargas, la raíz de un disco…), se le añade `\Lamek EQ`.
+Una instalación anterior se actualiza donde está.
+
+**Extras.** La página «Completa la experiencia» explica para qué sirve cada programa y descarga los marcados de su web
+oficial: Equalizer APO (marcado de serie), HeSuVi y VB-CABLE, que se instalan en ese orden, cada uno con su propio
+instalador. De Equalizer APO y HeSuVi se comprueba además el SHA-256. Los que ya están instalados aparecen desactivados,
+y HeSuVi necesita Equalizer APO, porque sus archivos van dentro de la carpeta de este.
 
 ### Asistente de inicio y tour
 
@@ -1008,7 +1020,8 @@ posteriores a la comprobación, y **Saltar el asistente** en todas.
 
 **Tu equipo.** Relee el estado de Equalizer APO y el formato de las salidas, y muestra una línea por comprobación con
 su botón de arreglo. Las marcadas como bloqueantes solo cambian el mensaje («Sin esto no se oirá nada…»): **Continuar**
-nunca se desactiva, y **Volver a comprobar** repite la lectura.
+nunca se desactiva, y **Volver a comprobar** repite la lectura. VB-CABLE y HeSuVi salen como opcionales: si faltan se dice para qué sirven, pero no
+cuentan como un aviso.
 
 | Comprobación | Correcta si | Botón | Bloqueante |
 |---|---|---|---|

@@ -3,6 +3,18 @@
 What changed in each version of Lamek EQ. Installed copies update themselves from Settings → Updates.
 Each release on GitHub takes its notes from the matching section below.
 
+## 1.2.0
+
+- **The installer always gives Lamek EQ its own folder.** Choose the Desktop, or any folder with files in it, and it creates a
+  "Lamek EQ" folder there. Earlier installations are updated where they are.
+- **The installer explains its extras:** a new page says what Equalizer APO, VB-CABLE and HeSuVi are for, and what you miss
+  without each one. **HeSuVi** can now be installed from there too, and one button ticks everything.
+- **Real 7.1, step by step:** the Space card lists the three steps (install VB-CABLE, set it to 7.1, switch it on), ticks the ones
+  done and explains the current one in detail.
+- **HeSuVi, explained:** picking HeSuVi with none of its files on the PC now says what it is and how to get it. Files installed
+  with Lamek EQ open are found without restarting it.
+- The start assistant also lists VB-CABLE and HeSuVi, as optional, with what each one is for.
+
 ## 1.1.1
 
 - **Fix:** a long text next to a switch was cut at the edge of its card, as in the low cut of the Microphone card. It now goes on

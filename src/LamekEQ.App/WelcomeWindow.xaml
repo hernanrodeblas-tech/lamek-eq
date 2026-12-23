@@ -134,6 +134,15 @@
                                                             <Setter Property="Text" Value="&#xE73E;"/>
                                                             <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
                                                         </DataTrigger>
+                                                        <!-- An extra not installed: something to add, not something wrong -->
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding Ok}" Value="False"/>
+                                                                <Condition Binding="{Binding Optional}" Value="True"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Text" Value="&#xE710;"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                                        </MultiDataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>

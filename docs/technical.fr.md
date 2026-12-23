@@ -132,8 +132,9 @@ ligne `VSTPlugin` n'est pas écrite et les basses dynamiques reviennent au plate
 
 Le 7.1 réel a besoin de VB-CABLE (gratuit, de VB-Audio). L'application cherche une sortie dont le nom commence par
 « CABLE Input » et contient « VB-Audio », et exige que Windows la mixe avec 6 canaux ou plus : il faut la régler en 7.1
-dans les paramètres du son. Le programme d'installation de Lamek EQ peut le télécharger et l'installer depuis le site
-officiel si vous cochez l'option.
+dans les paramètres du son. Tant qu'il manque quelque chose, la carte affiche les trois étapes (installer, passer
+en 7.1, activer) et ne détaille que celle en cours. Le programme d'installation de Lamek EQ peut le télécharger et
+l'installer depuis le site officiel si vous cochez l'option.
 
 ### Volume de Windows et sensibilité du casque
 
@@ -1006,9 +1007,20 @@ Dans **Paramètres → Mises à jour** :
    Lamek EQ se ferme (le 7.1 réel rend d'abord le son à votre casque) et le programme d'installation le rouvre à la fin,
    sous votre utilisateur.
 
-Avec `/UPDATE=1`, le programme d'installation ne télécharge ni n'installe Equalizer APO ou VB-CABLE et conserve les
+Avec `/UPDATE=1`, le programme d'installation ne télécharge ni n'installe Equalizer APO, VB-CABLE ou HeSuVi et conserve les
 options choisies lors de l'installation. Il ne touche pas à vos paramètres dans `%APPDATA%\LamekEQ`. Une copie non
 installée (celle du ZIP) ouvre seulement la page de téléchargement.
+
+### Programme d'installation
+
+**Dossier.** Lamek EQ a toujours son propre dossier. Si celui choisi n'existe pas, est vide, s'appelle « Lamek EQ » ou
+contient déjà `LamekEQ.exe`, il est utilisé tel quel ; sinon (le Bureau, Téléchargements, la racine d'un disque…),
+`\Lamek EQ` y est ajouté. Une installation antérieure est mise à jour là où elle se trouve.
+
+**Extras.** La page « Complétez l'expérience » explique à quoi sert chaque programme et télécharge ceux qui sont cochés
+depuis leur site officiel : Equalizer APO (coché par défaut), HeSuVi et VB-CABLE, installés dans cet ordre, chacun avec
+son propre programme d'installation. Pour Equalizer APO et HeSuVi, le SHA-256 est aussi vérifié. Ceux déjà installés sont
+grisés, et HeSuVi a besoin d'Equalizer APO, car ses fichiers vont dans le dossier de celui-ci.
 
 ### Assistant de démarrage et visite guidée
 
@@ -1031,7 +1043,8 @@ trouve sur toutes les pages après la vérification, et **Passer l'assistant** s
 
 **Votre équipement.** Elle relit l'état d'Equalizer APO et le format des sorties, et affiche une ligne par
 vérification avec son bouton de correction. Les vérifications bloquantes ne changent que le message (« Sans cela, rien
-ne sera entendu… ») : **Continuer** n'est jamais désactivé, et **Vérifier à nouveau** relit tout.
+ne sera entendu… ») : **Continuer** n'est jamais désactivé, et **Vérifier à nouveau** relit tout. VB-CABLE et HeSuVi sont listés comme facultatifs : s'ils manquent, on indique à quoi
+ils servent, mais ils ne comptent pas comme un avertissement.
 
 | Vérification | Réussie si | Bouton | Bloquante |
 |---|---|---|---|

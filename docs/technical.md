@@ -125,7 +125,8 @@ falls back to the fixed shelf.
 
 Real 7.1 needs VB-CABLE (free, by VB-Audio). The app looks for an output whose name starts with "CABLE Input" and
 contains "VB-Audio", and requires Windows to mix it with 6 channels or more: it has to be set to 7.1 in the sound
-settings. The Lamek EQ installer can download and install it from the official site if you tick the option.
+settings. While something is missing, the card shows the three steps (install, set to 7.1, switch on) and details only
+the current one. The Lamek EQ installer can download and install it from the official site if you tick the option.
 
 ### Windows volume and headphone sensitivity
 
@@ -963,9 +964,20 @@ In **Settings → Updates**:
    Lamek EQ closes (real 7.1 first gives the sound back to your headphones) and the installer opens it again at the end,
    as your user.
 
-With `/UPDATE=1` the installer does not download or install Equalizer APO or VB-CABLE and keeps the options chosen at
+With `/UPDATE=1` the installer does not download or install Equalizer APO, VB-CABLE or HeSuVi and keeps the options chosen at
 install time. It does not touch your settings in `%APPDATA%\LamekEQ`. A copy that is not installed (the ZIP one) only
 opens the download page.
+
+### Installer
+
+**Folder.** Lamek EQ always has a folder of its own. If the chosen one does not exist, is empty, is called "Lamek EQ" or
+already contains `LamekEQ.exe`, it is used as it is; otherwise (the Desktop, Downloads, the root of a drive…)
+`\Lamek EQ` is added to it. An earlier installation is updated where it is.
+
+**Extras.** The "Complete the experience" page explains what each program is for and downloads the ticked ones from their
+official sites: Equalizer APO (ticked by default), HeSuVi and VB-CABLE, installed in that order, each with its own
+installer. For Equalizer APO and HeSuVi the SHA-256 is checked too. Those already installed are greyed out, and HeSuVi
+needs Equalizer APO, because its files go inside that program's folder.
 
 ### Start assistant and tour
 
@@ -988,7 +1000,8 @@ the check, and **Skip the assistant** on all of them.
 
 **Your setup.** It reads Equalizer APO's state and the outputs' format again and shows one line per check with its fix
 button. Blocking checks only change the message ("Without this nothing will be heard…"): **Continue** is never
-disabled, and **Check again** reads everything again.
+disabled, and **Check again** reads everything again. VB-CABLE and HeSuVi are listed as optional: if they are missing it says what they are for,
+but they do not count as a warning.
 
 | Check | Passes when | Button | Blocking |
 |---|---|---|---|

@@ -119,7 +119,7 @@
       },
       {
         "title": "Download the installer",
-        "text": "Download <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">the installer</a> and open it. If Windows shows a SmartScreen warning, it is because it is not signed yet: click <b>More info</b> → <b>Run anyway</b>. Leave <b>Equalizer APO</b> ticked (and, for real 7.1, tick <b>VB-CABLE</b>): the installer downloads them from their official sites."
+        "text": "Download <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">the installer</a> and open it. If Windows shows a SmartScreen warning, it is because it is not signed yet: click <b>More info</b> → <b>Run anyway</b>. It installs into its own folder and explains what each extra is for: leave <b>Equalizer APO</b> ticked, as it is needed, and tick <b>VB-CABLE</b> for real 7.1 and <b>HeSuVi</b> for more 3D heads. It downloads them from their official sites."
       },
       {
         "title": "Pick your outputs and restart",
@@ -138,8 +138,8 @@
     "optional": [
       "<b>Portable version</b>: if you would rather not install anything, download the <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-win-x64.zip\">ZIP</a>, extract it anywhere and install <a href=\"https://sourceforge.net/projects/equalizerapo/\">Equalizer APO</a> yourself.",
       "<b>Start with Windows</b>, in Settings, so it is always at hand in the tray.",
-      "<b>Real 7.1</b> for games and films: install the free <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> virtual cable and switch it on in the Space card.",
-      "<b>HeSuVi heads</b>: if you have HeSuVi HRIR files, import them under Space → Head.",
+      "<b>Real 7.1</b> for games and films: tick <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> (free) in the installer and follow the three steps on the Space card.",
+      "<b>HeSuVi heads</b>: tick <a href=\"https://sourceforge.net/projects/hesuvi/\">HeSuVi</a> (free) in the installer and pick one of its files under Space → 3D → Head.",
       "If you connect another output later, add it with <b>Device selector</b> on the engine card."
     ],
     "uninstallTitle": "Uninstall",
@@ -234,7 +234,7 @@
       {
         "name": "HeSuVi",
         "url": "https://sourceforge.net/projects/hesuvi/",
-        "role": "HRIR files you can import as a head (none is included).",
+        "role": "Dozens more heads and rooms for the 3D; Lamek EQ reads its files if you install it.",
         "kind": "optional",
         "license": "Each file's"
       }

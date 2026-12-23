@@ -7,8 +7,11 @@ using LamekEQ.Core.Profiles;
 
 namespace LamekEQ.App.ViewModels;
 
-/// <summary>One line of the assistant's set-up check: what was checked, whether it is fine, and the way to fix it.</summary>
-public sealed record SetupCheck(string Title, string Detail, bool Ok, bool Blocking, string? ActionText, ICommand? Action);
+/// <summary>
+/// One line of the assistant's set-up check: what was checked, whether it is fine, and the way to fix it. An optional one is an
+/// extra that opens more features: without it nothing is wrong.
+/// </summary>
+public sealed record SetupCheck(string Title, string Detail, bool Ok, bool Blocking, string? ActionText, ICommand? Action, bool Optional = false);
 
 /// <summary>
 /// The first-start assistant (WelcomeWindow) and the guided tour: what they need from the main view model — the set-up
@@ -69,6 +72,14 @@ public sealed partial class MainViewModel
 
         bool plugin = File.Exists(PluginSourcePath);
         list.Add(new SetupCheck(Loc.T("CheckPluginTitle"), Loc.T(plugin ? "CheckPluginOk" : "CheckPluginMissing"), plugin, false, null, null));
+
+        // The extras: what each one is for, as in the installer (whoever uses the portable ZIP has not seen it).
+        RecheckBridge();
+        list.Add(new SetupCheck(Loc.T("CheckCableTitle"), Loc.T(BridgeHasCable ? "CheckCableOk" : "CheckCableMissing"), BridgeHasCable, false,
+            BridgeHasCable ? null : Loc.T("BridgeGetCable"), GetVbCableCommand, Optional: true));
+        bool hesuvi = LamekEQ.Core.Dsp.HesuviHrir.FindInstalled(_apo.ConfigPath).Count > 0;
+        list.Add(new SetupCheck(Loc.T("CheckHeadsTitle"), Loc.T(hesuvi ? "CheckHeadsOk" : "CheckHeadsMissing"), hesuvi, false,
+            hesuvi ? null : Loc.T("HesuviGet"), GetHesuviCommand, Optional: true));
         return list;
     }
 

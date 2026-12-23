@@ -605,6 +605,19 @@
                     </DockPanel>
                     <TextBlock Text="{l:T HesuviNote}" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,6,0,0" FontStyle="Italic"/>
                 </StackPanel>
+                <!-- HeSuVi picked with no file yet: what it is and how to get it -->
+                <Border Background="{DynamicResource Inset}" CornerRadius="8" Padding="12,10" Margin="0,8,0,0"
+                        Visibility="{Binding HesuviHelp, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T HesuviHelpTitle}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{l:T HesuviHelpText}" Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0"/>
+                        <WrapPanel Margin="0,10,0,-6">
+                            <Button Content="{l:T HesuviGet}" Command="{Binding DataContext.GetHesuviCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,8,6"/>
+                            <Button Content="{l:T Recheck}" Command="{Binding ChooseHesuviCommand}" Margin="0,0,8,6"/>
+                            <Button Content="{l:T HesuviImport}" Command="{Binding ImportHesuviCommand}" ToolTip="{l:T HesuviImportTip}" Margin="0,0,8,6"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
                 <TextBlock Text="{l:T HrtfImporting}" Style="{StaticResource Sub}" Margin="0,6,0,0"
                            Visibility="{Binding HrtfImporting, Converter={StaticResource BoolToVis}}"/>
                 <TextBlock Text="{Binding HrtfError}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" FontSize="12.5" Margin="0,6,0,0"
@@ -663,10 +676,51 @@
                     <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding Room}"/>
                 </StackPanel>
 
-                <!-- 4. Real 7.1 (VB-CABLE): state, switch, and the step that is missing if any (MainViewModel.Bridge) -->
+                <!-- 4. Real 7.1 (VB-CABLE): the steps until it is on (only the current one with its details), then its state (MainViewModel.Bridge) -->
                 <StackPanel Tag="capture:Bridge">
                 <TextBlock Text="{l:T BridgeSection}" Style="{StaticResource SectionHead}"/>
                 <TextBlock Text="{l:T BridgeDesc}" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <ItemsControl ItemsSource="{Binding DataContext.BridgeSteps, RelativeSource={RelativeSource AncestorType=Window}}" Focusable="False" Margin="0,4,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:BridgeStep">
+                            <DockPanel Margin="0,8,0,0">
+                                <Border x:Name="Dot" Width="24" Height="24" CornerRadius="12" Background="{DynamicResource Inset}" VerticalAlignment="Top" Margin="0,0,10,0">
+                                    <Grid>
+                                        <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Tick" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Accent}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Margin="0,3,0,0">
+                                    <TextBlock x:Name="Title" Text="{Binding Title}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                                    <TextBlock x:Name="Detail" Text="{Binding Detail}" Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Done}" Value="True">
+                                    <Setter TargetName="Number" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Current}" Value="True">
+                                    <Setter TargetName="Dot" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                    <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                    <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Text}"/>
+                                    <Setter TargetName="Title" Property="FontWeight" Value="SemiBold"/>
+                                    <Setter TargetName="Detail" Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="34,2,0,0">
+                    <Button Content="{l:T BridgeGetCable}" Command="{Binding DataContext.GetVbCableCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,8,6"
+                            Visibility="{Binding DataContext.BridgeHasCable, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
+                    <Button Content="{l:T BridgeOpenSound}" Command="{Binding DataContext.OpenSoundSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,8,6"
+                            Visibility="{Binding DataContext.BridgeNeedsSetup, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="{l:T Recheck}" Command="{Binding DataContext.RecheckBridgeCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,8,6"
+                            Visibility="{Binding DataContext.BridgeCanStart, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
+                </WrapPanel>
                 <DockPanel Margin="0,10,0,0">
                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="12,0,0,0"
                               IsChecked="{Binding DataContext.BridgeOnHere, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -685,14 +739,6 @@
                         </TextBlock.Style>
                     </TextBlock>
                 </DockPanel>
-                <WrapPanel Margin="0,8,0,0">
-                    <Button Content="{l:T BridgeGetCable}" Command="{Binding DataContext.GetVbCableCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,8,6"
-                            Visibility="{Binding DataContext.BridgeHasCable, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
-                    <Button Content="{l:T BridgeOpenSound}" Command="{Binding DataContext.OpenSoundSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,8,6"
-                            Visibility="{Binding DataContext.BridgeNeedsSetup, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
-                    <Button Content="{l:T Recheck}" Command="{Binding DataContext.RecheckBridgeCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,8,6"
-                            Visibility="{Binding DataContext.BridgeCanStart, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:Converters.InverseBoolToVis}}"/>
-                </WrapPanel>
                 </StackPanel>
             </StackPanel>
         </StackPanel>

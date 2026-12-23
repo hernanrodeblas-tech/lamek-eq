@@ -205,8 +205,8 @@ The title bar and the tray menu follow the theme, and it changes instantly.
    on (e.g. your headphones) and restart. Bluetooth may need both entries ticked (stereo and hands-free).
    Nothing else is needed: the Lamek EQ download carries everything it requires.
 2. Download the installer (`LamekEQ-Setup.exe`) from the [latest release](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)
-   and open it: it can download and install Equalizer APO and VB-CABLE for you (then step 1 is not needed). There is
-   also a portable ZIP: extract it to a folder of yours and open `LamekEQ.exe`. If Windows shows a SmartScreen warning, it is because it is not signed yet:
+   and open it: it installs into its own folder and can download and install for you Equalizer APO (then step 1 is not needed),
+   VB-CABLE (for real 7.1) and HeSuVi (more heads for the 3D), explaining what each one is for. There is also a portable ZIP: extract it to a folder of yours and open `LamekEQ.exe`. If Windows shows a SmartScreen warning, it is because it is not signed yet:
    **More info** → **Run anyway**.
 3. Click **Connect to Equalizer APO** (*Audio engine* card). It asks for administrator rights **once**, to:
    - add an `Include:` line at the end of `config.txt`;

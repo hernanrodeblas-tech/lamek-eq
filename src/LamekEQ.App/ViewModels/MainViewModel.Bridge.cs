@@ -11,6 +11,9 @@ using LamekEQ.Core.Profiles;
 
 namespace LamekEQ.App.ViewModels;
 
+/// <summary>One step of getting real 7.1 ready, as the Space card lists them: done, the one to do now (with its details), or still to come.</summary>
+public sealed record BridgeStep(string Number, string Title, string Detail, bool Done, bool Current);
+
 /// <summary>
 /// "Real 7.1" (see <see cref="SurroundBridge"/>): the Windows output becomes VB-CABLE's CABLE Input, set up as 7.1, and
 /// Lamek EQ plays its channels in 3D on the chosen headphones. Safeguards: the Windows output goes back to the
@@ -32,6 +35,8 @@ public sealed partial class MainViewModel
     [ObservableProperty] private bool _bridgeHasCable;
     [ObservableProperty] private bool _bridgeNeedsSetup;
     [ObservableProperty] private bool _bridgeIsError;
+    /// <summary>The way to get it going, step by step; empty once it is on.</summary>
+    [ObservableProperty] private IReadOnlyList<BridgeStep> _bridgeSteps = [];
 
     /// <summary>The switch on the Space card: on when the bridge plays on the device being edited.</summary>
     public bool BridgeOnHere
@@ -208,14 +213,21 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(BridgeCanStart));
         OnPropertyChanged(nameof(BridgeOnHere));
         if (Editor is not null) Editor.BridgeActive = BridgeOnHere;
+        UpdateBridgeSteps();
         if (BridgeIsError && !BridgeRunning) return; // keep the error visible until something changes
-        BridgeStatus = !BridgeHasCable ? Loc.T("BridgeNoCable")
-            : BridgeNeedsSetup ? Loc.T("BridgeNeedsSetup")
-            : BridgeRunning && _bridgeTarget is { } t
+        BridgeStatus = BridgeRunning && _bridgeTarget is { } t
                 ? (SelectedDevice?.Device.Id == t.Id
                     ? Loc.F("BridgeActive", _bridge.CableChannels, _bridge.LatencyMs, Loc.T(_bridge.Multichannel ? "BridgeGettingSurround" : "BridgeGettingStereo"))
                     : Loc.F("BridgeActiveOther", t.Name))
-                : Loc.T("BridgeReady");
+                : Loc.T("BridgeSwitch"); // the steps above say what to do
+    }
+
+    private void UpdateBridgeSteps()
+    {
+        int now = BridgeRunning ? 0 : !BridgeHasCable ? 1 : BridgeNeedsSetup ? 2 : 3;
+        var steps = now == 0 ? [] : new[] { "BridgeStepInstall", "BridgeStepLayout", "BridgeStepOn" }
+            .Select((key, i) => new BridgeStep($"{i + 1}", Loc.T(key), Loc.T(key + "How"), i + 1 < now, i + 1 == now)).ToArray();
+        if (!steps.SequenceEqual(BridgeSteps)) BridgeSteps = steps; // called every second: leave the list alone when it is the same
     }
 
     [RelayCommand]
@@ -229,6 +241,13 @@ public sealed partial class MainViewModel
     private static void GetVbCable()
     {
         try { Process.Start(new ProcessStartInfo("https://vb-audio.com/Cable/") { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    [RelayCommand]
+    private static void GetHesuvi()
+    {
+        try { Process.Start(new ProcessStartInfo(HesuviDownloadUrl) { UseShellExecute = true }); }
         catch (System.ComponentModel.Win32Exception) { }
     }
 

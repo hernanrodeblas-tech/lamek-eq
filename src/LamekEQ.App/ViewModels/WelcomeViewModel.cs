@@ -101,7 +101,7 @@ public sealed partial class WelcomeViewModel : ObservableObject
     {
         Checks.Clear();
         foreach (var c in _main.SetupChecks()) Checks.Add(c);
-        ChecksOk = Checks.All(c => c.Ok);
+        ChecksOk = Checks.All(c => c.Ok || c.Optional);
         ChecksBlocking = Checks.Any(c => !c.Ok && c.Blocking);
     }
 

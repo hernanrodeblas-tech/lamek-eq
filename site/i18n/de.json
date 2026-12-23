@@ -119,7 +119,7 @@
       },
       {
         "title": "Installationsprogramm herunterladen",
-        "text": "Laden Sie <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">das Installationsprogramm</a> herunter und öffnen Sie es. Zeigt Windows eine SmartScreen-Warnung, liegt das daran, dass es noch nicht signiert ist: Klicken Sie auf <b>Weitere Informationen</b> → <b>Trotzdem ausführen</b>. Lassen Sie <b>Equalizer APO</b> angehakt (und haken Sie für echtes 7.1 <b>VB-CABLE</b> an): Das Installationsprogramm lädt beide von ihren offiziellen Websites."
+        "text": "Laden Sie <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">das Installationsprogramm</a> herunter und öffnen Sie es. Zeigt Windows eine SmartScreen-Warnung, liegt das daran, dass es noch nicht signiert ist: Klicken Sie auf <b>Weitere Informationen</b> → <b>Trotzdem ausführen</b>. Es installiert in einen eigenen Ordner und erklärt, wozu jedes Extra dient: Lassen Sie <b>Equalizer APO</b> angehakt, denn es ist erforderlich, und haken Sie <b>VB-CABLE</b> für echtes 7.1 und <b>HeSuVi</b> für weitere 3D-Köpfe an. Es lädt sie von ihren offiziellen Websites."
       },
       {
         "title": "Ausgänge wählen und neu starten",
@@ -138,8 +138,8 @@
     "optional": [
       "<b>Portable Version</b>: Wenn Sie nichts installieren möchten, laden Sie das <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-win-x64.zip\">ZIP</a>, entpacken Sie es an einen beliebigen Ort und installieren Sie <a href=\"https://sourceforge.net/projects/equalizerapo/\">Equalizer APO</a> selbst.",
       "<b>Mit Windows starten</b>, in den Einstellungen, damit es immer griffbereit im Infobereich liegt.",
-      "<b>Echtes 7.1</b> für Spiele und Filme: Installieren Sie das kostenlose virtuelle Kabel <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> und schalten Sie es auf der Karte Raumklang ein.",
-      "<b>HeSuVi-Köpfe</b>: Wenn Sie HeSuVi-HRIR-Dateien haben, importieren Sie sie unter Raumklang → Kopf.",
+      "<b>Echtes 7.1</b> für Spiele und Filme: Haken Sie <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> (kostenlos) im Installationsprogramm an und folgen Sie den drei Schritten auf der Karte Raumklang.",
+      "<b>HeSuVi-Köpfe</b>: Haken Sie <a href=\"https://sourceforge.net/projects/hesuvi/\">HeSuVi</a> (kostenlos) im Installationsprogramm an und wählen Sie eine seiner Dateien unter Raumklang → 3D → Kopf.",
       "Schließen Sie später einen weiteren Ausgang an, fügen Sie ihn über <b>Geräteauswahl</b> auf der Karte Audio-Engine hinzu."
     ],
     "uninstallTitle": "Deinstallieren",
@@ -234,7 +234,7 @@
       {
         "name": "HeSuVi",
         "url": "https://sourceforge.net/projects/hesuvi/",
-        "role": "HRIR-Dateien, die Sie als Kopf importieren können (keine ist enthalten).",
+        "role": "Dutzende weitere Köpfe und Räume für 3D; Lamek EQ liest seine Dateien, wenn Sie es installieren.",
         "kind": "optional",
         "license": "Je nach Datei"
       }

@@ -119,7 +119,7 @@
       },
       {
         "title": "Scarica il programma di installazione",
-        "text": "Scarica <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">il programma di installazione</a> e aprilo. Se Windows mostra un avviso di SmartScreen è perché non è ancora firmato: premi <b>Ulteriori informazioni</b> → <b>Esegui comunque</b>. Lascia selezionato <b>Equalizer APO</b> (e, per il 7.1 reale, seleziona <b>VB-CABLE</b>): il programma li scarica dai siti ufficiali."
+        "text": "Scarica <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">il programma di installazione</a> e aprilo. Se Windows mostra un avviso di SmartScreen è perché non è ancora firmato: premi <b>Ulteriori informazioni</b> → <b>Esegui comunque</b>. Si installa in una cartella tutta sua e spiega a cosa serve ogni extra: lascia selezionato <b>Equalizer APO</b>, che è indispensabile, e seleziona <b>VB-CABLE</b> per il 7.1 reale e <b>HeSuVi</b> per avere più teste per il 3D. Li scarica dai siti ufficiali."
       },
       {
         "title": "Scegli le uscite e riavvia",
@@ -138,8 +138,8 @@
     "optional": [
       "<b>Versione portatile</b>: se preferisci non installare nulla, scarica lo <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-win-x64.zip\">ZIP</a>, estrailo dove vuoi e installa <a href=\"https://sourceforge.net/projects/equalizerapo/\">Equalizer APO</a> per conto tuo.",
       "<b>Avvia con Windows</b>, in Impostazioni, così è sempre a portata di mano nell'area di notifica.",
-      "<b>7.1 reale</b> per giochi e film: installa il cavo virtuale gratuito <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> e attivalo nella scheda Spazio.",
-      "<b>Teste HeSuVi</b>: se hai file HRIR di HeSuVi, importali in Spazio → Testa.",
+      "<b>7.1 reale</b> per giochi e film: seleziona <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> (gratuito) nel programma di installazione e segui i tre passi della scheda Spazio.",
+      "<b>Teste HeSuVi</b>: seleziona <a href=\"https://sourceforge.net/projects/hesuvi/\">HeSuVi</a> (gratuito) nel programma di installazione e scegli uno dei suoi file in Spazio → 3D → Testa.",
       "Se in seguito colleghi un'altra uscita, aggiungila con <b>Selettore dispositivi</b> nel riquadro del motore audio."
     ],
     "uninstallTitle": "Disinstallare",
@@ -234,7 +234,7 @@
       {
         "name": "HeSuVi",
         "url": "https://sourceforge.net/projects/hesuvi/",
-        "role": "File HRIR che puoi importare come testa (nessuno è incluso).",
+        "role": "Decine di teste e sale in più per il 3D; Lamek EQ legge i suoi file se lo installi.",
         "kind": "optional",
         "license": "Quella di ogni file"
       }

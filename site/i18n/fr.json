@@ -119,7 +119,7 @@
       },
       {
         "title": "Téléchargez le programme d'installation",
-        "text": "Téléchargez <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">le programme d'installation</a> et ouvrez-le. Si Windows affiche un avertissement SmartScreen, c'est que le programme n'est pas encore signé : cliquez sur <b>Informations complémentaires</b> → <b>Exécuter quand même</b>. Laissez <b>Equalizer APO</b> coché (et, pour le 7.1 réel, cochez <b>VB-CABLE</b>) : le programme d'installation les télécharge depuis leurs sites officiels."
+        "text": "Téléchargez <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-Setup.exe\">le programme d'installation</a> et ouvrez-le. Si Windows affiche un avertissement SmartScreen, c'est que le programme n'est pas encore signé : cliquez sur <b>Informations complémentaires</b> → <b>Exécuter quand même</b>. Il s'installe dans son propre dossier et explique à quoi sert chaque extra : laissez <b>Equalizer APO</b> coché, car il est indispensable, et cochez <b>VB-CABLE</b> pour le 7.1 réel et <b>HeSuVi</b> pour plus de têtes 3D. Il les télécharge depuis leurs sites officiels."
       },
       {
         "title": "Choisissez vos sorties et redémarrez",
@@ -138,8 +138,8 @@
     "optional": [
       "<b>Version portable</b> : si vous préférez ne rien installer, téléchargez le <a href=\"https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest/download/LamekEQ-win-x64.zip\">ZIP</a>, décompressez-le où vous voulez et installez <a href=\"https://sourceforge.net/projects/equalizerapo/\">Equalizer APO</a> vous-même.",
       "<b>Démarrer avec Windows</b>, dans Paramètres, pour l'avoir toujours sous la main dans la zone de notification.",
-      "<b>7.1 réel</b> pour les jeux et les films : installez le câble virtuel gratuit <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> et activez-le dans la carte Espace.",
-      "<b>Têtes HeSuVi</b> : si vous avez des fichiers HRIR HeSuVi, importez-les dans Espace → Tête.",
+      "<b>7.1 réel</b> pour les jeux et les films : cochez <a href=\"https://vb-audio.com/Cable/\">VB-CABLE</a> (gratuit) dans le programme d'installation et suivez les trois étapes de la carte Espace.",
+      "<b>Têtes HeSuVi</b> : cochez <a href=\"https://sourceforge.net/projects/hesuvi/\">HeSuVi</a> (gratuit) dans le programme d'installation et choisissez un de ses fichiers dans Espace → 3D → Tête.",
       "Si vous branchez une autre sortie plus tard, ajoutez-la avec <b>Sélecteur de périphériques</b> sur la carte du moteur."
     ],
     "uninstallTitle": "Désinstallation",
@@ -234,7 +234,7 @@
       {
         "name": "HeSuVi",
         "url": "https://sourceforge.net/projects/hesuvi/",
-        "role": "Des fichiers HRIR que vous pouvez importer comme tête (aucun n'est inclus).",
+        "role": "Des dizaines de têtes et de salles en plus pour la 3D ; Lamek EQ lit ses fichiers si vous l'installez.",
         "kind": "optional",
         "license": "Celle de chaque fichier"
       }

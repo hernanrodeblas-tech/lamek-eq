@@ -34,6 +34,16 @@ Lamek EQ does not process audio itself: it prepares the configuration of **Equal
 inside Windows' sound system. That is why there is no latency and no virtual device, and your sound stays configured
 when the app is closed.
 
+**The Lamek EQ installer does this for you.** On its "Complete the experience" page you can tick three free programs by
+other authors, which it downloads from their official sites:
+
+- **Equalizer APO** (needed): the engine. Without it Lamek EQ opens, but does not change what you hear.
+- **VB-CABLE** (optional): a virtual 8-channel speaker, for [real 7.1](#real-71) in games and films.
+- **HeSuVi** (optional): dozens more heads and rooms for the [3D](#head).
+
+Lamek EQ always installs into its own folder: if you choose the Desktop, it creates a "Lamek EQ" folder there. With
+the installer, carry on from step 2; if you use the ZIP or skipped that page, start at step 1:
+
 1. Download and install [Equalizer APO](https://sourceforge.net/projects/equalizerapo/).
 2. Its **Configurator** opens at the end. Tick the outputs you want Lamek EQ on (headphones, speakers…) and restart.
    - With **Bluetooth** headphones, tick both entries if there are two (stereo and hands-free).
@@ -342,17 +352,20 @@ panel.
   products): bring your own. They are copied into the settings folder, so the original can be deleted.
 
 Picking **SOFA** or **HeSuVi** uses the last file you imported (for HeSuVi, if you have imported none, the first one of
-the installed HeSuVi); if there is none, the file dialog opens, and cancelling it changes nothing.
+the installed HeSuVi). If there is none, **SOFA** opens the file dialog and with **HeSuVi** the card explains how to get
+them; until then nothing changes.
 
 **Getting HeSuVi files, step by step:**
 
 1. Download **HeSuVi** (free) from [sourceforge.net/projects/hesuvi](https://sourceforge.net/projects/hesuvi/) and
-   install it. Its installer only unpacks files inside Equalizer APO's folder (`config\HeSuVi`).
+   install it, or tick it in the Lamek EQ installer. Its installer only unpacks files inside Equalizer APO's folder
+   (`config\HeSuVi`).
 2. **You do not need to open HeSuVi.** If you do, do not switch on its virtualisation: it would add to Lamek EQ's and
    you would hear the 3D twice. If it is on, Lamek EQ warns you at the top of the panel: press **Turn off HeSuVi**.
    Its files are still available here.
-3. Close and reopen Lamek EQ. Under **Head**, press **HeSuVi**: the list includes the installed HeSuVi's files; pick
-   one and it plays straight away. (If your files are elsewhere, use **Import HeSuVi…**.)
+3. Under **Head**, press **HeSuVi** (or **Check again**, if the card was explaining how to install it): the list includes
+   the installed HeSuVi's files; pick one and it plays straight away. (If your files are elsewhere, use
+   **Import HeSuVi…**.)
 4. Try a few: each file is a different virtualiser or room. With **5.1** or **7.1** you hear its whole speaker set. To
    go back, press **Model** or **KU 100**.
 
@@ -389,10 +402,14 @@ matches the level, so it sounds as loud with the effect as without it.
 With stereo music, virtual 5.1 and 7.1 spread two channels over more speakers. But many **games and films** carry
 **real 5.1 or 7.1** sound, every effect on its own channel. To make the most of it:
 
-1. Install **VB-CABLE** (free, [vb-audio.com/Cable](https://vb-audio.com/Cable/)) and restart. It creates a virtual
-   speaker called **CABLE Input**.
-2. Make it 7.1: in the Windows sound panel (**Open sound settings** on the card), choose **CABLE Input** →
-   **Configure** → **7.1 Surround** → **Next** until **Finish**.
+The card guides you: it ticks the steps already done and explains the current one in detail.
+
+1. Install **VB-CABLE** (free, [vb-audio.com/Cable](https://vb-audio.com/Cable/)), which creates a virtual speaker called
+   **CABLE Input**. You can tick it in the Lamek EQ installer or do it by hand: download the ZIP for Windows, extract
+   all of it, right-click `VBCABLE_Setup_x64` → **Run as administrator** → **Install Driver**, and restart. If Windows
+   has no sound afterwards, it has picked CABLE Input as its output: choose your headphones again.
+2. Make it 7.1: in the Windows sound panel (**Open sound settings** on the card), **Playback** tab, choose
+   **CABLE Input** → **Configure** → **7.1 Surround** → **Next** until **Finish**. On the card, press **Check again**.
 3. On your headphones' **Space** card, under 3D, switch on **Real 7.1 on these headphones**.
 
 Lamek EQ makes **CABLE Input** the Windows output, so games see a 7.1 system and send their 8 channels. Lamek EQ

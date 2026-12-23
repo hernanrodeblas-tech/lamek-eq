@@ -126,7 +126,8 @@ graves dinâmicos passam a funcionar como a prateleira fixa.
 
 O 7.1 real precisa do VB-CABLE (gratuito, da VB-Audio). O app procura uma saída cujo nome comece com "CABLE Input" e
 contenha "VB-Audio", e exige que o Windows a mixe com 6 canais ou mais: ela precisa estar em 7.1 nas configurações de
-som. O instalador do Lamek EQ pode baixá-lo e instalá-lo do site oficial se você marcar a opção.
+som. Enquanto faltar algo, o cartão mostra os três passos (instalar, pôr em 7.1, ativar) e detalha só o atual. O
+instalador do Lamek EQ pode baixá-lo e instalá-lo do site oficial se você marcar a opção.
 
 ### Volume do Windows e sensibilidade do fone
 
@@ -972,9 +973,20 @@ Em **Configurações → Atualizações**:
    O Lamek EQ fecha (o 7.1 real primeiro devolve o som ao seu fone) e o instalador o abre de novo no final, como o seu
    usuário.
 
-Com `/UPDATE=1`, o instalador não baixa nem instala o Equalizer APO ou o VB-CABLE e mantém as opções escolhidas na
+Com `/UPDATE=1`, o instalador não baixa nem instala o Equalizer APO, o VB-CABLE ou o HeSuVi e mantém as opções escolhidas na
 instalação. Não mexe nos seus ajustes em `%APPDATA%\LamekEQ`. Uma cópia que não está instalada (a do ZIP) só abre a
 página de download.
+
+### Instalador
+
+**Pasta.** O Lamek EQ sempre tem uma pasta só dele. Se a escolhida não existe, está vazia, se chama «Lamek EQ» ou já
+contém `LamekEQ.exe`, é usada como está; caso contrário (a Área de Trabalho, Downloads, a raiz de um disco…), é
+acrescentado `\Lamek EQ`. Uma instalação anterior é atualizada onde está.
+
+**Extras.** A página «Complete a experiência» explica para que serve cada programa e baixa os marcados do site oficial:
+Equalizer APO (marcado por padrão), HeSuVi e VB-CABLE, instalados nessa ordem, cada um com o próprio instalador. No
+Equalizer APO e no HeSuVi também se verifica o SHA-256. Os que já estão instalados aparecem desativados, e o HeSuVi
+precisa do Equalizer APO, porque os arquivos dele vão dentro da pasta deste.
 
 ### Assistente inicial e tour
 
@@ -997,7 +1009,8 @@ páginas depois da verificação, e **Pular o assistente** em todas.
 
 **Seu equipamento.** Lê de novo o estado do Equalizer APO e o formato das saídas e mostra uma linha por verificação,
 com o botão de correção. As verificações bloqueantes só mudam a mensagem («Sem isto nada vai ser ouvido…»):
-**Continuar** nunca é desativado, e **Verificar de novo** lê tudo outra vez.
+**Continuar** nunca é desativado, e **Verificar de novo** lê tudo outra vez. O VB-CABLE e o HeSuVi aparecem como opcionais: se faltarem, diz-se para que servem, mas
+não contam como aviso.
 
 | Verificação | Passa se | Botão | Bloqueante |
 |---|---|---|---|

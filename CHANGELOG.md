@@ -3,6 +3,12 @@
 What changed in each version of Lamek EQ. Installed copies update themselves from Settings → Updates.
 Each release on GitHub takes its notes from the matching section below.
 
+## 1.1.1
+
+- **Fix:** a long text next to a switch was cut at the edge of its card, as in the low cut of the Microphone card. It now goes on
+  to a second line.
+- The website has new pictures and a new tour video, and its guides show the Lab and the six views.
+
 ## 1.1.0
 
 - **The Lab**, a new card with four tools that listen to you:

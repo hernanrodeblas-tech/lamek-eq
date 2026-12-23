@@ -149,6 +149,12 @@ confrontare anche con **Senza effetti** o **Solo correzione delle cuffie**.
 - Gioca con almeno due teste: quella con meno errore e meno scambi riceve il contrassegno **Ideale per te**. **Usa «…»
   nel mio profilo** la mette nel 3D.
 
+<table><tr>
+<td><img src="media/en/lab-ear-dark.png" alt="Risultato dell'adattamento alle tue orecchie"></td>
+<td><img src="media/en/lab-blind-dark.png" alt="Risultato di un confronto alla cieca"></td>
+<td><img src="media/en/lab-stage-dark.png" alt="Scena 3D"></td>
+</tr></table>
+
 ### Suonare come un altro modello
 
 Con cuffie da **squig.link**, **Come deve suonare** offre due strade, e se ne sceglie una:
@@ -541,6 +547,8 @@ quella che trovi più comoda:
 | **Elenco** | Quattro gruppi chiusi; apri quello che ti serve. |
 | **Catena** | Il percorso del suono, passo dopo passo. |
 | **Indice** | Tutto per nome, con la ricerca. |
+
+<img src="media/en/views-dark.png" alt="Le sei viste del pannello" width="900">
 
 In **Impostazioni → Viste del pannello** scegli con quale si apre Lamek EQ (la **predefinita**) e quali offre il
 selettore. Quella che scegli nel selettore dura finché non chiudi l'app; la volta dopo si apre con la predefinita. Se ne

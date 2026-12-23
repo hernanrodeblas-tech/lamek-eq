@@ -7,7 +7,7 @@
   "download": "Für Windows herunterladen",
   "downloadNote": "Windows 10 und 11, 64 Bit · kostenlos · MIT-Lizenz",
   "viewSource": "Auf GitHub ansehen",
-  "heroAlt": "Hauptfenster von Lamek EQ mit der Liste der Audioausgänge und den Einstellungskarten",
+  "heroAlt": "Hauptfenster von Lamek EQ in der Ansicht Cockpit: links die Ausgänge, dazu die laufende Musik mit der Equalizer-Kurve und eine Kachel mit Diagramm für jede Funktion",
   "nav": {
     "features": "Funktionen",
     "install": "Installation",
@@ -47,6 +47,12 @@
         "star": true
       },
       {
+        "title": "Labor",
+        "media": "lab-stage",
+        "text": "Werkzeuge, die Ihnen zuhören: Ein vierminütiger Test passt den Klang an jedes Ohr an, der Klangfinder ermittelt mit Ihrer eigenen Musik, wie viel Bass, Stimme und Höhen Sie mögen, und die 3D-Bühne bewegt einen Klang um Sie herum.",
+        "star": true
+      },
+      {
         "title": "Echtes 7.1 für Spiele und Filme",
         "text": "Mit dem kostenlosen virtuellen Kabel VB-CABLE empfängt Lamek EQ alle acht echten Kanäle und platziert jeden in 3D auf Ihrem Kopfhörer.",
         "span": "wide",
@@ -72,6 +78,27 @@
         "title": "Profile und Automatisierung",
         "media": "cards/AutoSwitch",
         "text": "Profile pro Gerät, automatischer Wechsel je nach abspielender App, Tastenkürzel und exportierbare Profile zum Teilen."
+      },
+      {
+        "title": "Was klingt besser?",
+        "media": "lab-blind",
+        "text": "Vergleichen Sie zwei Profile blind und gleich laut und finden Sie heraus, welches Sie wirklich bevorzugen und ob es Zufall gewesen sein könnte."
+      },
+      {
+        "title": "Sechs Ansichten",
+        "media": "views",
+        "text": "Cockpit, Nach Zonen, Karten, Liste, Kette oder ein Verzeichnis mit Suche. Sie wählen, womit sich Lamek EQ öffnet, und wechseln jederzeit; Strg+Z macht jede Änderung rückgängig.",
+        "span": "wide"
+      },
+      {
+        "title": "Ihre Stimme, klarer",
+        "media": "cards/Microphone",
+        "text": "Tiefenfilter, Klarheit, Noise Gate und Verstärkung für Ihr Mikrofon in Discord, Teams oder OBS."
+      },
+      {
+        "title": "Equalizer von Hand",
+        "media": "cards/ParametricEq",
+        "text": "Parametrische Bänder für jede Feinheit, mit Live-Diagramm und Schutz vor Übersteuerung."
       },
       {
         "title": "Ganz nach Ihrem Geschmack",
@@ -272,7 +299,7 @@
   ],
   "video": {
     "title": "In Aktion",
-    "caption": "Ein einminütiger Rundgang durch Lamek EQ."
+    "caption": "Ein Rundgang durch Lamek EQ in unter einer Minute."
   },
   "downloadZip": "Portable Version (ZIP)"
 }

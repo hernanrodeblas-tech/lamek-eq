@@ -7,7 +7,7 @@
   "download": "Download for Windows",
   "downloadNote": "Windows 10 and 11, 64-bit · free · MIT licence",
   "viewSource": "View on GitHub",
-  "heroAlt": "Lamek EQ main window with the list of outputs and the settings cards",
+  "heroAlt": "Lamek EQ main window in the Cockpit view: outputs on the left, the live music with the equalizer curve, and a tile with a graph for every feature",
   "nav": {
     "features": "Features",
     "install": "Install",
@@ -32,7 +32,7 @@
       {
         "title": "Sound modes",
         "media": "gif/modes.gif",
-        "text": "Fidelity, Music, Movie, Game and Voice: each sets EQ, bass and 3D at once, and you can switch them from the tray or with a shortcut.",
+        "text": "Fidelity, Music, Movie, Game, Voice and Your taste: each sets EQ, bass and 3D at once, and you can switch them from the tray or with a shortcut.",
         "star": true
       },
       {
@@ -44,6 +44,12 @@
         "title": "3D sound",
         "media": "cards/Surround",
         "text": "Virtual speakers with a measured head (KU 100) or a HeSuVi file, studio, living-room or cinema rooms, and virtual 5.1 or 7.1.",
+        "star": true
+      },
+      {
+        "title": "The Lab",
+        "media": "lab-stage",
+        "text": "Tools that listen to you: a four-minute test fits the sound to each ear, a tone tuner finds how much bass, voice and treble you like with your own music, and the 3D stage moves a sound around you.",
         "star": true
       },
       {
@@ -72,6 +78,27 @@
         "title": "Profiles and automation",
         "media": "cards/AutoSwitch",
         "text": "Profiles per device, automatic switching by the app that is playing, keyboard shortcuts and exportable profiles to share."
+      },
+      {
+        "title": "Which one sounds better?",
+        "media": "lab-blind",
+        "text": "Compare two profiles blind, at the same loudness, and find out which one you really prefer, and whether it could have been chance."
+      },
+      {
+        "title": "Six ways to look at it",
+        "media": "views",
+        "text": "Cockpit, By zone, Cards, List, Chain or an Index with search. Choose which one it opens with and switch whenever you like; Ctrl+Z undoes any change.",
+        "span": "wide"
+      },
+      {
+        "title": "Your voice, clearer",
+        "media": "cards/Microphone",
+        "text": "Low cut, clarity, noise gate and gain for your microphone in Discord, Teams or OBS."
+      },
+      {
+        "title": "Equalizer by hand",
+        "media": "cards/ParametricEq",
+        "text": "Parametric bands for any touch-up, with a live graph and protection against clipping."
       },
       {
         "title": "Your way",
@@ -272,7 +299,7 @@
   ],
   "video": {
     "title": "See it in action",
-    "caption": "A one-minute tour of Lamek EQ."
+    "caption": "A tour of Lamek EQ in under a minute."
   },
   "downloadZip": "Portable version (ZIP)"
 }

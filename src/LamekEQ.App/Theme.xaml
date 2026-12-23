@@ -188,12 +188,17 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="track" Width="38" Height="20" CornerRadius="10" Background="{DynamicResource Track}" VerticalAlignment="Center">
+                    <DockPanel Background="Transparent">
+                        <Border x:Name="track" DockPanel.Dock="Left" Width="38" Height="20" CornerRadius="10" Background="{DynamicResource Track}" VerticalAlignment="Center">
                             <Ellipse x:Name="knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0"/>
                         </Border>
-                        <ContentPresenter x:Name="label" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
+                        <!-- A long text goes on to a second line instead of being cut -->
+                        <ContentPresenter x:Name="label" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </DockPanel>
                     <ControlTemplate.Triggers>
                         <!-- Without a text it ends where it is seen to end, in line with what is above and below -->
                         <Trigger Property="HasContent" Value="False"><Setter TargetName="label" Property="Margin" Value="0"/></Trigger>

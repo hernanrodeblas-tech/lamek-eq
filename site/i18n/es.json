@@ -7,7 +7,7 @@
   "download": "Descargar para Windows",
   "downloadNote": "Windows 10 y 11 de 64 bits · gratis · licencia MIT",
   "viewSource": "Ver en GitHub",
-  "heroAlt": "Ventana principal de Lamek EQ con la lista de salidas y las tarjetas de ajustes",
+  "heroAlt": "Ventana principal de Lamek EQ en la vista Cabina: salidas a la izquierda, la música en vivo con la curva del ecualizador y un recuadro con gráfica para cada función",
   "nav": {
     "features": "Funciones",
     "install": "Instalación",
@@ -32,7 +32,7 @@
       {
         "title": "Modos de sonido",
         "media": "gif/modes.gif",
-        "text": "Fidelidad, Música, Cine, Juego y Voz: cada uno ajusta ecualización, graves y 3D de una vez, y puedes cambiarlos desde la bandeja o con un atajo.",
+        "text": "Fidelidad, Música, Cine, Juego, Voz y A tu gusto: cada uno ajusta ecualización, graves y 3D de una vez, y puedes cambiarlos desde la bandeja o con un atajo.",
         "star": true
       },
       {
@@ -44,6 +44,12 @@
         "title": "Sonido 3D",
         "media": "cards/Surround",
         "text": "Altavoces virtuales con una cabeza medida (KU 100) o un archivo HeSuVi, salas de estudio, salón o cine, y 5.1 o 7.1 virtual.",
+        "star": true
+      },
+      {
+        "title": "Laboratorio",
+        "media": "lab-stage",
+        "text": "Herramientas que te escuchan a ti: una prueba de cuatro minutos ajusta el sonido a cada oído, un afinador encuentra cuántos graves, voces y agudos te gustan con tu propia música, y el Escenario 3D mueve un sonido a tu alrededor.",
         "star": true
       },
       {
@@ -74,7 +80,28 @@
         "text": "Perfiles por dispositivo, cambio automático según la app que suena, atajos de teclado y perfiles exportables para compartir."
       },
       {
-        "title": "A tu gusto",
+        "title": "¿Cuál suena mejor?",
+        "media": "lab-blind",
+        "text": "Compara dos perfiles a ciegas, al mismo volumen, y descubre cuál prefieres de verdad y si pudo ser casualidad."
+      },
+      {
+        "title": "Seis formas de verlo",
+        "media": "views",
+        "text": "Cabina, Por zonas, Tarjetas, Lista, Cadena o Índice con buscador. Eliges con cuál se abre y cambias cuando quieras; Ctrl+Z deshace cualquier ajuste.",
+        "span": "wide"
+      },
+      {
+        "title": "Tu voz, más clara",
+        "media": "cards/Microphone",
+        "text": "Corte de graves, claridad, puerta de ruido y ganancia para tu micrófono en Discord, Teams u OBS."
+      },
+      {
+        "title": "Ecualizador a mano",
+        "media": "cards/ParametricEq",
+        "text": "Bandas paramétricas para cualquier retoque, con la gráfica en directo y protección contra la saturación."
+      },
+      {
+        "title": "A tu manera",
         "media": "gif/customize.gif",
         "text": "Temas claro, oscuro y OLED, el color de acento que quieras, panel de tarjetas reordenable y seis idiomas.",
         "span": "wide"
@@ -272,7 +299,7 @@
   ],
   "video": {
     "title": "Míralo en marcha",
-    "caption": "Un recorrido de un minuto por Lamek EQ."
+    "caption": "Un recorrido de menos de un minuto por Lamek EQ."
   },
   "downloadZip": "Versión portátil (ZIP)"
 }

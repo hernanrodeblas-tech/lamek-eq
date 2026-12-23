@@ -12,7 +12,7 @@ Automatic headphone correction by brand and model · sound modes · 3D surround 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/main-dark.png">
-  <img alt="Lamek EQ main window: audio outputs on the left; sound mode, equalizer graph and headphone measurement on the right" src="docs/media/en/main-light.png" width="900">
+  <img alt="Lamek EQ main window in the Cockpit view: outputs on the left, the live music with the equalizer curve, and a tile with a graph for every feature" src="docs/media/en/main-light.png" width="900">
 </picture>
 
 </div>

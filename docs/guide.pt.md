@@ -147,6 +147,12 @@ também pode comparar com **Sem efeitos** ou **Só a correção do fone**.
 - Jogue com pelo menos duas cabeças: a de menor erro e menos trocas recebe a marca **Ideal para você**. **Usar «…» no
   meu perfil** a coloca no 3D.
 
+<table><tr>
+<td><img src="media/en/lab-ear-dark.png" alt="Resultado do ajuste aos seus ouvidos"></td>
+<td><img src="media/en/lab-blind-dark.png" alt="Resultado de uma comparação às cegas"></td>
+<td><img src="media/en/lab-stage-dark.png" alt="Palco 3D"></td>
+</tr></table>
+
 ### Soar como outro modelo
 
 Com um fone de **squig.link**, **Como deve soar** oferece dois caminhos, e se escolhe um:
@@ -531,6 +537,8 @@ mais confortável:
 | **Lista** | Quatro grupos recolhidos; você abre o que precisar. |
 | **Cadeia** | O caminho do som, passo a passo. |
 | **Índice** | Tudo pelo nome, com busca. |
+
+<img src="media/en/views-dark.png" alt="As seis visualizações do painel" width="900">
 
 Em **Configurações → Visualizações do painel** você escolhe com qual o Lamek EQ abre (a **padrão**) e quais o seletor
 oferece. O que você escolhe no seletor vale até fechar o app; na próxima vez, ele abre com a padrão. Se você deixar só

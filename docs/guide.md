@@ -143,6 +143,12 @@ can also compare with **No effects** or **Headphone correction only**.
 - Play it with at least two heads: the one with the smallest error and fewest swaps gets the **Best for you** badge.
   **Use "…" in my profile** puts it in the 3D.
 
+<table><tr>
+<td><img src="media/en/lab-ear-dark.png" alt="Result of the fit to your ears"></td>
+<td><img src="media/en/lab-blind-dark.png" alt="Result of a blind comparison"></td>
+<td><img src="media/en/lab-stage-dark.png" alt="3D stage"></td>
+</tr></table>
+
 ### Sounding like another model
 
 With headphones from **squig.link**, **What it should sound like** offers two ways, and you pick one:
@@ -525,6 +531,8 @@ comfortable:
 | **List** | Four folded groups; you open the one you need. |
 | **Chain** | The sound's path, step by step. |
 | **Index** | Everything by name, with a search. |
+
+<img src="media/en/views-dark.png" alt="The six panel views" width="900">
 
 In **Settings → Panel views** you choose which one Lamek EQ opens with (the **default**) and which ones the selector
 offers. What you pick in the selector lasts until you close the app; next time, it opens with the default. If you leave

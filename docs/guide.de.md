@@ -153,6 +153,12 @@ welches gerade spielt. Sie können auch mit **Ohne Effekte** oder **Nur Kopfhör
 - Spielen Sie es mit mindestens zwei Köpfen: Der mit dem kleinsten Fehler und den wenigsten Vertauschungen erhält die
   Markierung **Ideal für Sie**. **„…“ in meinem Profil verwenden** übernimmt ihn in das 3D.
 
+<table><tr>
+<td><img src="media/en/lab-ear-dark.png" alt="Ergebnis der Anpassung an Ihre Ohren"></td>
+<td><img src="media/en/lab-blind-dark.png" alt="Ergebnis eines Blindvergleichs"></td>
+<td><img src="media/en/lab-stage-dark.png" alt="3D-Bühne"></td>
+</tr></table>
+
 ### Wie ein anderes Modell klingen
 
 Bei Kopfhörern aus **squig.link** bietet **Wie es klingen soll** zwei Wege, von denen Sie einen wählen:
@@ -556,6 +562,8 @@ besten liegt:
 | **Liste** | Vier zugeklappte Gruppen; Sie öffnen, was Sie brauchen. |
 | **Kette** | Der Weg des Klangs, Schritt für Schritt. |
 | **Verzeichnis** | Alles beim Namen, mit Suche. |
+
+<img src="media/en/views-dark.png" alt="Die sechs Ansichten der Oberfläche" width="900">
 
 Unter **Einstellungen → Ansichten der Oberfläche** legen Sie fest, mit welcher Ansicht Lamek EQ startet (**Standard**) und
 welche das Auswahlmenü anbietet. Was Sie im Auswahlmenü wählen, gilt, bis Sie die App schließen; beim nächsten Mal startet

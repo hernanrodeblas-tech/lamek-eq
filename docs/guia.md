@@ -146,6 +146,12 @@ comparar con **Sin efectos** o **Solo corrección de auriculares**.
 - Juega con al menos dos cabezas: la de menos error y menos cambios lleva la marca **Tu mejor cabeza**. **Usar «…» en
   mi perfil** la pone en el 3D.
 
+<table><tr>
+<td><img src="media/es/lab-ear-dark.png" alt="Resultado del ajuste a tu oído"></td>
+<td><img src="media/es/lab-blind-dark.png" alt="Resultado de una comparación a ciegas"></td>
+<td><img src="media/es/lab-stage-dark.png" alt="Escenario 3D"></td>
+</tr></table>
+
 ### Sonar como otro modelo
 
 Con unos auriculares de **squig.link**, **A qué debe sonar** ofrece dos caminos, y se elige uno:
@@ -532,6 +538,8 @@ El **selector** junto a **Personalizar panel** cambia la vista. Todas muestran l
 | **Lista** | Cuatro grupos plegados; abres el que necesitas. |
 | **Cadena** | El camino del sonido, paso a paso. |
 | **Índice** | Todo por su nombre, con buscador. |
+
+<img src="media/es/views-dark.png" alt="Las seis vistas del panel" width="900">
 
 En **Ajustes → Vistas del panel** eliges con cuál se abre Lamek EQ (la **predeterminada**) y cuáles ofrece el selector.
 Lo que elijas en el selector dura hasta que cierres la app; al volver a abrirla, sale la predeterminada. Si dejas solo

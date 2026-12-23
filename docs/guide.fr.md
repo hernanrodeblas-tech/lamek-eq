@@ -153,6 +153,12 @@ Vous pouvez aussi comparer avec **Sans effets** ou **Correction du casque seule*
 - Jouez avec au moins deux têtes : celle qui donne le moins d'erreur et d'inversions reçoit la mention **Idéale pour
   vous**. **Utiliser « … » dans mon profil** la met dans la 3D.
 
+<table><tr>
+<td><img src="media/en/lab-ear-dark.png" alt="Résultat de l'adaptation à vos oreilles"></td>
+<td><img src="media/en/lab-blind-dark.png" alt="Résultat d'une comparaison à l'aveugle"></td>
+<td><img src="media/en/lab-stage-dark.png" alt="Scène 3D"></td>
+</tr></table>
+
 ### Sonner comme un autre modèle
 
 Avec un casque de **squig.link**, **À quoi il doit ressembler** propose deux voies, et on en choisit une :
@@ -560,6 +566,8 @@ vous convient le mieux :
 | **Liste** | Quatre groupes repliés ; vous ouvrez celui qu'il vous faut. |
 | **Chaîne** | Le chemin du son, étape par étape. |
 | **Index** | Tout par son nom, avec une recherche. |
+
+<img src="media/en/views-dark.png" alt="Les six vues du panneau" width="900">
 
 Dans **Paramètres → Vues du panneau**, vous choisissez celle avec laquelle Lamek EQ s'ouvre (la vue **par défaut**) et
 celles que propose le sélecteur. Ce que vous choisissez dans le sélecteur dure jusqu'à la fermeture de l'application ; la

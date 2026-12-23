@@ -7,7 +7,7 @@
   "download": "Baixar para Windows",
   "downloadNote": "Windows 10 e 11, 64 bits · gratuito · licença MIT",
   "viewSource": "Ver no GitHub",
-  "heroAlt": "Janela principal do Lamek EQ com a lista de saídas e os cartões de ajustes",
+  "heroAlt": "Janela principal do Lamek EQ na visualização Cockpit: as saídas à esquerda, a música ao vivo com a curva do equalizador e um bloco com gráfico para cada recurso",
   "nav": {
     "features": "Recursos",
     "install": "Instalação",
@@ -47,6 +47,12 @@
         "star": true
       },
       {
+        "title": "Laboratório",
+        "media": "lab-stage",
+        "text": "Ferramentas que escutam você: um teste de quatro minutos ajusta o som a cada ouvido, um afinador descobre quanto grave, voz e agudo você gosta com a sua própria música, e o Palco 3D move um som ao seu redor.",
+        "star": true
+      },
+      {
         "title": "7.1 real para jogos e filmes",
         "text": "Com o cabo virtual gratuito VB-CABLE, o Lamek EQ recebe os oito canais reais e posiciona cada um em 3D no seu fone.",
         "span": "wide",
@@ -72,6 +78,27 @@
         "title": "Perfis e automação",
         "media": "cards/AutoSwitch",
         "text": "Perfis por dispositivo, troca automática conforme o app que está tocando, atalhos de teclado e perfis exportáveis para compartilhar."
+      },
+      {
+        "title": "Qual soa melhor?",
+        "media": "lab-blind",
+        "text": "Compare dois perfis às cegas, no mesmo volume, e descubra qual você realmente prefere e se poderia ter sido acaso."
+      },
+      {
+        "title": "Seis formas de ver",
+        "media": "views",
+        "text": "Cockpit, Por zona, Cartões, Lista, Cadeia ou um Índice com busca. Você escolhe com qual ele abre e troca quando quiser; Ctrl+Z desfaz qualquer ajuste.",
+        "span": "wide"
+      },
+      {
+        "title": "Sua voz, mais clara",
+        "media": "cards/Microphone",
+        "text": "Corte de graves, clareza, noise gate e ganho para o seu microfone no Discord, Teams ou OBS."
+      },
+      {
+        "title": "Equalizador à mão",
+        "media": "cards/ParametricEq",
+        "text": "Bandas paramétricas para qualquer retoque, com gráfico ao vivo e proteção contra saturação."
       },
       {
         "title": "Do seu jeito",
@@ -272,7 +299,7 @@
   ],
   "video": {
     "title": "Veja em ação",
-    "caption": "Um tour de um minuto pelo Lamek EQ."
+    "caption": "Um tour pelo Lamek EQ em menos de um minuto."
   },
   "downloadZip": "Versão portátil (ZIP)"
 }

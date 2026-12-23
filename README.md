@@ -12,7 +12,7 @@ Corrección automática de tus auriculares por marca y modelo · modos de sonido
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/es/main-dark.png">
-  <img alt="Ventana principal de Lamek EQ: salidas de audio a la izquierda; modo de sonido, gráfica del ecualizador y medición de los auriculares a la derecha" src="docs/media/es/main-light.png" width="900">
+  <img alt="Ventana principal de Lamek EQ en la vista Cabina: salidas a la izquierda, la música en vivo con la curva del ecualizador y un recuadro con gráfica para cada función" src="docs/media/es/main-light.png" width="900">
 </picture>
 
 </div>

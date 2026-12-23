@@ -14,7 +14,7 @@ namespace LamekEQ.App.Services;
 /// <summary>
 /// The tour video (docs\media\&lt;lang&gt;\video\tour.mp4): the demo instance drives itself through the main features,
 /// frame by frame on a virtual clock (so it is smooth however busy the PC is), and ffmpeg (LAMEKEQ_FFMPEG) turns the
-/// frames into an H.264 MP4. 1920 × 1080 at 30 fps: a title, six scenes with captions, cross-fades and a closing card.
+/// frames into an H.264 MP4. 1920 × 1080 at 30 fps: a title, eight scenes with captions, cross-fades and a closing card.
 /// </summary>
 internal static partial class MediaCapture
 {
@@ -26,20 +26,24 @@ internal static partial class MediaCapture
     private static Caption[] Captions(string lang) => lang == "es"
         ?
         [
+            new("Todo en una pantalla", "Cada función con su gráfica, sobre la música que suena"),
             new("Tus auriculares, corregidos", "Busca tu modelo: más de 8.800 correcciones medidas en laboratorio"),
             new("Modos de sonido", "Música, cine, juego o voz: ecualización, graves y 3D de una vez"),
             new("Graves con cabeza", "Pegada en las canciones flojas, sin saturar las cargadas"),
             new("Sonido 3D y 7.1 real", "Altavoces virtuales con una cabeza medida, salas y 7.1 de verdad"),
+            new("Laboratorio", "Ajusta el sonido a tu oído y descubre qué prefieres de verdad"),
             new("Cascos que vibran", "Refuerza la banda a la que reaccionan tus cascos hápticos"),
             new("A tu gusto", "Claro u OLED, tu color de acento y la barra lateral plegable"),
             new("Desde el primer lamento", "Gratis y libre · hernanrodeblas-tech.github.io/lamek-eq"),
         ]
         :
         [
+            new("Everything on one screen", "Every feature with its own graph, over the music playing"),
             new("Your headphones, corrected", "Look up your model: over 8,800 lab-measured corrections"),
             new("Sound modes", "Music, films, games or voice: EQ, bass and 3D in one go"),
             new("Smart bass", "Punch for thin songs, no overload on heavy ones"),
             new("3D sound and real 7.1", "Virtual speakers with a measured head, rooms and true 7.1"),
+            new("The Lab", "Fits the sound to your ears and finds out what you really prefer"),
             new("Haptic headphones", "Reinforces the band your vibrating headphones react to"),
             new("Your way", "Light or OLED, your accent colour and a folding sidebar"),
             new("From the first lament", "Free and open source · hernanrodeblas-tech.github.io/lamek-eq"),
@@ -57,15 +61,15 @@ internal static partial class MediaCapture
         public Caption? Caption { get; set; }
         private int _captionAge;
 
-        public void StartScene(Caption? caption)
+        public void StartScene(Caption? caption, bool keepCaption = false)
         {
             Caption = caption;
-            _captionAge = 0;
+            if (!keepCaption) _captionAge = 0;
             if (_last is not null) { _fadeFrom = _last; _fadeLeft = FadeFrames; }
         }
 
         /// <summary>The window now, laid out and rendered.</summary>
-        public static async Task<BitmapSource> Shot(MainWindow w)
+        public static async Task<BitmapSource> Shot(Window w)
         {
             await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             await Task.Delay(15);
@@ -79,14 +83,17 @@ internal static partial class MediaCapture
             for (int i = 0; i < frames; i++) Write(Compose(shot));
         }
 
+        /// <summary>The window as it goes on by itself (the live bars), for a number of frames.</summary>
+        public Task Live(int frames) => Animate(frames, _ => { });
+
         /// <summary>Changes the app over a number of frames (eased 0 → 1), grabbing each one.</summary>
-        public async Task Animate(int frames, Action<double> step)
+        public async Task Animate(int frames, Action<double> step, Window? of = null)
         {
             for (int i = 1; i <= frames; i++)
             {
                 double t = (double)i / frames;
                 step(t < 0.5 ? 2 * t * t : 1 - Math.Pow(-2 * t + 2, 2) / 2);
-                Write(Compose(await Shot(window)));
+                Write(Compose(await Shot(of ?? window)));
             }
         }
 
@@ -226,12 +233,50 @@ internal static partial class MediaCapture
         }
 
         // Title.
-        rec.Card(75, cap[6].Title, "");
+        rec.Card(75, cap[8].Title, "");
+        var original = ed.Mode;
+        bool bassOn = ed.BassEnabled; double gain0 = ed.BassGainDb, width0 = ed.Width;
 
-        // 1. Headphones: type a model, see the measured corrections.
+        // 1. The cockpit: choosing a tile brings its main setting.
+        vm.Dashboard.IsCockpit = true;
+        vm.Dashboard.Panel.Choose("Surround");
+        window.DashboardScroll.ScrollToTop();
+        await Settle(1200);
         rec.StartScene(cap[0]);
+        var poster = await Recorder.Shot(window);
+        await rec.Live(60);
+        foreach (var id in new[] { "Headphones", "Exciter", "Loudness" })
+        {
+            vm.Dashboard.Panel.Choose(id);
+            await rec.Live(26);
+        }
+
+        // 2. Sound modes: tiles and curve change together.
+        rec.StartScene(cap[2]);
+        foreach (var mode in new[] { SoundMode.Fidelity, SoundMode.Music, SoundMode.Movie, SoundMode.Game })
+        {
+            ed.SelectMode(mode);
+            await rec.Live(40);
+        }
+        ed.SelectMode(original);
+
+        // 3. Bass.
+        rec.StartScene(cap[3]);
+        ed.BassEnabled = true;
+        vm.Dashboard.Panel.Choose("Bass");
+        await rec.Live(12);
+        await rec.Animate(40, t => ed.BassGainDb = Math.Round(gain0 + (11 - gain0) * t, 1));
+        await rec.Live(14);
+        await rec.Animate(30, t => ed.BassGainDb = Math.Round(11 - 6 * t, 1));
+        await rec.Live(16);
+
+        // 4. Headphones: type a model, see the measured corrections.
+        vm.Dashboard.IsCards = true;
+        window.DashboardScroll.ScrollToTop();
+        await Settle(1200);
+        rec.StartScene(cap[1]);
         await ScrollTo(OffsetOf("Headphones"), 24);
-        await rec.Hold(12);
+        await rec.Hold(8);
         var query = "Sennheiser HD 6";
         for (int i = 1; i <= query.Length; i++)
         {
@@ -239,69 +284,85 @@ internal static partial class MediaCapture
             await rec.Hold(3);
         }
         await WaitFor(() => ed.SearchResults.Count > 0, 15);
-        var poster = await Recorder.Shot(window);
-        await rec.Hold(80, poster);
+        await rec.Hold(64);
         ed.SearchText = "";
+        // The modes left plain stereo speakers behind. Settled first: the results fold away and the cards move up.
+        ed.Layout71 = true;
+        await Settle(600);
 
-        // 2. Sound modes, with the EQ curve changing.
-        rec.StartScene(cap[1]);
-        await ScrollTo(0, 20);
-        var original = ed.Mode;
-        foreach (var mode in new[] { SoundMode.Fidelity, SoundMode.Music, SoundMode.Movie, SoundMode.Game })
-        {
-            ed.SelectMode(mode);
-            await rec.Hold(42);
-        }
-
-        // 3. Bass.
-        rec.StartScene(cap[2]);
-        await ScrollTo(OffsetOf("Bass"), 24);
-        bool bassOn = ed.BassEnabled; double gain0 = ed.BassGainDb;
-        ed.BassEnabled = true;
-        await rec.Animate(40, t => ed.BassGainDb = Math.Round(gain0 + (11 - gain0) * t, 1));
-        await rec.Hold(14);
-        await rec.Animate(30, t => ed.BassGainDb = Math.Round(11 - 6 * t, 1));
-        await rec.Hold(20);
-
-        // 4. 3D: rooms, width, and the real 7.1 section.
-        rec.StartScene(cap[3]);
+        // 5. 3D: rooms, width, and the real 7.1 section.
+        rec.StartScene(cap[4]);
         await ScrollTo(OffsetOf("Surround"), 26);
         foreach (var room in new[] { RoomPreset.Studio, RoomPreset.Living, RoomPreset.Cinema })
         {
             ed.RoomType = room;
-            await rec.Hold(22);
+            await rec.Hold(20);
         }
-        double width0 = ed.Width;
         await rec.Animate(36, t => ed.Width = Math.Round(0.2 + 0.7 * t, 2));
         await ScrollTo(OffsetOf("Surround") + 260, 30);
-        await rec.Hold(40);
+        await rec.Hold(34);
         ed.Width = width0;
 
-        // 5. Vibration.
-        rec.StartScene(cap[4]);
-        await ScrollTo(OffsetOf("Haptic"), 26);
-        double amount0 = ed.HapticAmount;
-        await rec.Animate(40, t => ed.HapticAmount = Math.Round(0.2 + 0.7 * t, 2));
-        await rec.Hold(24);
-        ed.HapticAmount = amount0;
-
-        // 6. Looks: light, accents, OLED, the folding sidebar.
+        // 6. The Lab: a hearing fit already done and a sound going round the head. Nothing is played.
         rec.StartScene(cap[5]);
+        vm.OpenEarFitCommand.Execute(null);
+        await Settle(500);
+        if (Application.Current.Windows.OfType<EarFitWindow>().FirstOrDefault() is { DataContext: EarFitViewModel ear } earWindow)
+        {
+            ear.SimulateForDemo(EarFitStage.Done);
+            await Settle(700);
+            await rec.Hold(75, await Recorder.Shot(earWindow));
+            earWindow.Close();
+        }
+        vm.OpenStageCommand.Execute(null);
+        await Settle(500);
+        if (Application.Current.Windows.OfType<StageWindow>().FirstOrDefault() is { DataContext: StageViewModel stage } stageWindow)
+        {
+            stage.SimulateForDemo(false);
+            await Settle(700);
+            rec.StartScene(cap[5], keepCaption: true);
+            double turn0 = stage.Azimuth;
+            await rec.Animate(110, t => stage.Azimuth = (turn0 + 330 * t + 180) % 360 - 180, stageWindow);
+            stageWindow.Close();
+        }
+        await Settle(300);
+
+        // 7. Vibration. On before looking for the card: its neighbours change height with it.
+        double amount0 = ed.HapticAmount;
+        ed.BassOff = true; ed.HapticEnabled = true;
+        await Settle(600);
+        rec.StartScene(cap[6]);
+        await ScrollTo(OffsetOf("Haptic"), 26);
+        await rec.Animate(40, t => ed.HapticAmount = Math.Round(0.2 + 0.7 * t, 2));
+        await rec.Hold(20);
+        ed.HapticAmount = amount0; ed.HapticEnabled = false; ed.BassBoost = true;
+
+        // 8. Looks: light, accents, OLED, the folding sidebar, another view.
+        vm.Dashboard.IsCockpit = true;
+        vm.Dashboard.Panel.Choose("Surround");
         window.DashboardScroll.ScrollToTop();
-        await rec.Hold(18);
+        await Settle(900);
+        rec.StartScene(cap[7]);
         foreach (var (theme, accent) in new[] { (AppTheme.Light, AccentColor.Blue), (AppTheme.Light, AccentColor.Violet), (AppTheme.Oled, AccentColor.Amber), (AppTheme.Oled, AccentColor.Teal) })
         {
             vm.Theme = theme; vm.Accent = accent;
-            await rec.Hold(28);
+            await rec.Live(26);
         }
+        foreach (var view in new[] { DashboardLayout.Zones, DashboardLayout.Index, DashboardLayout.Chain })
+        {
+            vm.Dashboard.Layout = view;
+            await Settle(300);
+            await rec.Live(28);
+        }
+        vm.Dashboard.IsCockpit = true;
+        await Settle(300);
         vm.IsSidebarCollapsed = true;
-        await rec.Hold(36);
+        await rec.Live(32);
         vm.IsSidebarCollapsed = false;
-        await rec.Hold(16);
 
         // Closing card.
         rec.StartScene(null);
-        rec.Card(110, cap[6].Title, cap[6].Text);
+        rec.Card(110, cap[8].Title, cap[8].Text);
 
         ed.SelectMode(original);
         ed.BassEnabled = bassOn; ed.BassGainDb = gain0;

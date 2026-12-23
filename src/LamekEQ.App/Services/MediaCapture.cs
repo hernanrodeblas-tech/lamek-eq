@@ -74,12 +74,13 @@ internal static partial class MediaCapture
             Bass = new BassSettings { Enabled = true, GainDb = 4, FrequencyHz = 90, Dynamic = true },
             VirtualBass = new VirtualBassSettings { Enabled = false, Amount = 0.35, FrequencyHz = 80 },
             Exciter = new ExciterSettings { Enabled = true, Amount = 0.3, FrequencyHz = 4500 },
-            Haptic = new HapticSettings { Enabled = true, Amount = 0.6, FrequencyHz = 45, LowHz = 32, HighHz = 70, Synth = 0.3 },
+            Haptic = new HapticSettings { Enabled = false, Amount = 0.6, FrequencyHz = 45, LowHz = 32, HighHz = 70, Synth = 0.3 },
             Crossfeed = new CrossfeedSettings { Enabled = true, Strength = 0.5 },
             Loudness = new LoudnessSettings { Enabled = true, ReferenceDb = -14, Amount = 0.5 },
             Boost = new VolumeBoostSettings { Enabled = false, GainDb = 6 },
             Night = new NightModeSettings { Enabled = false, Amount = 0.5 },
         }.WithMode(SoundMode.Music) with { Bass = new BassSettings { Enabled = true, GainDb = 4, FrequencyHz = 90, Dynamic = true } };
+        music = music with { Surround = music.Surround with { Upmix51 = true, Upmix71 = true } };
         var games = new Profile { Name = es ? "HD 600 · Juegos" : "HD 600 · Games", AutoEq = hd600 }.WithMode(SoundMode.Game);
         var desk = new Profile
         {
@@ -91,7 +92,7 @@ internal static partial class MediaCapture
 
         return new AppSettings
         {
-            Ui = new UiSettings { Language = Language, Theme = AppTheme.Oled, Accent = AccentColor.Teal },
+            Ui = new UiSettings { Language = Language, Theme = AppTheme.Oled, Accent = AccentColor.Teal, Layout = DashboardLayout.Cockpit },
             Microphone = new MicrophoneSettings
             {
                 Enabled = true, EndpointGuid = "{8a2e6c1d-5b7f-4e39-a0c4-1d2e3f4a5b01}", DisplayName = "USB Audio", Voice = 0.5, Gate = 0.4, GainDb = 3,
@@ -141,9 +142,15 @@ internal static partial class MediaCapture
             {
                 vm.Theme = theme;
                 vm.Accent = AccentColor.Teal;
+                await CockpitAsync(window, vm);
+                SaveWindow(window, Path.Combine(root, $"main-{t}.png")); // what a new install opens with
+                await ViewsAsync(window, vm, Path.Combine(root, $"views-{t}.png"));
+                await LabAsync(vm, root, t);
+
+                // The rest of the pictures are cards: the view with all of them laid out.
+                vm.Dashboard.IsCards = true;
                 window.DashboardScroll.ScrollToTop();
-                await Settle(900);
-                SaveWindow(window, Path.Combine(root, $"main-{t}.png"));
+                await Settle(1200);
                 SavePng(Render(window.CardsHost, 1.5), Path.Combine(root, $"dashboard-{t}.png"));
                 var host = Render(window.CardsHost, 2);
                 foreach (var card in vm.Dashboard.Cards.Where(c => c.IsShown))
@@ -153,6 +160,17 @@ internal static partial class MediaCapture
                 // The real 7.1 part of the Space card on its own (the web site shows it as a feature).
                 if (CardElement(window, "Surround") is { } space && FindTagged(space, "capture:Bridge") is { IsVisible: true } bridge)
                     SavePng(Crop(window, host, bridge, 2, pad: 14), Path.Combine(root, "cards", $"Bridge-{t}.png"));
+
+                // Bass and Level are one card with a choice: a picture of each.
+                await ChoiceAsync(window, "Bass", () => vm.Editor!.BassHarmonics = true, Path.Combine(root, "cards", $"VirtualBass-{t}.png"));
+                // Vibration without the bass boost, or both cards would warn about each other.
+                await ChoiceAsync(window, "Haptic", () => { vm.Editor!.BassOff = true; vm.Editor.HapticEnabled = true; }, Path.Combine(root, "cards", $"Haptic-{t}.png"));
+                vm.Editor!.HapticEnabled = false;
+                vm.Editor.BassBoost = true;
+                await ChoiceAsync(window, "Level", () => vm.Editor!.LevelBoost = true, Path.Combine(root, "cards", $"Boost-{t}.png"));
+                await ChoiceAsync(window, "Level", () => vm.Editor!.LevelNight = true, Path.Combine(root, "cards", $"Night-{t}.png"));
+                vm.Editor!.LevelNormal = true;
+                await Settle(400);
 
                 // AutoEQ search with results.
                 vm.Editor!.SearchText = "Sennheiser HD 6";
@@ -193,6 +211,7 @@ internal static partial class MediaCapture
             }
 
             // Every theme, whole window, and a collage.
+            await CockpitAsync(window, vm);
             var shots = new List<BitmapSource>();
             foreach (var (theme, accent) in new[] { (AppTheme.Dark, AccentColor.Teal), (AppTheme.Light, AccentColor.Blue), (AppTheme.Oled, AccentColor.Pink), (AppTheme.Dark, AccentColor.Violet) })
             {
@@ -207,6 +226,8 @@ internal static partial class MediaCapture
 
             // Accent colours on one card.
             vm.Theme = AppTheme.Oled;
+            vm.Dashboard.IsCards = true;
+            await Settle(900);
             var accents = new List<BitmapSource>();
             foreach (var accent in Enum.GetValues<AccentColor>().Where(a => a != AccentColor.Windows))
             {
@@ -219,7 +240,9 @@ internal static partial class MediaCapture
             // Animations.
             vm.Theme = AppTheme.Oled; vm.Accent = AccentColor.Teal;
             await Settle(800);
+            await CockpitAsync(window, vm);
             await GifThemesAsync(window, vm, Path.Combine(root, "gif", "themes.gif"));
+            vm.Dashboard.IsCards = true;
             vm.Theme = AppTheme.Oled; vm.Accent = AccentColor.Teal; // the other animations in the default look
             await Settle(800);
             await GifBassAsync(window, vm, Path.Combine(root, "gif", "bass.gif"));
@@ -239,6 +262,58 @@ internal static partial class MediaCapture
             File.WriteAllLines(Path.Combine(root, "capture.log"), log);
             exit();
         }
+    }
+
+    /// <summary>The cockpit with Space chosen.</summary>
+    private static async Task CockpitAsync(MainWindow window, MainViewModel vm)
+    {
+        vm.Dashboard.IsCockpit = true;
+        vm.Dashboard.Panel.Choose("Surround");
+        window.DashboardScroll.ScrollToTop();
+        await Settle(1100);
+    }
+
+    /// <summary>The six views of the panel, together in one picture.</summary>
+    private static async Task ViewsAsync(MainWindow window, MainViewModel vm, string path)
+    {
+        var shots = new List<BitmapSource>();
+        vm.IsSidebarCollapsed = true; // more room for what changes
+        foreach (var view in new[] { DashboardLayout.Cockpit, DashboardLayout.Zones, DashboardLayout.Cards, DashboardLayout.Groups, DashboardLayout.Chain, DashboardLayout.Index })
+        {
+            vm.Dashboard.Layout = view;
+            window.DashboardScroll.ScrollToTop();
+            await Settle(900);
+            shots.Add(GrabWindow(window));
+        }
+        vm.IsSidebarCollapsed = false;
+        SavePng(Grid(shots, 2, 0.6, 14), path);
+    }
+
+    /// <summary>The Lab's windows with made-up answers: no sound is played and no test is started.</summary>
+    private static async Task LabAsync(MainViewModel vm, string root, string t)
+    {
+        async Task Shot<TWindow, TModel>(System.Windows.Input.ICommand open, Action<TModel> fill, string name) where TWindow : Window
+        {
+            open.Execute(null);
+            await Settle(500);
+            if (Application.Current.Windows.OfType<TWindow>().FirstOrDefault() is not { DataContext: TModel model } w)
+                throw new InvalidOperationException($"{typeof(TWindow).Name} did not open");
+            fill(model);
+            await Settle(700);
+            SaveWindow(w, Path.Combine(root, $"lab-{name}-{t}.png"));
+            w.Close();
+            await Settle(300);
+        }
+        await Shot<EarFitWindow, EarFitViewModel>(vm.OpenEarFitCommand, m => m.SimulateForDemo(EarFitStage.Done), "ear");
+        await Shot<BlindTestWindow, BlindTestViewModel>(vm.OpenBlindTestCommand, m => m.SimulateForDemo(BlindStage.Done), "blind");
+        await Shot<StageWindow, StageViewModel>(vm.OpenStageCommand, m => m.SimulateForDemo(false), "stage");
+    }
+
+    private static async Task ChoiceAsync(MainWindow window, string card, Action choose, string path)
+    {
+        choose();
+        await Settle(700);
+        if (CardElement(window, card) is { } el) SavePng(CardImage(window, el, 2), path);
     }
 
     private static async Task GifThemesAsync(MainWindow window, MainViewModel vm, string path)
@@ -379,18 +454,18 @@ internal static partial class MediaCapture
     /// <summary>An element as it is laid out (also the parts scrolled out of view), at <paramref name="scale"/>× resolution.</summary>
     private static BitmapSource Render(FrameworkElement e, double scale)
     {
-        double w = Math.Ceiling(e.ActualWidth), h = Math.Ceiling(e.ActualHeight);
-        var dv = new DrawingVisual();
-        using (var dc = dv.RenderOpen())
-        {
-            var brush = new VisualBrush(e) { Stretch = Stretch.None, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, w, h),
-                AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
-            dc.DrawRectangle(brush, null, new Rect(0, 0, w, h));
-        }
-        var rtb = new RenderTargetBitmap((int)(w * scale), (int)(h * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-        rtb.Render(dv);
+        // Drawn straight from the element: through a brush, the text was made at 1x and then enlarged. It comes at its
+        // place inside its parent, which is cut off afterwards.
+        var at = VisualTreeHelper.GetOffset(e);
+        int x = (int)Math.Round(at.X * scale), y = (int)Math.Round(at.Y * scale);
+        int w = (int)(Math.Ceiling(e.ActualWidth) * scale), h = (int)(Math.Ceiling(e.ActualHeight) * scale);
+        var rtb = new RenderTargetBitmap(x + w, y + h, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        rtb.Render(e);
         rtb.Freeze();
-        return rtb;
+        if (x == 0 && y == 0) return rtb;
+        var cut = new CroppedBitmap(rtb, new Int32Rect(x, y, w, h));
+        cut.Freeze();
+        return cut;
     }
 
     private static BitmapSource Scale(BitmapSource s, double k)

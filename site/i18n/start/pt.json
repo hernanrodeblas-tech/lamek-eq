@@ -1,0 +1,34 @@
+{
+  "nav": "Primeiros passos",
+  "title": "Primeiros passos com o Lamek EQ",
+  "description": "Comece a usar o Lamek EQ em cinco passos: instalar, conectar ao Equalizer APO, corrigir seu fone, escolher um modo de som e ouvir a diferença.",
+  "lead": "Do download até ouvir a diferença, em cinco passos. Você não precisa saber nada de equalizadores.",
+  "homeText": "Já instalou?",
+  "homeLink": "Continue com os primeiros passos",
+  "steps": [
+    { "title": "Instale e reinicie", "media": "installer", "text": "Abra o instalador. Na página <b>Complete a experiência</b>, deixe <b>Equalizer APO</b> marcado: é o motor que aplica o som. No final abre o <b>Configurator</b> dele: marque seu fone ou seus alto-falantes, confirme e <b>reinicie o PC</b>." },
+    { "title": "Deixe que ele verifique seu equipamento", "media": "welcome-check", "text": "Abra o Lamek EQ e clique em <b>Começar</b>. Você verá uma lista do que é preciso para o som funcionar. Se faltar algo, o botão para resolver está logo ao lado. <b>Conectar ao Equalizer APO</b> pede permissão de administrador, só uma vez." },
+    { "title": "Diga para que você quer usar", "media": "welcome-use", "text": "Escolha <b>Me guie</b> e diga se é para música, jogos, filmes ou chamadas. Digite também o modelo do seu fone. O Lamek EQ coloca o modo de som certo e deixa o essencial à vista. Se preferir montar tudo você mesmo, escolha <b>Sei o que estou fazendo</b>." },
+    { "title": "Corrija seu fone", "media": "cards/Headphones-search", "text": "Em <b>Seu fone</b>, escolha seu modelo nos resultados. É a mudança que mais se nota: compensa os defeitos medidos desse modelo. Com alto-falantes, pule este passo." },
+    { "title": "Ouça a diferença", "media": "gif/modes.gif", "text": "Toque uma música que você conhece bem. Desligue e ligue <b>Efeitos ativados</b>, acima do painel, ou pressione <b>Ctrl+Alt+E</b>. Depois experimente outros modos de som. Tudo se aplica e se salva sozinho, e Ctrl+Z desfaz qualquer mudança." }
+  ],
+  "tasksTitle": "O que você quer fazer?",
+  "tasksText": "Por onde começar, conforme o que você ouve.",
+  "more": "Mais no guia",
+  "tasks": [
+    { "title": "Ouvir música", "text": "Modo <b>Música</b>. Para mais impacto, <b>Graves → Reforço</b> com <b>Dinâmico</b>. Para o som mais fiel, modo <b>Fidelidade</b>: ele deixa só a correção.", "link": "#7-graves" },
+    { "title": "Ver filmes e séries", "text": "Modo <b>Cinema</b>. Se for difícil entender as vozes, ative <b>Clareza dos diálogos</b>. À noite, <b>Nível → Modo noturno</b> abaixa as explosões e levanta os sussurros.", "link": "#11-voz-diálogos-e-microfone" },
+    { "title": "Jogar", "text": "Modo <b>Jogo</b>, para saber de onde vem cada som. Se o jogo tiver som 5.1 ou 7.1, siga os três passos de <b>7.1 real</b> no cartão <b>Espaço</b>.", "link": "#71-real" },
+    { "title": "Chamadas e podcasts", "text": "Modo <b>Voz</b>. Para que também ouçam você melhor, o cartão <b>Microfone</b> tira ruído e ronco no Discord, Teams ou OBS.", "link": "#11-voz-diálogos-e-microfone" },
+    { "title": "Ouvir baixinho", "text": "Ative <b>Compensação de loudness</b>: em volume baixo os graves e agudos somem, e ela os mantém enquanto você abaixa o volume do Windows.", "link": "#9-volume-loudness-volume-e-modo-noturno" },
+    { "title": "Encontrar seu som", "text": "No <b>Laboratório</b>, abra <b>Afinador do seu jeito</b>: doze rodadas de “qual você prefere?” com a sua música. O resultado fica no modo <b>Do seu jeito</b>.", "link": "#laboratório" }
+  ],
+  "helpTitle": "Se você não notar nada",
+  "help": [
+    { "q": "A saída mostra “Sem APO”", "a": "O Equalizer APO não está ativado nela. Clique em <b>Seletor de dispositivos</b>, embaixo à esquerda, marque essa saída e reinicie o PC." },
+    { "q": "Ajusto uma saída e é outra que toca", "a": "Cada saída tem seus próprios ajustes. A que está tocando tem a etiqueta <b>Padrão</b>: clique nela na lista da esquerda." },
+    { "q": "No Bluetooth nada acontece", "a": "No Configurator do Equalizer APO, marque as duas entradas do seu fone, estéreo e viva-voz, e reinicie." }
+  ],
+  "helpMore": "Mais soluções no guia",
+  "helpLink": "#16-solução-de-problemas"
+}

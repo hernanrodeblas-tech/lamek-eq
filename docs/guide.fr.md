@@ -663,6 +663,7 @@ l'ouvrir quand vous voulez.
    - **Format stéréo** : le crossfeed et la 3D ne fonctionnent qu'en stéréo (**Ouvrir les paramètres de son**).
    - **Plugin Lamek EQ DSP** : sans lui, les basses dynamiques, Volume+, le mode nuit et la vibration restent sans
      effet.
+   - **VB-CABLE** et **HeSuVi**, indiqués comme facultatifs : à quoi sert chacun, avec son bouton de téléchargement.
 
    **Vérifier à nouveau** relance la vérification. Vous pouvez **Continuer** même s'il manque quelque chose.
 3. **Quel type d'utilisateur êtes-vous ?**
@@ -713,8 +714,11 @@ Lamek EQ dessine déjà en mode logiciel pour éviter cela. Si cela arrive quand
 de votre carte graphique.
 
 **Tout désinstaller.**
-Supprimez le dossier `config\LamekEQ` dans le dossier d'Equalizer APO et la ligne `Include:` que Lamek EQ a ajoutée à
-la fin de `config\config.txt`. Vos paramètres se trouvent dans `%APPDATA%\LamekEQ`.
+Si vous avez utilisé le programme d'installation, allez dans **Paramètres de Windows → Applications** et désinstallez
+Lamek EQ : cela le détache aussi d'Equalizer APO. Avec la version portable, supprimez son dossier, le dossier
+`config\LamekEQ` dans celui d'Equalizer APO et la ligne `Include:` que Lamek EQ a ajoutée à la fin de
+`config\config.txt`. Vos paramètres restent dans `%APPDATA%\LamekEQ`. Equalizer APO, VB-CABLE et HeSuVi se
+désinstallent séparément.
 
 **Espace (crossfeed ou 3D) ne change rien.**
 Regardez l'avis orange de la carte Espace : il indique si la sortie est en 5.1/7.1 (Espace n'agit qu'en stéréo), si elle

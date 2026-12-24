@@ -622,6 +622,7 @@ update from an older version it does not appear by itself, but you can open it w
    - **Output playing**: Equalizer APO must be enabled on it (**Open Device Selector**, tick it and restart).
    - **Stereo format**: crossfeed and 3D only work in stereo (**Open sound settings**).
    - **Lamek EQ DSP plugin**: without it, dynamic bass, Volume+, night mode and vibration have no effect.
+   - **VB-CABLE** and **HeSuVi**, marked as optional: what each one is for, with its download button.
 
    **Check again** repeats the check. You can **Continue** even if something is missing.
 3. **What kind of user are you?**
@@ -666,8 +667,10 @@ If it is missing, copy the whole app folder again.
 Lamek EQ already draws in software to avoid this. If it still happens, report it with your graphics card model.
 
 **Uninstalling everything.**
-Delete the `config\LamekEQ` folder inside Equalizer APO's folder and the `Include:` line Lamek EQ added at the end of
-`config\config.txt`. Your settings are in `%APPDATA%\LamekEQ`.
+If you used the installer, go to **Windows Settings → Apps** and uninstall Lamek EQ: it also unhooks it from Equalizer APO.
+With the portable version, delete its folder, the `config\LamekEQ` folder inside Equalizer APO's and the `Include:` line
+Lamek EQ added at the end of `config\config.txt`. Your settings stay in `%APPDATA%\LamekEQ`. Equalizer APO, VB-CABLE and
+HeSuVi are uninstalled separately.
 
 **Space (crossfeed or 3D) makes no difference.**
 Look at the orange notice on the Space card: it says whether the output is set to 5.1/7.1 (Space only acts on stereo),

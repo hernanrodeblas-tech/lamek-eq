@@ -1,0 +1,34 @@
+{
+  "nav": "Premiers pas",
+  "title": "Premiers pas avec Lamek EQ",
+  "description": "Commencez à utiliser Lamek EQ en cinq étapes : l'installer, connecter Equalizer APO, corriger votre casque, choisir un mode sonore et entendre la différence.",
+  "lead": "Du téléchargement à la différence, en cinq étapes. Aucune connaissance des égaliseurs n'est nécessaire.",
+  "homeText": "Déjà installé ?",
+  "homeLink": "Continuez avec les premiers pas",
+  "steps": [
+    { "title": "Installez-le et redémarrez", "media": "installer", "text": "Ouvrez le programme d'installation. Sur la page <b>Complétez l'expérience</b>, laissez <b>Equalizer APO</b> coché : c'est le moteur qui applique le son. À la fin, son <b>Configurator</b> s'ouvre : cochez votre casque ou vos enceintes, validez et <b>redémarrez le PC</b>." },
+    { "title": "Laissez-le vérifier votre équipement", "media": "welcome-check", "text": "Ouvrez Lamek EQ et cliquez sur <b>Commencer</b>. Vous verrez la liste de ce qu'il faut pour que cela s'entende. S'il manque quelque chose, le bouton pour le corriger est juste à côté. <b>Connecter à Equalizer APO</b> demande l'autorisation d'administrateur, une seule fois." },
+    { "title": "Dites-lui à quoi il servira", "media": "welcome-use", "text": "Choisissez <b>Guidez-moi</b> et indiquez si c'est pour la musique, les jeux, les films ou les appels. Tapez aussi le modèle de votre casque. Lamek EQ met le bon mode sonore et garde l'essentiel sous les yeux. Si vous préférez tout régler vous-même, choisissez <b>Je sais ce que je fais</b>." },
+    { "title": "Corrigez votre casque", "media": "cards/Headphones-search", "text": "Dans <b>Votre casque</b>, choisissez votre modèle parmi les résultats. C'est le changement qui s'entend le plus : il compense les défauts mesurés de ce modèle. Avec des enceintes, passez cette étape." },
+    { "title": "Écoutez la différence", "media": "gif/modes.gif", "text": "Mettez une chanson que vous connaissez bien. Coupez puis remettez <b>Effets activés</b>, au-dessus du panneau, ou appuyez sur <b>Ctrl+Alt+E</b>. Essayez ensuite d'autres modes sonores. Tout s'applique et s'enregistre tout seul, et Ctrl+Z annule n'importe quel changement." }
+  ],
+  "tasksTitle": "Que voulez-vous faire ?",
+  "tasksText": "Par où commencer, selon ce que vous écoutez.",
+  "more": "En savoir plus dans le guide",
+  "tasks": [
+    { "title": "Écouter de la musique", "text": "Mode <b>Musique</b>. Pour plus de punch, <b>Basses → Renfort</b> avec <b>Dynamique</b>. Pour le son le plus fidèle, mode <b>Fidélité</b> : il ne garde que la correction.", "link": "#7-basses" },
+    { "title": "Regarder films et séries", "text": "Mode <b>Cinéma</b>. Si les voix sont difficiles à suivre, activez <b>Clarté des dialogues</b>. Le soir, <b>Niveau → Mode nuit</b> baisse les explosions et remonte les murmures.", "link": "#11-voix--dialogues-et-microphone" },
+    { "title": "Jouer", "text": "Mode <b>Jeu</b>, pour savoir d'où vient chaque son. Si le jeu a un son 5.1 ou 7.1, suivez les trois étapes de <b>7.1 réel</b> sur la carte <b>Espace</b>.", "link": "#71-réel" },
+    { "title": "Appels et podcasts", "text": "Mode <b>Voix</b>. Pour qu'on vous entende mieux aussi, la carte <b>Microphone</b> enlève le bruit et le grondement dans Discord, Teams ou OBS.", "link": "#11-voix--dialogues-et-microphone" },
+    { "title": "Écouter à bas volume", "text": "Activez <b>Compensation physiologique</b> : à bas volume, les basses et les aigus s'effacent ; elle les maintient quand vous baissez le volume de Windows.", "link": "#9-volume--compensation-physiologique-volume-et-mode-nuit" },
+    { "title": "Trouver votre son", "text": "Dans le <b>Labo</b>, ouvrez <b>Accordeur à votre goût</b> : douze tours de « lequel préférez-vous ? » avec votre musique. Le résultat reste dans le mode <b>À votre goût</b>.", "link": "#labo" }
+  ],
+  "helpTitle": "Si vous n'entendez aucun changement",
+  "help": [
+    { "q": "La sortie indique « Sans APO »", "a": "Equalizer APO n'y est pas activé. Cliquez sur <b>Sélecteur de périphériques</b>, en bas à gauche, cochez cette sortie et redémarrez le PC." },
+    { "q": "Je règle une sortie et c'est une autre qui joue", "a": "Chaque sortie a ses propres réglages. Celle qui joue porte le badge <b>Par défaut</b> : cliquez dessus dans la liste de gauche." },
+    { "q": "En Bluetooth, rien ne se passe", "a": "Dans le Configurator d'Equalizer APO, cochez les deux entrées de votre casque, stéréo et mains libres, puis redémarrez." }
+  ],
+  "helpMore": "Plus de solutions dans le guide",
+  "helpLink": "#16-dépannage"
+}

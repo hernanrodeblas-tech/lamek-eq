@@ -660,6 +660,7 @@ jederzeit öffnen.
      starten).
    - **Stereoformat**: Crossfeed und 3D funktionieren nur in Stereo (**Soundeinstellungen öffnen**).
    - **Lamek EQ DSP-Plugin**: Ohne es bleiben dynamischer Bass, Lautstärke+, Nachtmodus und Vibration wirkungslos.
+   - **VB-CABLE** und **HeSuVi**, als optional gekennzeichnet: wozu sie dienen, jeweils mit Download-Schaltfläche.
 
    **Erneut prüfen** wiederholt die Prüfung. Sie können auch dann **Weiter** drücken, wenn etwas fehlt.
 3. **Was für ein Nutzer sind Sie?**
@@ -711,8 +712,11 @@ Lamek EQ zeichnet bereits per Software, um das zu vermeiden. Wenn es trotzdem pa
 Ihrer Grafikkarte.
 
 **Alles deinstallieren.**
-Löschen Sie den Ordner `config\LamekEQ` im Ordner von Equalizer APO und die Zeile `Include:`, die Lamek EQ am Ende von
-`config\config.txt` hinzugefügt hat. Ihre Einstellungen liegen in `%APPDATA%\LamekEQ`.
+Wenn Sie das Installationsprogramm verwendet haben, deinstallieren Sie Lamek EQ unter **Windows-Einstellungen → Apps**:
+Dabei wird es auch von Equalizer APO gelöst. Bei der portablen Version löschen Sie ihren Ordner, den Ordner
+`config\LamekEQ` im Ordner von Equalizer APO und die Zeile `Include:`, die Lamek EQ am Ende von `config\config.txt`
+hinzugefügt hat. Ihre Einstellungen bleiben in `%APPDATA%\LamekEQ`. Equalizer APO, VB-CABLE und HeSuVi werden
+getrennt deinstalliert.
 
 **Raumklang (Crossfeed oder 3D) ändert nichts.**
 Achten Sie auf den orangefarbenen Hinweis auf der Karte Raumklang: Er sagt, ob der Ausgang auf 5.1/7.1 steht (Raumklang wirkt nur

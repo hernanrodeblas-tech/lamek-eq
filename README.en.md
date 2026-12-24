@@ -8,7 +8,7 @@
 
 Automatic headphone correction by brand and model · sound modes · 3D surround · per-device profiles
 
-**[Download](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Website](https://hernanrodeblas-tech.github.io/lamek-eq/en/) · [User guide](docs/guide.md) · [Technical reference](docs/technical.md) · [Install](#install) · [Features](#features) · [Español](README.md)
+**[Download](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Website](https://hernanrodeblas-tech.github.io/lamek-eq/en/) · [Quick start](https://hernanrodeblas-tech.github.io/lamek-eq/en/quickstart.html) · [User guide](docs/guide.md) · [Technical reference](docs/technical.md) · [Install](#install) · [Features](#features) · [Español](README.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/main-dark.png">
@@ -71,7 +71,7 @@ towards the target curve you choose.
 </table>
 
 - **Sound modes**: Fidelity (correction only), Music, Movie (virtual 7.1 with clearer dialogue), Game (wide, dry 7.1 to
-  locate sounds), Voice and Custom. Switch from the window, the tray or a shortcut.
+  locate sounds), Voice, Your taste (your own balance) and Custom. Switch from the window, the tray or a shortcut.
 - **Parametric equalizer**: peak and shelf bands with free frequency, gain and Q, on top of the correction.
 - **No clipping**: the preamp is computed from the response of the whole chain.
 
@@ -84,7 +84,9 @@ towards the target curve you choose.
 </tr>
 </table>
 
-One card with two ways of getting more of it; you pick one:\n\n- **Boost**: 0–15 dB, 40 to 200 Hz. In **dynamic** mode it boosts less when the track already has plenty of bass:
+One card with two ways of getting more of it; you pick one:
+
+- **Boost**: 0–15 dB, 40 to 200 Hz. In **dynamic** mode it boosts less when the track already has plenty of bass:
   punch on thin songs, no booming or distortion on heavy ones.
 - **Psychoacoustic**: adds harmonics of the deep bass, which the ear reads as the bass itself. Deeper bass, also at low
   volume.
@@ -213,7 +215,8 @@ The title bar and the tray menu follow the theme, and it changes instantly.
    - give **your user** write access to `config\LamekEQ\`. No other file or permission is touched.
 4. Pick your device, look up your headphones and adjust. Changes apply instantly.
 
-The [user guide](docs/guide.md) walks through every card, with screenshots. The [technical reference](docs/technical.md) explains how it works inside: requirements, processing chain, every setting and how to diagnose problems.
+First time? The [quick start](https://hernanrodeblas-tech.github.io/lamek-eq/en/quickstart.html) takes you from the download to hearing the
+difference. The [user guide](docs/guide.md) walks through every card, with screenshots. The [technical reference](docs/technical.md) explains how it works inside: requirements, processing chain, every setting and how to diagnose problems.
 
 > **Security note**: the permission in step 3 lets your user write the configuration the audio service loads, which is
 > what Equalizer APO's editor allows too. To undo it, delete that folder and the `Include:` line in `config.txt`.
@@ -230,8 +233,8 @@ effect, written from scratch (no Steinberg SDK code).
 
 The 3D virtualizer uses **just two convolutions** in mid/side: the virtual speaker layout is symmetric, so
 `left = H_mid·(L+R) + H_side·(L−R)`, `right = H_mid·(L+R) − H_side·(L−R)` is exactly each virtual speaker convolved with
-its HRIR pair. The responses come from Brown & Duda's spherical head model (1998) and an image-source room: 100 %
-synthetic, no third-party measurement data.
+its HRIR pair. The responses come from Brown & Duda's spherical head model (1998), or from the measured head you
+choose (SADIE II's KU 100 is included), and an image-source room.
 
 See the [Spanish README](README.md) for build instructions, credits and development notes (they are the same commands:
 `dotnet test`, `dotnet run --project src/LamekEQ.App`, `native\build.ps1`, `tools\capture-media.ps1`).

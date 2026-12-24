@@ -1,0 +1,34 @@
+{
+  "nav": "Erste Schritte",
+  "title": "Erste Schritte mit Lamek EQ",
+  "description": "Lamek EQ in fünf Schritten: installieren, mit Equalizer APO verbinden, Kopfhörer korrigieren, Klangmodus wählen und den Unterschied hören.",
+  "lead": "Vom Download bis zum hörbaren Unterschied in fünf Schritten. Vorwissen über Equalizer brauchen Sie nicht.",
+  "homeText": "Schon installiert?",
+  "homeLink": "Weiter mit den ersten Schritten",
+  "steps": [
+    { "title": "Installieren und neu starten", "media": "installer", "text": "Öffnen Sie das Installationsprogramm. Lassen Sie auf der Seite <b>Das volle Erlebnis</b> den Haken bei <b>Equalizer APO</b>: Diese Engine wendet den Klang an. Am Ende öffnet sich ihr <b>Configurator</b>: Haken Sie Ihre Kopfhörer oder Lautsprecher an, bestätigen Sie und <b>starten Sie den PC neu</b>." },
+    { "title": "Das Setup prüfen lassen", "media": "welcome-check", "text": "Öffnen Sie Lamek EQ und klicken Sie auf <b>Starten</b>. Sie sehen eine Liste mit allem, was nötig ist, damit etwas zu hören ist. Fehlt etwas, steht die Schaltfläche zum Beheben gleich daneben. <b>Mit Equalizer APO verbinden</b> fragt nach Administratorrechten, nur einmal." },
+    { "title": "Sagen, wofür Sie es nutzen", "media": "welcome-use", "text": "Wählen Sie <b>Führen Sie mich</b> und geben Sie an, ob es um Musik, Spiele, Filme oder Anrufe geht. Tippen Sie auch das Modell Ihrer Kopfhörer ein. Lamek EQ stellt den passenden Klangmodus ein und zeigt nur das Wesentliche. Wenn Sie lieber alles selbst einrichten, wählen Sie <b>Ich weiß, was ich tue</b>." },
+    { "title": "Die Kopfhörer korrigieren", "media": "cards/Headphones-search", "text": "Wählen Sie unter <b>Ihre Kopfhörer</b> Ihr Modell aus den Treffern. Diese Änderung hören Sie am deutlichsten: Sie gleicht die gemessenen Schwächen des Modells aus. Mit Lautsprechern überspringen Sie diesen Schritt." },
+    { "title": "Den Unterschied hören", "media": "gif/modes.gif", "text": "Spielen Sie ein Lied, das Sie gut kennen. Schalten Sie <b>Effekte an</b> über der Oberfläche aus und wieder ein, oder drücken Sie <b>Ctrl+Alt+E</b>. Probieren Sie dann andere Klangmodi. Alles wirkt sofort und wird von selbst gespeichert; Strg+Z macht jede Änderung rückgängig." }
+  ],
+  "tasksTitle": "Was möchten Sie tun?",
+  "tasksText": "Womit Sie anfangen, je nachdem, was Sie hören.",
+  "more": "Mehr im Handbuch",
+  "tasks": [
+    { "title": "Musik hören", "text": "Modus <b>Musik</b>. Für mehr Druck <b>Bass → Verstärkung</b> mit <b>Dynamisch</b>. Für den treuesten Klang der Modus <b>Neutral</b>: Er lässt nur die Korrektur.", "link": "#7-bass" },
+    { "title": "Filme und Serien sehen", "text": "Modus <b>Film</b>. Sind Stimmen schwer zu verstehen, schalten Sie <b>Dialogklarheit</b> ein. Nachts senkt <b>Pegel → Nachtmodus</b> Explosionen und hebt Geflüster an.", "link": "#11-stimme-dialoge-und-mikrofon" },
+    { "title": "Spielen", "text": "Modus <b>Spiel</b>, damit Sie hören, woher jedes Geräusch kommt. Hat das Spiel 5.1- oder 7.1-Ton, folgen Sie den drei Schritten unter <b>Echtes 7.1</b> auf der Karte <b>Raumklang</b>.", "link": "#echtes-71" },
+    { "title": "Anrufe und Podcasts", "text": "Modus <b>Sprache</b>. Damit man auch Sie besser hört, entfernt die Karte <b>Mikrofon</b> Rauschen und Dröhnen in Discord, Teams oder OBS.", "link": "#11-stimme-dialoge-und-mikrofon" },
+    { "title": "Leise hören", "text": "Schalten Sie <b>Loudness-Ausgleich</b> ein: Bei geringer Lautstärke gehen Bass und Höhen verloren; er erhält sie, wenn Sie Windows leiser stellen.", "link": "#9-lautstärke-loudness-lautstärke-und-nachtmodus" },
+    { "title": "Den eigenen Klang finden", "text": "Öffnen Sie im <b>Labor</b> den <b>Klangfinder</b>: zwölf Runden „Was gefällt Ihnen besser?“ mit Ihrer Musik. Das Ergebnis steht danach im Modus <b>Mein Klang</b>.", "link": "#labor" }
+  ],
+  "helpTitle": "Wenn Sie keinen Unterschied hören",
+  "help": [
+    { "q": "Am Ausgang steht „Kein APO“", "a": "Equalizer APO ist dort nicht aktiviert. Klicken Sie unten links auf <b>Geräteauswahl</b>, haken Sie diesen Ausgang an und starten Sie den PC neu." },
+    { "q": "Ich stelle etwas ein, aber etwas anderes spielt", "a": "Jeder Ausgang hat eigene Einstellungen. Der Ausgang, der gerade spielt, trägt das Kennzeichen <b>Standard</b>: Klicken Sie ihn links in der Liste an." },
+    { "q": "Über Bluetooth passiert nichts", "a": "Haken Sie im Configurator von Equalizer APO beide Einträge Ihrer Kopfhörer an, Stereo und Freisprechen, und starten Sie neu." }
+  ],
+  "helpMore": "Weitere Lösungen im Handbuch",
+  "helpLink": "#16-fehlerbehebung"
+}

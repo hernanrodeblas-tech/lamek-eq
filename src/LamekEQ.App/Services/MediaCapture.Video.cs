@@ -299,8 +299,10 @@ internal static partial class MediaCapture
             await rec.Hold(20);
         }
         await rec.Animate(36, t => ed.Width = Math.Round(0.2 + 0.7 * t, 2));
-        await ScrollTo(OffsetOf("Surround") + 260, 30);
-        await rec.Hold(34);
+        // Down to the end of the card: the three steps of the real 7.1.
+        double bottom = CardElement(window, "Surround") is { } space ? OffsetOf("Surround") + space.ActualHeight + 24 - window.DashboardScroll.ViewportHeight : 0;
+        await ScrollTo(Math.Max(OffsetOf("Surround"), bottom), 30);
+        await rec.Hold(50);
         ed.Width = width0;
 
         // 6. The Lab: a hearing fit already done and a sound going round the head. Nothing is played.

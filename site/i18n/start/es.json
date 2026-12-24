@@ -1,0 +1,34 @@
+{
+  "nav": "Primeros pasos",
+  "title": "Primeros pasos con Lamek EQ",
+  "description": "Empieza a usar Lamek EQ en cinco pasos: instalarlo, conectar Equalizer APO, corregir tus auriculares, elegir un modo de sonido y oír la diferencia.",
+  "lead": "De la descarga a oír la diferencia, en cinco pasos. No hace falta saber nada de ecualizadores.",
+  "homeText": "¿Ya lo tienes instalado?",
+  "homeLink": "Sigue con los primeros pasos",
+  "steps": [
+    { "title": "Instálalo y reinicia", "media": "installer", "text": "Abre el instalador. En la página <b>Completa la experiencia</b> deja marcado <b>Equalizer APO</b>, el motor que aplica el sonido. Al final se abre su <b>Configurator</b>: marca tus auriculares o altavoces, acepta y <b>reinicia el PC</b>." },
+    { "title": "Deja que revise tu equipo", "media": "welcome-check", "text": "Abre Lamek EQ y pulsa <b>Empezar</b>. Verás una lista con lo que hace falta para que se oiga. Si algo no está, tiene al lado el botón para arreglarlo. <b>Conectar con Equalizer APO</b> pide permiso de administrador, solo una vez." },
+    { "title": "Dile para qué lo quieres", "media": "welcome-use", "text": "Elige <b>Guíame</b> y marca si es para música, juegos, películas o llamadas. Escribe también el modelo de tus auriculares. Lamek EQ pone el modo de sonido adecuado y deja a la vista lo esencial. Si prefieres montarlo tú, elige <b>Sé lo que hago</b>." },
+    { "title": "Corrige tus auriculares", "media": "cards/Headphones-search", "text": "En <b>Tus auriculares</b> elige tu modelo en los resultados. Es el cambio que más se nota: compensa los defectos medidos de ese modelo. Con altavoces, sáltate este paso." },
+    { "title": "Oye la diferencia", "media": "gif/modes.gif", "text": "Pon una canción que conozcas bien. Apaga y enciende <b>Efectos activados</b>, arriba del panel, o pulsa <b>Ctrl+Alt+E</b>. Después prueba otros modos de sonido. Todo se aplica y se guarda solo, y Ctrl+Z deshace cualquier cambio." }
+  ],
+  "tasksTitle": "¿Qué quieres hacer?",
+  "tasksText": "Por dónde empezar según lo que escuches.",
+  "more": "Más en la guía",
+  "tasks": [
+    { "title": "Escuchar música", "text": "Modo <b>Música</b>. Si quieres más pegada, <b>Graves → Refuerzo</b> con <b>Dinámico</b>. Si buscas el sonido más fiel, modo <b>Fidelidad</b>: solo deja la corrección.", "link": "#7-graves" },
+    { "title": "Ver películas y series", "text": "Modo <b>Cine</b>. Si cuesta entender las voces, activa <b>Claridad de diálogo</b>. De noche, <b>Nivel → Modo noche</b> baja las explosiones y sube los susurros.", "link": "#11-voz-diálogos-y-micrófono" },
+    { "title": "Jugar", "text": "Modo <b>Juego</b>, para saber de dónde viene cada sonido. Si el juego tiene sonido 5.1 o 7.1, sigue los tres pasos de <b>7.1 real</b> en la tarjeta <b>Espacio</b>.", "link": "#71-real" },
+    { "title": "Llamadas y pódcast", "text": "Modo <b>Voz</b>. Para que a ti también se te oiga mejor, la tarjeta <b>Micrófono</b> quita ruido y retumbe en Discord, Teams u OBS.", "link": "#11-voz-diálogos-y-micrófono" },
+    { "title": "Escuchar bajito", "text": "Activa <b>Compensación de sonoridad</b>: a volumen bajo se pierden graves y agudos, y esto los mantiene mientras bajas el volumen de Windows.", "link": "#9-volumen-sonoridad-volumen-y-modo-noche" },
+    { "title": "Encontrar tu sonido", "text": "En <b>Laboratorio</b>, abre <b>Afinador a tu gusto</b>: doce rondas de «¿cuál prefieres?» con tu música. El resultado queda en el modo <b>A tu gusto</b>.", "link": "#laboratorio" }
+  ],
+  "helpTitle": "Si no notas nada",
+  "help": [
+    { "q": "La salida pone «Sin APO»", "a": "Equalizer APO no está activado en ella. Pulsa <b>Selector de dispositivos</b>, abajo a la izquierda, marca esa salida y reinicia el PC." },
+    { "q": "Estoy ajustando una cosa y suena otra", "a": "Cada salida tiene sus propios ajustes. La que está sonando lleva la etiqueta <b>En uso</b>: haz clic en ella en la lista de la izquierda." },
+    { "q": "Con Bluetooth no hace efecto", "a": "En el Configurator de Equalizer APO marca las dos entradas de tus auriculares, estéreo y manos libres, y reinicia." }
+  ],
+  "helpMore": "Más soluciones en la guía",
+  "helpLink": "#16-problemas-frecuentes"
+}

@@ -629,6 +629,7 @@ inicial**. Se você atualizar de uma versão anterior, ele não aparece sozinho,
    - **Saída tocando**: precisa ter o Equalizer APO ativado (**Abrir seletor**, marque-a e reinicie).
    - **Formato estéreo**: o crossfeed e o 3D só funcionam em estéreo (**Abrir configurações de som**).
    - **Plugin Lamek EQ DSP**: sem ele, graves dinâmicos, Volume+, modo noturno e vibração não têm efeito.
+   - **VB-CABLE** e **HeSuVi**, marcados como opcionais: para que serve cada um, com o botão para baixar.
 
    **Verificar de novo** repete a verificação. Você pode **Continuar** mesmo se faltar algo.
 3. **Que tipo de usuário você é?**
@@ -676,8 +677,10 @@ O Lamek EQ já desenha por software para evitar isso. Se ainda acontecer, relate
 placa de vídeo.
 
 **Desinstalando tudo.**
-Apague a pasta `config\LamekEQ` dentro da pasta do Equalizer APO e a linha `Include:` que o Lamek EQ adicionou no
-final de `config\config.txt`. Suas configurações ficam em `%APPDATA%\LamekEQ`.
+Se você usou o instalador, vá em **Configurações do Windows → Aplicativos** e desinstale o Lamek EQ: isso também o
+desconecta do Equalizer APO. Na versão portátil, apague a pasta dele, a pasta `config\LamekEQ` dentro da do Equalizer APO
+e a linha `Include:` que o Lamek EQ adicionou no final de `config\config.txt`. Suas configurações ficam em
+`%APPDATA%\LamekEQ`. Equalizer APO, VB-CABLE e HeSuVi são desinstalados separadamente.
 
 **Espaço (crossfeed ou 3D) não muda nada.**
 Veja o aviso laranja no cartão Espaço: ele diz se a saída está em 5.1/7.1 (Espaço só age em estéreo), se não tem o

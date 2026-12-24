@@ -42,7 +42,7 @@
       },
       {
         "title": "3D sound",
-        "media": "cards/Surround",
+        "media": "cards/Surround-3d",
         "text": "Virtual speakers with a measured head (KU 100) or a HeSuVi file, studio, living-room or cinema rooms, and virtual 5.1 or 7.1.",
         "star": true
       },
@@ -131,7 +131,7 @@
       },
       {
         "title": "Pick your headphones",
-        "text": "Select your output in the list on the left, type the brand and model under <b>Headphones</b> and apply the correction. Then choose a sound mode. Everything applies instantly."
+        "text": "Select your output in the list on the left, type the brand and model under <b>Your headphones</b> and apply the correction. Then choose a sound mode. Everything applies instantly."
       }
     ],
     "optionalTitle": "Optional",

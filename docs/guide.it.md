@@ -637,6 +637,7 @@ iniziale**. Se aggiorni da una versione precedente non compare da solo, ma puoi 
    - **Uscita in riproduzione**: deve avere Equalizer APO attivato (**Apri selettore**, spuntala e riavvia).
    - **Formato stereo**: crossfeed e 3D funzionano solo in stereo (**Apri le impostazioni audio**).
    - **Plugin Lamek EQ DSP**: senza, bassi dinamici, Volume+, modalità notte e vibrazione non hanno effetto.
+   - **VB-CABLE** e **HeSuVi**, indicati come facoltativi: a cosa serve ciascuno, con il pulsante per scaricarlo.
 
    **Controlla di nuovo** ripete il controllo. Puoi premere **Continua** anche se manca qualcosa.
 3. **Che tipo di utente sei?**
@@ -685,8 +686,10 @@ Lamek EQ disegna già via software per evitarlo. Se succede comunque, segnalalo 
 grafica.
 
 **Disinstallare tutto.**
-Elimina la cartella `config\LamekEQ` dentro la cartella di Equalizer APO e la riga `Include:` che Lamek EQ ha
-aggiunto alla fine di `config\config.txt`. Le tue impostazioni sono in `%APPDATA%\LamekEQ`.
+Se hai usato il programma di installazione, vai in **Impostazioni di Windows → App** e disinstalla Lamek EQ: lo scollega
+anche da Equalizer APO. Con la versione portatile, elimina la sua cartella, la cartella `config\LamekEQ` dentro quella di
+Equalizer APO e la riga `Include:` che Lamek EQ ha aggiunto alla fine di `config\config.txt`. Le tue impostazioni
+restano in `%APPDATA%\LamekEQ`. Equalizer APO, VB-CABLE e HeSuVi si disinstallano a parte.
 
 **Spazio (crossfeed o 3D) non cambia nulla.**
 Guarda l'avviso arancione nella scheda Spazio: dice se l'uscita è in 5.1/7.1 (Spazio agisce solo in stereo), se non ha

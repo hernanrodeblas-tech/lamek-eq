@@ -1,0 +1,34 @@
+{
+  "nav": "Primi passi",
+  "title": "Primi passi con Lamek EQ",
+  "description": "Inizia a usare Lamek EQ in cinque passi: installarlo, collegare Equalizer APO, correggere le cuffie, scegliere una modalità audio e sentire la differenza.",
+  "lead": "Dal download alla differenza, in cinque passi. Non serve sapere nulla di equalizzatori.",
+  "homeText": "L'hai già installato?",
+  "homeLink": "Continua con i primi passi",
+  "steps": [
+    { "title": "Installalo e riavvia", "media": "installer", "text": "Apri il programma di installazione. Nella pagina <b>Completa l'esperienza</b> lascia selezionato <b>Equalizer APO</b>, il motore che applica il suono. Alla fine si apre il suo <b>Configurator</b>: seleziona le tue cuffie o i tuoi altoparlanti, conferma e <b>riavvia il PC</b>." },
+    { "title": "Lascia che controlli la configurazione", "media": "welcome-check", "text": "Apri Lamek EQ e premi <b>Inizia</b>. Vedrai un elenco di ciò che serve perché si senta. Se manca qualcosa, il pulsante per sistemarla è lì accanto. <b>Collega a Equalizer APO</b> chiede il permesso di amministratore, una sola volta." },
+    { "title": "Digli a cosa ti serve", "media": "welcome-use", "text": "Scegli <b>Guidami</b> e indica se è per musica, giochi, film o chiamate. Scrivi anche il modello delle tue cuffie. Lamek EQ imposta la modalità audio giusta e tiene in vista l'essenziale. Se preferisci fare da te, scegli <b>So quello che faccio</b>." },
+    { "title": "Correggi le tue cuffie", "media": "cards/Headphones-search", "text": "In <b>Le tue cuffie</b> scegli il tuo modello tra i risultati. È il cambiamento che si sente di più: compensa i difetti misurati di quel modello. Con gli altoparlanti salta questo passo." },
+    { "title": "Senti la differenza", "media": "gif/modes.gif", "text": "Metti una canzone che conosci bene. Spegni e riaccendi <b>Effetti attivi</b>, sopra il pannello, o premi <b>Ctrl+Alt+E</b>. Poi prova altre modalità audio. Tutto si applica e si salva da solo, e Ctrl+Z annulla qualsiasi modifica." }
+  ],
+  "tasksTitle": "Cosa vuoi fare?",
+  "tasksText": "Da dove iniziare, a seconda di ciò che ascolti.",
+  "more": "Altro nella guida",
+  "tasks": [
+    { "title": "Ascoltare musica", "text": "Modalità <b>Musica</b>. Per più grinta, <b>Bassi → Rinforzo</b> con <b>Dinamico</b>. Per il suono più fedele, modalità <b>Fedeltà</b>: lascia solo la correzione.", "link": "#7-bassi" },
+    { "title": "Guardare film e serie", "text": "Modalità <b>Cinema</b>. Se le voci si capiscono a fatica, attiva <b>Chiarezza dei dialoghi</b>. Di notte, <b>Livello → Modalità notte</b> abbassa le esplosioni e alza i sussurri.", "link": "#11-voce-dialoghi-e-microfono" },
+    { "title": "Giocare", "text": "Modalità <b>Gioco</b>, per sapere da dove arriva ogni suono. Se il gioco ha l'audio 5.1 o 7.1, segui i tre passi di <b>7.1 reale</b> nella scheda <b>Spazio</b>.", "link": "#71-reale" },
+    { "title": "Chiamate e podcast", "text": "Modalità <b>Voce</b>. Per farti sentire meglio anche tu, la scheda <b>Microfono</b> toglie rumore e rimbombo in Discord, Teams o OBS.", "link": "#11-voce-dialoghi-e-microfono" },
+    { "title": "Ascoltare a basso volume", "text": "Attiva <b>Compensazione loudness</b>: a basso volume bassi e acuti si perdono, e questa li mantiene mentre abbassi il volume di Windows.", "link": "#9-volume-loudness-volume-e-modalità-notte" },
+    { "title": "Trovare il tuo suono", "text": "Nel <b>Laboratorio</b> apri <b>Accordatore a modo tuo</b>: dodici turni di «quale preferisci?» con la tua musica. Il risultato resta nella modalità <b>A modo tuo</b>.", "link": "#laboratorio" }
+  ],
+  "helpTitle": "Se non senti differenze",
+  "help": [
+    { "q": "L'uscita dice «Senza APO»", "a": "Equalizer APO non è attivo su quell'uscita. Clicca <b>Selettore dispositivi</b>, in basso a sinistra, selezionala e riavvia il PC." },
+    { "q": "Regolo un'uscita e ne suona un'altra", "a": "Ogni uscita ha le sue impostazioni. Quella che sta suonando ha l'etichetta <b>Predefinita</b>: cliccala nell'elenco a sinistra." },
+    { "q": "Con il Bluetooth non succede nulla", "a": "Nel Configurator di Equalizer APO seleziona entrambe le voci delle tue cuffie, stereo e vivavoce, e riavvia." }
+  ],
+  "helpMore": "Altre soluzioni nella guida",
+  "helpLink": "#16-risoluzione-dei-problemi"
+}

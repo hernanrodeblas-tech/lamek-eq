@@ -146,6 +146,7 @@ internal static partial class MediaCapture
                 SaveWindow(window, Path.Combine(root, $"main-{t}.png")); // what a new install opens with
                 await ViewsAsync(window, vm, Path.Combine(root, $"views-{t}.png"));
                 await LabAsync(vm, root, t);
+                await WelcomeAsync(vm, root, t);
 
                 // The rest of the pictures are cards: the view with all of them laid out.
                 vm.Dashboard.IsCards = true;
@@ -159,7 +160,15 @@ internal static partial class MediaCapture
 
                 // The real 7.1 part of the Space card on its own (the web site shows it as a feature).
                 if (CardElement(window, "Surround") is { } space && FindTagged(space, "capture:Bridge") is { IsVisible: true } bridge)
+                {
                     SavePng(Crop(window, host, bridge, 2, pad: 14), Path.Combine(root, "cards", $"Bridge-{t}.png"));
+                    // And the card without it, down to where the section starts: whole, it is too tall for the web's home page.
+                    var card = Crop(window, host, space, 2);
+                    int until = (int)Math.Round(bridge.TransformToAncestor(space).Transform(new Point()).Y * 2) - 8;
+                    var above = new CroppedBitmap(card, new Int32Rect(0, 0, card.PixelWidth, Math.Clamp(until, 1, card.PixelHeight)));
+                    above.Freeze();
+                    SavePng(above, Path.Combine(root, "cards", $"Surround-3d-{t}.png"));
+                }
 
                 // Bass and Level are one card with a choice: a picture of each.
                 await ChoiceAsync(window, "Bass", () => vm.Editor!.BassHarmonics = true, Path.Combine(root, "cards", $"VirtualBass-{t}.png"));
@@ -307,6 +316,24 @@ internal static partial class MediaCapture
         await Shot<EarFitWindow, EarFitViewModel>(vm.OpenEarFitCommand, m => m.SimulateForDemo(EarFitStage.Done), "ear");
         await Shot<BlindTestWindow, BlindTestViewModel>(vm.OpenBlindTestCommand, m => m.SimulateForDemo(BlindStage.Done), "blind");
         await Shot<StageWindow, StageViewModel>(vm.OpenStageCommand, m => m.SimulateForDemo(false), "stage");
+    }
+
+    /// <summary>The start assistant: the set-up check and the guided question (the web's quick start shows both). Nothing is applied.</summary>
+    private static async Task WelcomeAsync(MainViewModel vm, string root, string t)
+    {
+        async Task Shot(Action<WelcomeViewModel> go, string name)
+        {
+            var model = new WelcomeViewModel(vm);
+            go(model);
+            var w = new WelcomeWindow(model);
+            w.Show();
+            await Settle(900);
+            SaveWindow(w, Path.Combine(root, $"welcome-{name}-{t}.png"));
+            w.Close();
+            await Settle(300);
+        }
+        await Shot(m => m.StartCommand.Execute(null), "check");
+        await Shot(m => { m.ChooseGuidedCommand.Execute(null); m.HeadphonesModel = "Sennheiser HD 600"; }, "use");
     }
 
     private static async Task ChoiceAsync(MainWindow window, string card, Action choose, string path)

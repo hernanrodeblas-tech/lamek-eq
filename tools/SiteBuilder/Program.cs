@@ -3,8 +3,8 @@ using System.Text;
 using System.Text.Json;
 using LamekEQ.SiteBuilder;
 
-// Builds the GitHub Pages site into _site/: a home page and the user guide in every language, the docs/media images,
-// a language-picking root page, sitemap and robots. Texts live in site/i18n/<lang>.json; layout and style here and in
+// Builds the GitHub Pages site into _site/: a home page, the quick start and the user guide in every language, the docs/media images,
+// a language-picking root page, sitemap and robots. Texts live in site/i18n/<lang>.json (the quick start's in site/i18n/start/); layout and style here and in
 // site/assets. Usage: dotnet run --project tools/SiteBuilder [repoRoot] [outputDir]
 var root = Path.GetFullPath(args.Length > 0 ? args[0] : Directory.GetCurrentDirectory());
 var output = Path.GetFullPath(args.Length > 1 ? args[1] : Path.Combine(root, "_site"));
@@ -25,6 +25,7 @@ CopyDirectory(Path.Combine(root, "site", "assets"), Path.Combine(output, "assets
 CopyDirectory(Path.Combine(root, "docs", "media"), Path.Combine(output, "media"));
 
 var texts = languages.ToDictionary(l => l.Code, l => JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "site", "i18n", l.Code + ".json"))).RootElement);
+var starts = languages.ToDictionary(l => l.Code, l => JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "site", "i18n", "start", l.Code + ".json"))).RootElement);
 var glyph = File.ReadAllText(Path.Combine(root, "site", "assets", "glyph-inline.svg"));
 
 foreach (var (code, guideFile, technicalFile) in languages)
@@ -32,6 +33,7 @@ foreach (var (code, guideFile, technicalFile) in languages)
     var t = texts[code];
     var dir = Directory.CreateDirectory(Path.Combine(output, code)).FullName;
     File.WriteAllText(Path.Combine(dir, "index.html"), Page(code, t, "", t.S("title"), t.S("description"), Home(code, t)));
+    File.WriteAllText(Path.Combine(dir, "quickstart.html"), Page(code, t, "quickstart.html", starts[code].S("title"), starts[code].S("description"), QuickStart(code, t, starts[code])));
 
     // The guide, with its own contents list. Links between guides and back to the README point into the site.
     var headings = new List<Markdown.Heading>();
@@ -102,6 +104,7 @@ string Page(string code, JsonElement t, string file, string title, string descri
   <nav class="links">
     <a href="./#features">{{H(t.S("nav.features"))}}</a>
     <a href="./#install">{{H(t.S("nav.install"))}}</a>
+    <a href="quickstart.html">{{H(starts[code].S("nav"))}}</a>
     <a href="guide.html">{{H(t.S("nav.guide"))}}</a>
     <a href="technical.html">{{H(t.S("nav.technical"))}}</a>
     <a href="./#deps">{{H(t.S("nav.deps"))}}</a>
@@ -134,8 +137,8 @@ string Home(string code, JsonElement t)
     <p class="motto">{{H(t.S("tagline"))}}</p>
     <p class="lead">{{H(t.S("lead"))}}</p>
     <p class="cta"><a class="btn primary" href="{{Download}}">{{H(t.S("download"))}}</a>
-       <a class="btn" href="https://github.com/{{Repo}}">{{H(t.S("viewSource"))}}</a></p>
-    <p class="note">{{H(t.S("downloadNote"))}} · <a href="{{DownloadZip}}">{{H(t.S("downloadZip"))}}</a></p>
+       <a class="btn" href="quickstart.html">{{H(starts[code].S("nav"))}}</a></p>
+    <p class="note">{{H(t.S("downloadNote"))}} · <a href="{{DownloadZip}}">{{H(t.S("downloadZip"))}}</a> · <a href="https://github.com/{{Repo}}">{{H(t.S("viewSource"))}}</a></p>
   </div>
   {{Picture($"media/{media}/main", t.S("heroAlt"), "shot")}}
 </section>
@@ -197,7 +200,7 @@ string Home(string code, JsonElement t)
 """);
     foreach (var s in t.GetProperty("install").GetProperty("steps").EnumerateArray())
         sb.Append($"<li><h3>{H(s.S("title"))}</h3><p>{s.S("text")}</p></li>\n");
-    sb.Append($"</ol>\n<h3>{H(t.S("install.optionalTitle"))}</h3>\n<ul class=\"plain\">");
+    sb.Append($"</ol>\n<p class=\"next\">{H(starts[code].S("homeText"))} <a href=\"quickstart.html\">{H(starts[code].S("homeLink"))} →</a></p>\n<h3>{H(t.S("install.optionalTitle"))}</h3>\n<ul class=\"plain\">");
     foreach (var o in t.GetProperty("install").GetProperty("optional").EnumerateArray()) sb.Append($"<li>{o.GetString()}</li>");
     sb.Append($"</ul>\n<h3>{H(t.S("install.uninstallTitle"))}</h3>\n<p>{t.S("install.uninstall")}</p>\n</section>\n");
 
@@ -230,21 +233,56 @@ string Home(string code, JsonElement t)
     return sb.ToString();
 }
 
+/// <summary>The quick start: five steps with a picture each, what to do for each use, and the first things to look at if nothing changes.</summary>
+string QuickStart(string code, JsonElement t, JsonElement q)
+{
+    var media = code == "es" ? "es" : "en";
+    // The installer has its picture in every language; the app's are in Spanish and English.
+    string Media(JsonElement s) => s.S("media") switch
+    {
+        "installer" => $"<img src=\"../media/installer/{code}.png\" alt=\"{H(s.S("title"))}\"{Size($"media/installer/{code}.png")}>",
+        var m when m.EndsWith(".gif") => $"<img src=\"../media/{media}/{m}\" alt=\"{H(s.S("title"))}\" loading=\"lazy\">",
+        var m => Picture($"media/{media}/{m}", s.S("title"), "", lazy: true),
+    };
+    var sb = new StringBuilder($"""
+<section class="qs-head">
+  <h1>{H(q.S("title"))}</h1>
+  <p class="lead">{H(q.S("lead"))}</p>
+  <p class="cta"><a class="btn primary" href="{Download}">{H(t.S("download"))}</a></p>
+  <p class="note">{H(t.S("downloadNote"))}</p>
+</section>
+<section>
+<ol class="qs">
+
+""");
+    foreach (var s in q.GetProperty("steps").EnumerateArray())
+        sb.Append($"<li><div class=\"qs-text\"><h2>{H(s.S("title"))}</h2><p>{s.S("text")}</p></div><div class=\"qs-media\">{Media(s)}</div></li>\n");
+    sb.Append($"</ol>\n</section>\n<section id=\"tasks\">\n<h2>{H(q.S("tasksTitle"))}</h2>\n<p>{H(q.S("tasksText"))}</p>\n<div class=\"tasks\">\n");
+    foreach (var k in q.GetProperty("tasks").EnumerateArray())
+        sb.Append($"<article><h3>{H(k.S("title"))}</h3><p>{k.S("text")}</p><a href=\"guide.html{k.S("link")}\" aria-label=\"{H(q.S("more"))}: {H(k.S("title"))}\">{H(q.S("more"))} →</a></article>\n");
+    sb.Append($"</div>\n</section>\n<section id=\"help\">\n<h2>{H(q.S("helpTitle"))}</h2>\n<dl class=\"help\">\n");
+    foreach (var h in q.GetProperty("help").EnumerateArray())
+        sb.Append($"<div><dt>{H(h.S("q"))}</dt><dd>{h.S("a")}</dd></div>\n");
+    sb.Append($"</dl>\n<p><a class=\"btn\" href=\"guide.html{q.S("helpLink")}\">{H(q.S("helpMore"))}</a></p>\n</section>\n");
+    return sb.ToString();
+}
+
 /// <summary>A screenshot in the visitor's light or dark version (docs/media has both).</summary>
 string Picture(string basePath, string alt, string cls, bool lazy = false)
 {
-    // Width and height from the PNG header: the browser keeps the space while it loads, so jumps to a section land right.
-    var size = "";
-    var light = Path.Combine(output, basePath.Replace('/', Path.DirectorySeparatorChar) + "-light.png");
-    if (File.Exists(light))
-    {
-        var head = new byte[24];
-        using (var f = File.OpenRead(light)) f.ReadExactly(head);
-        int w = (head[16] << 24) | (head[17] << 16) | (head[18] << 8) | head[19], h = (head[20] << 24) | (head[21] << 16) | (head[22] << 8) | head[23];
-        size = $" width=\"{w}\" height=\"{h}\"";
-    }
     return $"<picture class=\"{cls}\"><source srcset=\"../{basePath}-dark.png\" media=\"(prefers-color-scheme: dark)\">" +
-           $"<img src=\"../{basePath}-light.png\" alt=\"{H(alt)}\"{size}{(lazy ? " loading=\"lazy\"" : "")}></picture>";
+           $"<img src=\"../{basePath}-light.png\" alt=\"{H(alt)}\"{Size(basePath + "-light.png")}{(lazy ? " loading=\"lazy\"" : "")}></picture>";
+}
+
+/// <summary>Width and height from the PNG header: the browser keeps the space while it loads, so jumps to a section land right.</summary>
+string Size(string path)
+{
+    var file = Path.Combine(output, path.Replace('/', Path.DirectorySeparatorChar));
+    if (!File.Exists(file)) return "";
+    var head = new byte[24];
+    using (var f = File.OpenRead(file)) f.ReadExactly(head);
+    int w = (head[16] << 24) | (head[17] << 16) | (head[18] << 8) | head[19], h = (head[20] << 24) | (head[21] << 16) | (head[22] << 8) | head[23];
+    return $" width=\"{w}\" height=\"{h}\"";
 }
 
 string RootPage()
@@ -280,7 +318,7 @@ string RootPage()
 string Sitemap()
 {
     var sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n");
-    foreach (var file in new[] { "", "guide.html", "technical.html" })
+    foreach (var file in new[] { "", "quickstart.html", "guide.html", "technical.html" })
         foreach (var (code, _, _) in languages)
         {
             sb.Append($"<url><loc>{SiteUrl}{code}/{file}</loc>");

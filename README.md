@@ -8,7 +8,7 @@
 
 Corrección automática de tus auriculares por marca y modelo · modos de sonido · envolvente 3D · perfiles por dispositivo
 
-**[Descargar](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Web](https://hernanrodeblas-tech.github.io/lamek-eq/es/) · [Guía de uso](docs/guia.md) · [Referencia técnica](docs/tecnico.md) · [Instalación](#instalación) · [Funciones](#funciones) · [English](README.en.md)
+**[Descargar](https://github.com/hernanrodeblas-tech/lamek-eq/releases/latest)** · [Web](https://hernanrodeblas-tech.github.io/lamek-eq/es/) · [Primeros pasos](https://hernanrodeblas-tech.github.io/lamek-eq/es/quickstart.html) · [Guía de uso](docs/guia.md) · [Referencia técnica](docs/tecnico.md) · [Instalación](#instalación) · [Funciones](#funciones) · [English](README.en.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/es/main-dark.png">
@@ -72,7 +72,7 @@ mediciones de la red [squig.link](https://squig.link), hacia la curva objetivo q
 </table>
 
 - **Modos de sonido**: Fidelidad (solo la corrección), Música, Cine (7.1 virtual con diálogos reforzados), Juego (7.1 amplio
-  y seco para localizar sonidos), Voz y Personalizado. Se cambian desde la ventana, la bandeja o un atajo.
+  y seco para localizar sonidos), Voz, A tu gusto (tu propio equilibrio) y Personalizado. Se cambian desde la ventana, la bandeja o un atajo.
 - **Ecualizador paramétrico**: bandas de campana o estante con frecuencia, ganancia y Q libres, encima de la corrección.
 - **Sin saturación**: el preamplificador se calcula solo a partir de la respuesta de toda la cadena.
 
@@ -85,7 +85,9 @@ mediciones de la red [squig.link](https://squig.link), hacia la curva objetivo q
 </tr>
 </table>
 
-Una sola tarjeta con dos maneras de reforzarlos; se elige una:\n\n- **Refuerzo**: 0–15 dB, de 40 a 200 Hz. En modo **dinámico** refuerza menos cuando la canción ya trae mucho
+Una sola tarjeta con dos maneras de reforzarlos; se elige una:
+
+- **Refuerzo**: 0–15 dB, de 40 a 200 Hz. En modo **dinámico** refuerza menos cuando la canción ya trae mucho
   grave: pegada en los temas flojos, sin retumbar ni saturar en los cargados.
 - **Psicoacústicos**: añade armónicos de los graves profundos, que el oído interpreta como el grave original.
   Suenan más hondos, también a volumen bajo.
@@ -222,7 +224,8 @@ La barra de título y el menú de la bandeja siguen el tema, y cambia al momento
    - dar permiso de escritura **a tu usuario** sobre `config\LamekEQ\`. No se toca ningún otro archivo ni permiso.
 4. Elige tu dispositivo, busca tus auriculares y ajusta. Los cambios se aplican al momento.
 
-La [guía de uso](docs/guia.md) explica cada tarjeta paso a paso, con capturas. La [referencia técnica](docs/tecnico.md) cuenta cómo funciona por dentro: requisitos, cadena de procesado, cada ajuste y cómo diagnosticar problemas.
+¿Primera vez? Los [primeros pasos](https://hernanrodeblas-tech.github.io/lamek-eq/es/quickstart.html) te llevan de la descarga a
+oír la diferencia. La [guía de uso](docs/guia.md) explica cada tarjeta paso a paso, con capturas. La [referencia técnica](docs/tecnico.md) cuenta cómo funciona por dentro: requisitos, cadena de procesado, cada ajuste y cómo diagnosticar problemas.
 
 > **Nota de seguridad**: el permiso del paso 3 deja a tu usuario escribir la configuración que carga el servicio de
 > audio, que es lo mismo que permite el editor de Equalizer APO. Para revertirlo, borra esa carpeta y la línea
@@ -252,16 +255,18 @@ la interfaz binaria de un efecto VST 2.4, escrita desde cero (sin código del SD
 El 3D se implementa con **solo dos convoluciones** en el dominio mid/side. Como la disposición de los altavoces
 virtuales es simétrica, `oído_izq = H_mid·(L+R) + H_side·(L−R)` y `oído_der = H_mid·(L+R) − H_side·(L−R)` equivale
 exactamente a convolucionar cada altavoz virtual con su par de HRIR. Las respuestas se generan con el modelo
-de cabeza esférica de Brown y Duda (1998) y una sala por fuentes imagen. Son 100 % sintéticas: no se incluyen datos
-de medición de terceros.
+de cabeza esférica de Brown y Duda (1998), o con la cabeza medida que elijas (la KU 100 de SADIE II viene incluida), y
+una sala por fuentes imagen.
 
 ```
 src/LamekEQ.Core     DSP (biquads, FFT, generador HRIR, lector SOFA), AutoEQ, squig.link, perfiles, config APO
 src/LamekEQ.App      Interfaz WPF, temas, 6 idiomas, bandeja, dispositivos y analizador (NAudio)
 native/                Plugin Lamek EQ DSP en C (graves, agudos, modo noche, volumen+, puerta de ruido, limitador)
 tests/                 Pruebas xUnit (filtros, AutoEQ, neutralidad tímbrica del 3D, config generada)
-tools/                 Capturas automáticas para la documentación
-docs/                  Guía de uso, capturas y kit de prensa
+installer/             Instalador (Inno Setup)
+site/                  Textos y estilo de la web, en 6 idiomas
+tools/                 Capturas automáticas para la documentación y generador de la web
+docs/                  Guía de uso, referencia técnica y capturas
 ```
 
 ## Compilar
@@ -284,9 +289,7 @@ Ajustes: `%APPDATA%\LamekEQ\settings.json`. Caché de AutoEQ: `%APPDATA%\LamekEQ
 
 ## Hoja de ruta
 
-- Test de audición personal y comparación A/B a ciegas.
 - Edición de bandas arrastrando sobre la gráfica.
-- Instalador.
 
 ## Créditos
 

@@ -1,0 +1,34 @@
+{
+  "nav": "Quick start",
+  "title": "Quick start with Lamek EQ",
+  "description": "Start using Lamek EQ in five steps: install it, connect Equalizer APO, correct your headphones, pick a sound mode and hear the difference.",
+  "lead": "From the download to hearing the difference, in five steps. You don't need to know anything about equalizers.",
+  "homeText": "Already installed?",
+  "homeLink": "Carry on with the quick start",
+  "steps": [
+    { "title": "Install it and restart", "media": "installer", "text": "Open the installer. On the <b>Complete the experience</b> page leave <b>Equalizer APO</b> ticked: it is the engine that applies the sound. At the end its <b>Configurator</b> opens: tick your headphones or speakers, accept and <b>restart your PC</b>." },
+    { "title": "Let it check your setup", "media": "welcome-check", "text": "Open Lamek EQ and press <b>Start</b>. You will see a list of what it needs to be heard. If something is missing, the button to fix it is right beside it. <b>Connect to Equalizer APO</b> asks for administrator permission, only once." },
+    { "title": "Tell it what you want it for", "media": "welcome-use", "text": "Choose <b>Guide me</b> and say whether it is for music, games, films or calls. Type your headphones' model too. Lamek EQ sets the right sound mode and keeps the essentials in view. If you would rather set it up yourself, choose <b>I know what I'm doing</b>." },
+    { "title": "Correct your headphones", "media": "cards/Headphones-search", "text": "Under <b>Your headphones</b> pick your model from the results. It is the change you will notice most: it makes up for the measured flaws of that model. With speakers, skip this step." },
+    { "title": "Hear the difference", "media": "gif/modes.gif", "text": "Play a song you know well. Turn <b>Effects on</b>, above the panel, off and on again, or press <b>Ctrl+Alt+E</b>. Then try other sound modes. Everything applies and saves by itself, and Ctrl+Z undoes any change." }
+  ],
+  "tasksTitle": "What do you want to do?",
+  "tasksText": "Where to start, depending on what you listen to.",
+  "more": "More in the guide",
+  "tasks": [
+    { "title": "Listen to music", "text": "<b>Music</b> mode. For more punch, <b>Bass → Boost</b> with <b>Dynamic</b>. For the most faithful sound, <b>Fidelity</b> mode: it leaves only the correction.", "link": "#7-bass" },
+    { "title": "Watch films and series", "text": "<b>Movie</b> mode. If voices are hard to follow, turn on <b>Dialogue clarity</b>. At night, <b>Level → Night mode</b> lowers explosions and raises whispers.", "link": "#11-voice-dialogue-and-microphone" },
+    { "title": "Play games", "text": "<b>Game</b> mode, to know where every sound comes from. If the game has 5.1 or 7.1 sound, follow the three steps of <b>Real 7.1</b> on the <b>Space</b> card.", "link": "#real-71" },
+    { "title": "Calls and podcasts", "text": "<b>Voice</b> mode. To sound better yourself too, the <b>Microphone</b> card removes noise and rumble in Discord, Teams or OBS.", "link": "#11-voice-dialogue-and-microphone" },
+    { "title": "Listen quietly", "text": "Turn on <b>Loudness compensation</b>: at low volume bass and treble fade, and this keeps them there as you turn Windows down.", "link": "#9-volume-loudness-volume-and-night-mode" },
+    { "title": "Find your sound", "text": "In the <b>Lab</b>, open <b>Tone tuner</b>: twelve rounds of “which one do you prefer?” with your own music. The result stays in the <b>Your taste</b> mode.", "link": "#lab" }
+  ],
+  "helpTitle": "If you hear no change",
+  "help": [
+    { "q": "The output says “No APO”", "a": "Equalizer APO is not enabled on it. Click <b>Device Selector</b>, bottom left, tick that output and restart your PC." },
+    { "q": "I adjust one thing and another one is playing", "a": "Every output has its own settings. The one that is playing has the <b>Default</b> badge: click it in the list on the left." },
+    { "q": "Nothing happens over Bluetooth", "a": "In Equalizer APO's Configurator tick both entries of your headphones, stereo and hands-free, and restart." }
+  ],
+  "helpMore": "More fixes in the guide",
+  "helpLink": "#16-troubleshooting"
+}

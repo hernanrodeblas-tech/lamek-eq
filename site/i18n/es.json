@@ -42,7 +42,7 @@
       },
       {
         "title": "Sonido 3D",
-        "media": "cards/Surround",
+        "media": "cards/Surround-3d",
         "text": "Altavoces virtuales con una cabeza medida (KU 100) o un archivo HeSuVi, salas de estudio, salón o cine, y 5.1 o 7.1 virtual.",
         "star": true
       },
@@ -131,7 +131,7 @@
       },
       {
         "title": "Elige tus auriculares",
-        "text": "Selecciona tu salida en la lista de la izquierda, escribe la marca y el modelo en <b>Auriculares</b> y aplica la corrección. Después elige un modo de sonido. Todo se aplica al momento."
+        "text": "Selecciona tu salida en la lista de la izquierda, escribe la marca y el modelo en <b>Tus auriculares</b> y aplica la corrección. Después elige un modo de sonido. Todo se aplica al momento."
       }
     ],
     "optionalTitle": "Opcional",
